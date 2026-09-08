@@ -73,11 +73,9 @@ def main() -> None:
     incidents = pd.read_csv(args.csv)
     log.info("Validating %d incidents from %s", len(incidents), args.csv)
 
-    fac = get_facilities()
-    if not fac:
-        fac_df = fetch_osm_facilities()
-    else:
-        fac_df = pd.DataFrame(fac)
+    # Always use a fresh merged facility set (curated seeds + live OSM).
+    fac_df = fetch_osm_facilities()
+    log.info("facilities: %d", len(fac_df))
 
     results = []
     for row in incidents.itertuples():
