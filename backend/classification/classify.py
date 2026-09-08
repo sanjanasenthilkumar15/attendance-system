@@ -130,7 +130,10 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     except ValueError:
         lc_code = int(le_lc.transform(["Unknown"])[0])
 
-    feat = [dist_km, frp, brightness, int(recurring), lc_code]
+    # Clamp the distance *feature* to the training range; the true distance is
+    # still reported. Keeps far-from-facility detections in-distribution.
+    dist_feat = min(dist_km, 60.0)
+    feat = [dist_feat, frp, brightness, int(recurring), lc_code]
     x = np.asarray(feat, dtype=float).reshape(1, -1)
     proba = model.predict_proba(x)[0]
     cls_idx = int(np.argmax(proba))

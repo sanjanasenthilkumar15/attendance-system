@@ -31,7 +31,22 @@ router = APIRouter()
 
 @router.get("/health")
 def health_check():
-    return {"status": "ok", "service": "Industrial Fire Detection API"}
+    from config import settings
+
+    return {
+        "status": "ok",
+        "service": "Industrial Fire Detection API",
+        "config": settings.summary(),
+    }
+
+
+@router.get("/health/sources")
+def source_health():
+    """Per-source ingestion health — powers the live Data Source Status panel."""
+    from db.database import get_source_status
+
+    rows = get_source_status()
+    return {"sources": rows, "count": len(rows)}
 
 
 # ── Hotspots ──────────────────────────────────────────────────────────────────
@@ -208,162 +223,24 @@ def get_summary_stats():
 
 @router.post("/ingest")
 def trigger_ingest(background_tasks: BackgroundTasks, days: int = Query(3, ge=1, le=10)):
-    """Trigger a fresh FIRMS + OSM data ingestion pipeline in the background."""
-    background_tasks.add_task(_run_ingestion_pipeline, days=days, demo_mode=False)
+    """Kick off a fresh LIVE ingestion run in the background."""
+    from pipeline.run import run_pipeline
+
+    background_tasks.add_task(run_pipeline, days, False, False)
     return {"status": "ingestion_started", "days": days, "mode": "live"}
 
 
 @router.post("/ingest/demo")
 def trigger_demo_ingest(background_tasks: BackgroundTasks):
-    """Load demo seed data into the database."""
-    background_tasks.add_task(_run_ingestion_pipeline, days=3, demo_mode=True)
+    """Load the demo seed data (offline-safe)."""
+    from pipeline.run import run_pipeline
+
+    background_tasks.add_task(run_pipeline, None, True, False)
     return {"status": "demo_ingestion_started"}
 
 
+# Back-compat alias (older imports / tests).
 def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
-    """Full ingestion pipeline: fetch → classify → risk → persist."""
-    import pandas as pd
-    from ingestion.firms_client import fetch_multi_source
-    from ingestion.osm_client import fetch_osm_facilities
-    from ingestion.seed_demo_data import load_demo_hotspots
-    from classification.classify import classify_hotspots
-    from risk.clustering import assign_clusters
-    from risk.risk_score import compute_risk_scores
-    from db.database import get_hotspot_history, upsert_clusters
+    from pipeline.run import run_pipeline
 
-    print(f"\n{'='*50}")
-    print(f"[Pipeline] Starting {'DEMO' if demo_mode else 'LIVE'} ingestion...")
-
-    # 1. Fetch facilities (always needed for classification)
-    facilities_df = fetch_osm_facilities()
-    if not facilities_df.empty:
-        fac_records = facilities_df.to_dict("records")
-        insert_facilities(fac_records)
-        print(f"[Pipeline] Facilities stored: {len(fac_records)}")
-
-    # 2. Fetch hotspots
-    if demo_mode:
-        hotspots_df = load_demo_hotspots()
-        source_label = "demo"
-        clear_hotspots("demo")
-    else:
-        try:
-            hotspots_df = fetch_multi_source(days=days)
-            source_label = "live"
-            clear_hotspots("live")
-        except Exception as e:
-            print(f"[Pipeline] Live fetch failed ({e}), falling back to demo data.")
-            hotspots_df = load_demo_hotspots()
-            source_label = "demo"
-            clear_hotspots("demo")
-
-    if hotspots_df.empty:
-        print("[Pipeline] No hotspots to process.")
-        return
-
-    hotspots_df["source"] = source_label
-
-    # 3. Classify
-    facilities_for_classify = get_facilities()
-    fac_df = pd.DataFrame(facilities_for_classify) if facilities_for_classify else pd.DataFrame()
-    classified_df = classify_hotspots(hotspots_df, fac_df)
-    print(f"[Pipeline] Classified {len(classified_df)} hotspots.")
-
-    # 4. Spatial clustering + persistence + FRP trend
-    hist_rows = get_hotspot_history()
-    hist_df = pd.DataFrame(hist_rows) if hist_rows else None
-    tracked_df, cluster_records = assign_clusters(classified_df, hist_df)
-    upsert_clusters(cluster_records)
-
-    # 5. Risk scoring
-    scored_df = compute_risk_scores(tracked_df)
-
-    # 5b. LLM enrichment — Gemini analyst note (Med/High, budgeted) + satellite
-    #     cross-check where a screenshot exists. Degrades to templates silently.
-    scored_df = _llm_enrich(scored_df)
-
-    # 6. Fill defaults for DB insert
-    required_cols = [
-        "latitude", "longitude", "brightness", "frp", "confidence",
-        "acq_date", "acq_time", "satellite", "instrument",
-        "classification", "confidence_score", "risk_score", "severity",
-        "nearest_facility_id", "nearest_facility_name", "nearest_facility_dist_km",
-        "is_persistent", "source", "land_cover",
-        "wind_speed_ms", "wind_score",
-        "explanation", "explanation_source", "model_version",
-        "image_path", "vision_agrees", "vision_suggested_class", "vision_note",
-        "cluster_id", "frp_trend",
-    ]
-    for col in required_cols:
-        if col not in scored_df.columns:
-            scored_df[col] = None
-
-    scored_df["nearest_facility_id"] = scored_df.get("nearest_facility_id", pd.Series([None]*len(scored_df)))
-    scored_df["land_cover"] = scored_df.get("land_cover", "Unknown")
-
-    records = scored_df[required_cols].to_dict("records")
-    inserted = insert_hotspots(records)
-    print(f"[Pipeline] Stored {inserted} hotspot records.")
-    print(f"{'='*50}\n")
-
-
-# Cap on how many rows get a Gemini narrative per run (highest-risk first).
-# Kept small for the Gemini free tier (~15 req/min); the rest are templated,
-# and results are cached so reruns fill in more.
-_NARRATE_BUDGET = 12
-
-
-def _llm_enrich(scored_df):
-    """Add Gemini analyst notes + satellite cross-check; safe no-op on failure."""
-    import pandas as pd
-    from config import settings
-
-    if scored_df is None or scored_df.empty:
-        return scored_df
-
-    rows = scored_df.to_dict("records")
-
-    # ── Gemini narrative for the highest-risk Med/High rows (parallel) ──────
-    if settings.enable_gemini and settings.gemini_ready:
-        try:
-            from concurrent.futures import ThreadPoolExecutor
-            from llm.narrator import narrate
-
-            ranked = sorted(
-                range(len(rows)),
-                key=lambda i: rows[i].get("risk_score") or 0,
-                reverse=True,
-            )
-            targets = [
-                i for i in ranked[:_NARRATE_BUDGET]
-                if rows[i].get("severity") in ("High", "Medium")
-            ]
-            with ThreadPoolExecutor(max_workers=3) as pool:
-                for i, note in zip(targets, pool.map(lambda i: narrate(rows[i]), targets)):
-                    rows[i]["explanation"] = note["text"]
-                    rows[i]["explanation_source"] = note["source"]
-            gem = sum(1 for i in targets if rows[i].get("explanation_source") == "gemini")
-            print(f"[Pipeline] Gemini narratives: {gem}/{len(targets)} (rest templated)")
-        except Exception as e:  # noqa: BLE001
-            print(f"[Pipeline] narrative enrichment skipped: {e}")
-
-    # ── Satellite image cross-check where screenshots exist ─────────────────
-    if settings.enable_vision_check:
-        try:
-            from llm.vision_check import cross_check, match_images_to_rows
-
-            matches = match_images_to_rows(rows)
-            for i, (_slug, path) in matches.items():
-                vc = cross_check(rows[i], path)
-                rows[i]["image_path"] = vc["image_path"]
-                rows[i]["vision_agrees"] = (
-                    None if vc["agrees"] is None else (1 if vc["agrees"] else 0)
-                )
-                rows[i]["vision_suggested_class"] = vc["suggested_class"]
-                rows[i]["vision_note"] = vc["note"]
-            if matches:
-                print(f"[Pipeline] Vision cross-checks: {len(matches)}")
-        except Exception as e:  # noqa: BLE001
-            print(f"[Pipeline] vision enrichment skipped: {e}")
-
-    return pd.DataFrame(rows)
+    return run_pipeline(days=days, demo=demo_mode)

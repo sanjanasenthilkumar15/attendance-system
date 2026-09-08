@@ -1,0 +1,2477 @@
+[
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "day": "2024-02-10",
+  "speed_ms": 4.4,
+  "score": 0.44,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:31Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "day": "2024-02-11",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:31Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "day": "2024-02-12",
+  "speed_ms": 3.53,
+  "score": 0.353,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:31Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "day": "2024-02-13",
+  "speed_ms": 4.4,
+  "score": 0.44,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:31Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "day": "2024-02-14",
+  "speed_ms": 5.33,
+  "score": 0.533,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 21.11,
+  "lon_r": 72.63,
+  "day": "2024-02-10",
+  "speed_ms": 4.83,
+  "score": 0.483,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 21.11,
+  "lon_r": 72.63,
+  "day": "2024-02-11",
+  "speed_ms": 5.0,
+  "score": 0.5,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 21.11,
+  "lon_r": 72.63,
+  "day": "2024-02-12",
+  "speed_ms": 3.68,
+  "score": 0.368,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 21.11,
+  "lon_r": 72.63,
+  "day": "2024-02-13",
+  "speed_ms": 4.66,
+  "score": 0.466,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 21.11,
+  "lon_r": 72.63,
+  "day": "2024-02-14",
+  "speed_ms": 5.44,
+  "score": 0.544,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:32Z"
+ },
+ {
+  "lat_r": 22.23,
+  "lon_r": 84.86,
+  "day": "2024-02-10",
+  "speed_ms": 2.69,
+  "score": 0.269,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 22.23,
+  "lon_r": 84.86,
+  "day": "2024-02-11",
+  "speed_ms": 2.62,
+  "score": 0.262,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 22.23,
+  "lon_r": 84.86,
+  "day": "2024-02-12",
+  "speed_ms": 3.05,
+  "score": 0.305,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 22.23,
+  "lon_r": 84.86,
+  "day": "2024-02-13",
+  "speed_ms": 4.0,
+  "score": 0.4,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 22.23,
+  "lon_r": 84.86,
+  "day": "2024-02-14",
+  "speed_ms": 4.36,
+  "score": 0.436,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.15,
+  "day": "2024-02-10",
+  "speed_ms": 2.94,
+  "score": 0.294,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:33Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.15,
+  "day": "2024-02-11",
+  "speed_ms": 2.61,
+  "score": 0.261,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:34Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.15,
+  "day": "2024-02-12",
+  "speed_ms": 3.23,
+  "score": 0.323,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:34Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.15,
+  "day": "2024-02-13",
+  "speed_ms": 2.21,
+  "score": 0.221,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:34Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.15,
+  "day": "2024-02-14",
+  "speed_ms": 3.36,
+  "score": 0.336,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:34Z"
+ },
+ {
+  "lat_r": 20.84,
+  "lon_r": 85.1,
+  "day": "2024-02-10",
+  "speed_ms": 2.53,
+  "score": 0.253,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:34Z"
+ },
+ {
+  "lat_r": 20.84,
+  "lon_r": 85.1,
+  "day": "2024-02-11",
+  "speed_ms": 2.98,
+  "score": 0.298,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 20.84,
+  "lon_r": 85.1,
+  "day": "2024-02-12",
+  "speed_ms": 3.55,
+  "score": 0.355,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 20.32,
+  "lon_r": 86.61,
+  "day": "2024-02-10",
+  "speed_ms": 3.28,
+  "score": 0.328,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 17.69,
+  "lon_r": 83.22,
+  "day": "2024-02-10",
+  "speed_ms": 4.37,
+  "score": 0.437,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 17.69,
+  "lon_r": 83.22,
+  "day": "2024-02-11",
+  "speed_ms": 4.74,
+  "score": 0.474,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 17.69,
+  "lon_r": 83.22,
+  "day": "2024-02-12",
+  "speed_ms": 4.36,
+  "score": 0.436,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:35Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.35,
+  "day": "2024-02-10",
+  "speed_ms": 3.25,
+  "score": 0.325,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:36Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.35,
+  "day": "2024-02-11",
+  "speed_ms": 4.31,
+  "score": 0.431,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:36Z"
+ },
+ {
+  "lat_r": 22.34,
+  "lon_r": 82.7,
+  "day": "2024-02-10",
+  "speed_ms": 2.61,
+  "score": 0.261,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:36Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 82.7,
+  "day": "2024-02-11",
+  "speed_ms": 3.45,
+  "score": 0.345,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:36Z"
+ },
+ {
+  "lat_r": 22.8,
+  "lon_r": 86.2,
+  "day": "2024-02-10",
+  "speed_ms": 2.4,
+  "score": 0.24,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 22.8,
+  "lon_r": 86.2,
+  "day": "2024-02-11",
+  "speed_ms": 2.83,
+  "score": 0.283,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 23.8,
+  "lon_r": 86.43,
+  "day": "2024-02-10",
+  "speed_ms": 3.45,
+  "score": 0.345,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 23.8,
+  "lon_r": 86.43,
+  "day": "2024-02-11",
+  "speed_ms": 3.24,
+  "score": 0.324,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 25.1,
+  "lon_r": 82.5,
+  "day": "2024-02-10",
+  "speed_ms": 1.8,
+  "score": 0.18,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 24.8,
+  "lon_r": 84.2,
+  "day": "2024-02-11",
+  "speed_ms": 2.24,
+  "score": 0.224,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:37Z"
+ },
+ {
+  "lat_r": 26.5,
+  "lon_r": 80.2,
+  "day": "2024-02-10",
+  "speed_ms": 3.0,
+  "score": 0.3,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:38Z"
+ },
+ {
+  "lat_r": 24.2,
+  "lon_r": 78.8,
+  "day": "2024-02-12",
+  "speed_ms": 3.31,
+  "score": 0.331,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:38Z"
+ },
+ {
+  "lat_r": 21.85,
+  "lon_r": 84.01,
+  "day": "2024-02-10",
+  "speed_ms": 2.83,
+  "score": 0.283,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:38Z"
+ },
+ {
+  "lat_r": 21.85,
+  "lon_r": 84.01,
+  "day": "2024-02-11",
+  "speed_ms": 3.85,
+  "score": 0.385,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:38Z"
+ },
+ {
+  "lat_r": 21.85,
+  "lon_r": 84.01,
+  "day": "2024-02-12",
+  "speed_ms": 3.18,
+  "score": 0.318,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:05:38Z"
+ },
+ {
+  "lat_r": 18.31,
+  "lon_r": 82.38,
+  "day": "2026-09-06",
+  "speed_ms": 3.77,
+  "score": 0.377,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 18.7,
+  "lon_r": 72.34,
+  "day": "2026-09-06",
+  "speed_ms": 7.77,
+  "score": 0.777,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 19.33,
+  "lon_r": 83.43,
+  "day": "2026-09-06",
+  "speed_ms": 2.27,
+  "score": 0.227,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 20.53,
+  "lon_r": 85.91,
+  "day": "2026-09-06",
+  "speed_ms": 3.11,
+  "score": 0.311,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.02,
+  "day": "2026-09-06",
+  "speed_ms": 3.43,
+  "score": 0.343,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 21.1,
+  "lon_r": 72.64,
+  "day": "2026-09-06",
+  "speed_ms": 5.1,
+  "score": 0.51,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:55Z"
+ },
+ {
+  "lat_r": 21.1,
+  "lon_r": 72.65,
+  "day": "2026-09-06",
+  "speed_ms": 5.1,
+  "score": 0.51,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:56Z"
+ },
+ {
+  "lat_r": 22.36,
+  "lon_r": 82.3,
+  "day": "2026-09-06",
+  "speed_ms": 4.43,
+  "score": 0.443,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:56Z"
+ },
+ {
+  "lat_r": 22.79,
+  "lon_r": 86.2,
+  "day": "2026-09-06",
+  "speed_ms": 2.82,
+  "score": 0.282,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:56Z"
+ },
+ {
+  "lat_r": 23.63,
+  "lon_r": 70.44,
+  "day": "2026-09-06",
+  "speed_ms": 5.37,
+  "score": 0.537,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:56Z"
+ },
+ {
+  "lat_r": 24.16,
+  "lon_r": 82.57,
+  "day": "2026-09-06",
+  "speed_ms": 3.52,
+  "score": 0.352,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:57Z"
+ },
+ {
+  "lat_r": 18.72,
+  "lon_r": 79.54,
+  "day": "2026-09-06",
+  "speed_ms": 2.76,
+  "score": 0.276,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:57Z"
+ },
+ {
+  "lat_r": 18.72,
+  "lon_r": 79.51,
+  "day": "2026-09-06",
+  "speed_ms": 2.21,
+  "score": 0.221,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.09,
+  "lon_r": 82.17,
+  "day": "2026-09-06",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.1,
+  "lon_r": 82.17,
+  "day": "2026-09-06",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.1,
+  "lon_r": 82.16,
+  "day": "2026-09-06",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.92,
+  "lon_r": 79.11,
+  "day": "2026-09-06",
+  "speed_ms": 4.04,
+  "score": 0.404,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.93,
+  "lon_r": 79.12,
+  "day": "2026-09-06",
+  "speed_ms": 4.04,
+  "score": 0.404,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:58Z"
+ },
+ {
+  "lat_r": 19.94,
+  "lon_r": 73.71,
+  "day": "2026-09-06",
+  "speed_ms": 5.17,
+  "score": 0.517,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 19.96,
+  "lon_r": 79.34,
+  "day": "2026-09-06",
+  "speed_ms": 3.57,
+  "score": 0.357,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 20.7,
+  "lon_r": 78.64,
+  "day": "2026-09-06",
+  "speed_ms": 4.1,
+  "score": 0.41,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 20.76,
+  "lon_r": 85.29,
+  "day": "2026-09-06",
+  "speed_ms": 2.92,
+  "score": 0.292,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 20.79,
+  "lon_r": 85.26,
+  "day": "2026-09-06",
+  "speed_ms": 2.92,
+  "score": 0.292,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 20.79,
+  "lon_r": 85.25,
+  "day": "2026-09-06",
+  "speed_ms": 2.92,
+  "score": 0.292,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:34:59Z"
+ },
+ {
+  "lat_r": 20.86,
+  "lon_r": 84.99,
+  "day": "2026-09-06",
+  "speed_ms": 3.42,
+  "score": 0.342,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:00Z"
+ },
+ {
+  "lat_r": 20.87,
+  "lon_r": 84.99,
+  "day": "2026-09-06",
+  "speed_ms": 3.42,
+  "score": 0.342,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:00Z"
+ },
+ {
+  "lat_r": 20.89,
+  "lon_r": 84.98,
+  "day": "2026-09-06",
+  "speed_ms": 3.64,
+  "score": 0.364,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:00Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 86.01,
+  "day": "2026-09-06",
+  "speed_ms": 3.43,
+  "score": 0.343,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:00Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.01,
+  "day": "2026-09-06",
+  "speed_ms": 3.43,
+  "score": 0.343,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:01Z"
+ },
+ {
+  "lat_r": 21.18,
+  "lon_r": 81.39,
+  "day": "2026-09-06",
+  "speed_ms": 4.3,
+  "score": 0.43,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:01Z"
+ },
+ {
+  "lat_r": 21.18,
+  "lon_r": 81.38,
+  "day": "2026-09-06",
+  "speed_ms": 4.3,
+  "score": 0.43,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:01Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.39,
+  "day": "2026-09-06",
+  "speed_ms": 4.3,
+  "score": 0.43,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:01Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.2,
+  "day": "2026-09-06",
+  "speed_ms": 4.67,
+  "score": 0.467,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:01Z"
+ },
+ {
+  "lat_r": 21.23,
+  "lon_r": 79.63,
+  "day": "2026-09-06",
+  "speed_ms": 4.16,
+  "score": 0.416,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.24,
+  "lon_r": 79.22,
+  "day": "2026-09-06",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.25,
+  "lon_r": 79.21,
+  "day": "2026-09-06",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.34,
+  "lon_r": 78.97,
+  "day": "2026-09-06",
+  "speed_ms": 4.16,
+  "score": 0.416,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.34,
+  "lon_r": 81.67,
+  "day": "2026-09-06",
+  "speed_ms": 3.86,
+  "score": 0.386,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.37,
+  "lon_r": 81.68,
+  "day": "2026-09-06",
+  "speed_ms": 3.86,
+  "score": 0.386,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:02Z"
+ },
+ {
+  "lat_r": 21.38,
+  "lon_r": 81.68,
+  "day": "2026-09-06",
+  "speed_ms": 4.2,
+  "score": 0.42,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:03Z"
+ },
+ {
+  "lat_r": 21.49,
+  "lon_r": 81.77,
+  "day": "2026-09-06",
+  "speed_ms": 4.37,
+  "score": 0.437,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:03Z"
+ },
+ {
+  "lat_r": 21.54,
+  "lon_r": 81.95,
+  "day": "2026-09-06",
+  "speed_ms": 4.24,
+  "score": 0.424,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:03Z"
+ },
+ {
+  "lat_r": 21.56,
+  "lon_r": 81.75,
+  "day": "2026-09-06",
+  "speed_ms": 4.38,
+  "score": 0.438,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:03Z"
+ },
+ {
+  "lat_r": 21.58,
+  "lon_r": 82.02,
+  "day": "2026-09-06",
+  "speed_ms": 3.97,
+  "score": 0.397,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:04Z"
+ },
+ {
+  "lat_r": 21.62,
+  "lon_r": 81.79,
+  "day": "2026-09-06",
+  "speed_ms": 4.21,
+  "score": 0.421,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:04Z"
+ },
+ {
+  "lat_r": 21.68,
+  "lon_r": 84.04,
+  "day": "2026-09-06",
+  "speed_ms": 5.81,
+  "score": 0.581,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:04Z"
+ },
+ {
+  "lat_r": 21.73,
+  "lon_r": 82.22,
+  "day": "2026-09-06",
+  "speed_ms": 3.82,
+  "score": 0.382,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:04Z"
+ },
+ {
+  "lat_r": 21.74,
+  "lon_r": 83.84,
+  "day": "2026-09-06",
+  "speed_ms": 3.62,
+  "score": 0.362,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 83.84,
+  "day": "2026-09-06",
+  "speed_ms": 3.62,
+  "score": 0.362,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 83.85,
+  "day": "2026-09-06",
+  "speed_ms": 3.62,
+  "score": 0.362,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 83.84,
+  "day": "2026-09-06",
+  "speed_ms": 3.62,
+  "score": 0.362,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 84.02,
+  "day": "2026-09-06",
+  "speed_ms": 5.4,
+  "score": 0.54,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 83.85,
+  "day": "2026-09-06",
+  "speed_ms": 3.62,
+  "score": 0.362,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:05Z"
+ },
+ {
+  "lat_r": 21.77,
+  "lon_r": 84.02,
+  "day": "2026-09-06",
+  "speed_ms": 5.4,
+  "score": 0.54,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:06Z"
+ },
+ {
+  "lat_r": 21.79,
+  "lon_r": 80.02,
+  "day": "2026-09-06",
+  "speed_ms": 4.39,
+  "score": 0.439,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:06Z"
+ },
+ {
+  "lat_r": 21.8,
+  "lon_r": 82.04,
+  "day": "2026-09-06",
+  "speed_ms": 4.12,
+  "score": 0.412,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:06Z"
+ },
+ {
+  "lat_r": 21.8,
+  "lon_r": 83.89,
+  "day": "2026-09-06",
+  "speed_ms": 3.22,
+  "score": 0.322,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:06Z"
+ },
+ {
+  "lat_r": 21.83,
+  "lon_r": 83.9,
+  "day": "2026-09-06",
+  "speed_ms": 3.22,
+  "score": 0.322,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:06Z"
+ },
+ {
+  "lat_r": 21.86,
+  "lon_r": 83.97,
+  "day": "2026-09-06",
+  "speed_ms": 4.55,
+  "score": 0.455,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:07Z"
+ },
+ {
+  "lat_r": 21.88,
+  "lon_r": 83.5,
+  "day": "2026-09-06",
+  "speed_ms": 3.02,
+  "score": 0.302,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:07Z"
+ },
+ {
+  "lat_r": 21.88,
+  "lon_r": 83.56,
+  "day": "2026-09-06",
+  "speed_ms": 3.02,
+  "score": 0.302,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:07Z"
+ },
+ {
+  "lat_r": 21.92,
+  "lon_r": 83.35,
+  "day": "2026-09-06",
+  "speed_ms": 3.59,
+  "score": 0.359,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:07Z"
+ },
+ {
+  "lat_r": 21.98,
+  "lon_r": 83.23,
+  "day": "2026-09-06",
+  "speed_ms": 3.69,
+  "score": 0.369,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:08Z"
+ },
+ {
+  "lat_r": 21.99,
+  "lon_r": 83.23,
+  "day": "2026-09-06",
+  "speed_ms": 3.69,
+  "score": 0.369,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:08Z"
+ },
+ {
+  "lat_r": 22.0,
+  "lon_r": 82.67,
+  "day": "2026-09-06",
+  "speed_ms": 3.72,
+  "score": 0.372,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:08Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.56,
+  "day": "2026-09-06",
+  "speed_ms": 4.19,
+  "score": 0.419,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:08Z"
+ },
+ {
+  "lat_r": 22.33,
+  "lon_r": 82.61,
+  "day": "2026-09-06",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:08Z"
+ },
+ {
+  "lat_r": 23.16,
+  "lon_r": 82.34,
+  "day": "2026-09-06",
+  "speed_ms": 3.89,
+  "score": 0.389,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 23.17,
+  "lon_r": 82.34,
+  "day": "2026-09-06",
+  "speed_ms": 3.89,
+  "score": 0.389,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 24.16,
+  "lon_r": 82.56,
+  "day": "2026-09-06",
+  "speed_ms": 3.52,
+  "score": 0.352,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 24.18,
+  "lon_r": 82.64,
+  "day": "2026-09-06",
+  "speed_ms": 3.21,
+  "score": 0.321,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 24.18,
+  "lon_r": 82.66,
+  "day": "2026-09-06",
+  "speed_ms": 3.21,
+  "score": 0.321,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 24.2,
+  "lon_r": 82.72,
+  "day": "2026-09-06",
+  "speed_ms": 3.13,
+  "score": 0.313,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:09Z"
+ },
+ {
+  "lat_r": 24.2,
+  "lon_r": 82.71,
+  "day": "2026-09-06",
+  "speed_ms": 3.13,
+  "score": 0.313,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:10Z"
+ },
+ {
+  "lat_r": 24.21,
+  "lon_r": 82.71,
+  "day": "2026-09-06",
+  "speed_ms": 3.13,
+  "score": 0.313,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:11Z"
+ },
+ {
+  "lat_r": 24.76,
+  "lon_r": 74.61,
+  "day": "2026-09-06",
+  "speed_ms": 3.32,
+  "score": 0.332,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:10Z"
+ },
+ {
+  "lat_r": 18.49,
+  "lon_r": 74.2,
+  "day": "2026-09-06",
+  "speed_ms": 5.92,
+  "score": 0.592,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:10Z"
+ },
+ {
+  "lat_r": 18.69,
+  "lon_r": 73.04,
+  "day": "2026-09-06",
+  "speed_ms": 3.31,
+  "score": 0.331,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:10Z"
+ },
+ {
+  "lat_r": 25.39,
+  "lon_r": 68.58,
+  "day": "2026-09-06",
+  "speed_ms": 6.15,
+  "score": 0.615,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:11Z"
+ },
+ {
+  "lat_r": 19.1,
+  "lon_r": 82.17,
+  "day": "2026-09-07",
+  "speed_ms": 3.59,
+  "score": 0.359,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:11Z"
+ },
+ {
+  "lat_r": 20.76,
+  "lon_r": 85.3,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:11Z"
+ },
+ {
+  "lat_r": 20.79,
+  "lon_r": 85.26,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:11Z"
+ },
+ {
+  "lat_r": 20.79,
+  "lon_r": 85.25,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:12Z"
+ },
+ {
+  "lat_r": 20.81,
+  "lon_r": 85.26,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:12Z"
+ },
+ {
+  "lat_r": 20.86,
+  "lon_r": 84.99,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:12Z"
+ },
+ {
+  "lat_r": 20.87,
+  "lon_r": 85.0,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:12Z"
+ },
+ {
+  "lat_r": 20.89,
+  "lon_r": 84.98,
+  "day": "2026-09-07",
+  "speed_ms": 4.46,
+  "score": 0.446,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 85.19,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:12Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 86.01,
+  "day": "2026-09-07",
+  "speed_ms": 4.95,
+  "score": 0.495,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.01,
+  "day": "2026-09-07",
+  "speed_ms": 4.95,
+  "score": 0.495,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.02,
+  "day": "2026-09-07",
+  "speed_ms": 4.95,
+  "score": 0.495,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.0,
+  "day": "2026-09-07",
+  "speed_ms": 4.95,
+  "score": 0.495,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.17,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:13Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.18,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 20.98,
+  "lon_r": 85.17,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 21.68,
+  "lon_r": 84.04,
+  "day": "2026-09-07",
+  "speed_ms": 4.4,
+  "score": 0.44,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 83.84,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 83.85,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 21.77,
+  "lon_r": 84.02,
+  "day": "2026-09-07",
+  "speed_ms": 4.17,
+  "score": 0.417,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:14Z"
+ },
+ {
+  "lat_r": 21.8,
+  "lon_r": 83.89,
+  "day": "2026-09-07",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:15Z"
+ },
+ {
+  "lat_r": 22.21,
+  "lon_r": 84.86,
+  "day": "2026-09-07",
+  "speed_ms": 3.4,
+  "score": 0.34,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:15Z"
+ },
+ {
+  "lat_r": 22.36,
+  "lon_r": 82.3,
+  "day": "2026-09-07",
+  "speed_ms": 3.74,
+  "score": 0.374,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:16Z"
+ },
+ {
+  "lat_r": 22.57,
+  "lon_r": 85.9,
+  "day": "2026-09-07",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:15Z"
+ },
+ {
+  "lat_r": 22.57,
+  "lon_r": 85.89,
+  "day": "2026-09-07",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:15Z"
+ },
+ {
+  "lat_r": 23.68,
+  "lon_r": 86.4,
+  "day": "2026-09-07",
+  "speed_ms": 2.66,
+  "score": 0.266,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:15Z"
+ },
+ {
+  "lat_r": 23.69,
+  "lon_r": 86.39,
+  "day": "2026-09-07",
+  "speed_ms": 2.66,
+  "score": 0.266,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:16Z"
+ },
+ {
+  "lat_r": 23.71,
+  "lon_r": 86.45,
+  "day": "2026-09-07",
+  "speed_ms": 2.78,
+  "score": 0.278,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:16Z"
+ },
+ {
+  "lat_r": 23.74,
+  "lon_r": 86.43,
+  "day": "2026-09-07",
+  "speed_ms": 2.22,
+  "score": 0.222,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:16Z"
+ },
+ {
+  "lat_r": 23.74,
+  "lon_r": 86.44,
+  "day": "2026-09-07",
+  "speed_ms": 2.78,
+  "score": 0.278,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:16Z"
+ },
+ {
+  "lat_r": 23.76,
+  "lon_r": 86.4,
+  "day": "2026-09-07",
+  "speed_ms": 2.22,
+  "score": 0.222,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 23.79,
+  "lon_r": 86.35,
+  "day": "2026-09-07",
+  "speed_ms": 2.48,
+  "score": 0.248,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 23.8,
+  "lon_r": 86.33,
+  "day": "2026-09-07",
+  "speed_ms": 2.39,
+  "score": 0.239,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 24.81,
+  "lon_r": 68.12,
+  "day": "2026-09-07",
+  "speed_ms": 6.15,
+  "score": 0.615,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 25.3,
+  "lon_r": 68.12,
+  "day": "2026-09-07",
+  "speed_ms": 6.93,
+  "score": 0.693,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 21.92,
+  "lon_r": 85.22,
+  "day": "2026-09-07",
+  "speed_ms": 3.26,
+  "score": 0.326,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 22.01,
+  "lon_r": 83.75,
+  "day": "2026-09-07",
+  "speed_ms": 3.9,
+  "score": 0.39,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:17Z"
+ },
+ {
+  "lat_r": 22.02,
+  "lon_r": 83.75,
+  "day": "2026-09-07",
+  "speed_ms": 3.9,
+  "score": 0.39,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:18Z"
+ },
+ {
+  "lat_r": 22.03,
+  "lon_r": 83.74,
+  "day": "2026-09-07",
+  "speed_ms": 3.9,
+  "score": 0.39,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:18Z"
+ },
+ {
+  "lat_r": 22.04,
+  "lon_r": 83.73,
+  "day": "2026-09-07",
+  "speed_ms": 4.36,
+  "score": 0.436,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:18Z"
+ },
+ {
+  "lat_r": 22.04,
+  "lon_r": 83.35,
+  "day": "2026-09-07",
+  "speed_ms": 4.13,
+  "score": 0.413,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:18Z"
+ },
+ {
+  "lat_r": 22.07,
+  "lon_r": 83.71,
+  "day": "2026-09-07",
+  "speed_ms": 4.36,
+  "score": 0.436,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:18Z"
+ },
+ {
+  "lat_r": 22.09,
+  "lon_r": 83.12,
+  "day": "2026-09-07",
+  "speed_ms": 3.76,
+  "score": 0.376,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.21,
+  "lon_r": 84.88,
+  "day": "2026-09-07",
+  "speed_ms": 3.4,
+  "score": 0.34,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.21,
+  "lon_r": 84.87,
+  "day": "2026-09-07",
+  "speed_ms": 3.4,
+  "score": 0.34,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.22,
+  "lon_r": 84.87,
+  "day": "2026-09-07",
+  "speed_ms": 3.08,
+  "score": 0.308,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.54,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.57,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:19Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.56,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.55,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.32,
+  "lon_r": 82.59,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.33,
+  "lon_r": 82.53,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.33,
+  "lon_r": 82.61,
+  "day": "2026-09-07",
+  "speed_ms": 3.44,
+  "score": 0.344,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 82.3,
+  "day": "2026-09-07",
+  "speed_ms": 3.74,
+  "score": 0.374,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:20Z"
+ },
+ {
+  "lat_r": 22.36,
+  "lon_r": 87.29,
+  "day": "2026-09-07",
+  "speed_ms": 2.4,
+  "score": 0.24,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:21Z"
+ },
+ {
+  "lat_r": 22.36,
+  "lon_r": 87.3,
+  "day": "2026-09-07",
+  "speed_ms": 2.4,
+  "score": 0.24,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:21Z"
+ },
+ {
+  "lat_r": 22.37,
+  "lon_r": 87.3,
+  "day": "2026-09-07",
+  "speed_ms": 2.4,
+  "score": 0.24,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:21Z"
+ },
+ {
+  "lat_r": 22.38,
+  "lon_r": 87.28,
+  "day": "2026-09-07",
+  "speed_ms": 2.4,
+  "score": 0.24,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:21Z"
+ },
+ {
+  "lat_r": 23.7,
+  "lon_r": 86.08,
+  "day": "2026-09-07",
+  "speed_ms": 2.86,
+  "score": 0.286,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:21Z"
+ },
+ {
+  "lat_r": 23.76,
+  "lon_r": 85.85,
+  "day": "2026-09-07",
+  "speed_ms": 3.01,
+  "score": 0.301,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:22Z"
+ },
+ {
+  "lat_r": 23.76,
+  "lon_r": 86.39,
+  "day": "2026-09-07",
+  "speed_ms": 2.48,
+  "score": 0.248,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:22Z"
+ },
+ {
+  "lat_r": 23.77,
+  "lon_r": 86.2,
+  "day": "2026-09-07",
+  "speed_ms": 2.26,
+  "score": 0.226,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:22Z"
+ },
+ {
+  "lat_r": 24.14,
+  "lon_r": 82.59,
+  "day": "2026-09-07",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:22Z"
+ },
+ {
+  "lat_r": 24.15,
+  "lon_r": 82.66,
+  "day": "2026-09-07",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:23Z"
+ },
+ {
+  "lat_r": 24.18,
+  "lon_r": 82.66,
+  "day": "2026-09-07",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:23Z"
+ },
+ {
+  "lat_r": 24.2,
+  "lon_r": 82.71,
+  "day": "2026-09-07",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:23Z"
+ },
+ {
+  "lat_r": 24.21,
+  "lon_r": 82.71,
+  "day": "2026-09-07",
+  "speed_ms": 3.87,
+  "score": 0.387,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:23Z"
+ },
+ {
+  "lat_r": 24.76,
+  "lon_r": 74.61,
+  "day": "2026-09-07",
+  "speed_ms": 3.43,
+  "score": 0.343,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:24Z"
+ },
+ {
+  "lat_r": 18.72,
+  "lon_r": 79.54,
+  "day": "2026-09-07",
+  "speed_ms": 3.58,
+  "score": 0.358,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:24Z"
+ },
+ {
+  "lat_r": 19.1,
+  "lon_r": 82.16,
+  "day": "2026-09-07",
+  "speed_ms": 3.59,
+  "score": 0.359,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:24Z"
+ },
+ {
+  "lat_r": 19.82,
+  "lon_r": 79.24,
+  "day": "2026-09-07",
+  "speed_ms": 4.13,
+  "score": 0.413,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:24Z"
+ },
+ {
+  "lat_r": 19.93,
+  "lon_r": 79.12,
+  "day": "2026-09-07",
+  "speed_ms": 3.89,
+  "score": 0.389,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 19.94,
+  "lon_r": 73.71,
+  "day": "2026-09-07",
+  "speed_ms": 5.23,
+  "score": 0.523,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 20.7,
+  "lon_r": 78.64,
+  "day": "2026-09-07",
+  "speed_ms": 4.06,
+  "score": 0.406,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 20.76,
+  "lon_r": 85.29,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 20.79,
+  "lon_r": 85.27,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 20.8,
+  "lon_r": 85.26,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:25Z"
+ },
+ {
+  "lat_r": 20.86,
+  "lon_r": 85.0,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:26Z"
+ },
+ {
+  "lat_r": 20.87,
+  "lon_r": 84.99,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:26Z"
+ },
+ {
+  "lat_r": 20.88,
+  "lon_r": 84.98,
+  "day": "2026-09-07",
+  "speed_ms": 4.46,
+  "score": 0.446,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:26Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 85.01,
+  "day": "2026-09-07",
+  "speed_ms": 4.47,
+  "score": 0.447,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:26Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 85.18,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:26Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 85.17,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 20.96,
+  "lon_r": 85.16,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.15,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 20.98,
+  "lon_r": 85.14,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 20.98,
+  "lon_r": 85.13,
+  "day": "2026-09-07",
+  "speed_ms": 3.81,
+  "score": 0.381,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 21.07,
+  "lon_r": 85.05,
+  "day": "2026-09-07",
+  "speed_ms": 4.26,
+  "score": 0.426,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:27Z"
+ },
+ {
+  "lat_r": 21.07,
+  "lon_r": 85.04,
+  "day": "2026-09-07",
+  "speed_ms": 4.26,
+  "score": 0.426,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:28Z"
+ },
+ {
+  "lat_r": 21.08,
+  "lon_r": 85.04,
+  "day": "2026-09-07",
+  "speed_ms": 4.26,
+  "score": 0.426,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:28Z"
+ },
+ {
+  "lat_r": 21.08,
+  "lon_r": 85.03,
+  "day": "2026-09-07",
+  "speed_ms": 4.26,
+  "score": 0.426,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:28Z"
+ },
+ {
+  "lat_r": 21.18,
+  "lon_r": 81.39,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:28Z"
+ },
+ {
+  "lat_r": 21.18,
+  "lon_r": 81.38,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.39,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:28Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.4,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.42,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.41,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.2,
+  "lon_r": 81.42,
+  "day": "2026-09-07",
+  "speed_ms": 4.02,
+  "score": 0.402,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.25,
+  "lon_r": 81.77,
+  "day": "2026-09-07",
+  "speed_ms": 3.74,
+  "score": 0.374,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:29Z"
+ },
+ {
+  "lat_r": 21.31,
+  "lon_r": 81.58,
+  "day": "2026-09-07",
+  "speed_ms": 4.25,
+  "score": 0.425,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:30Z"
+ },
+ {
+  "lat_r": 21.33,
+  "lon_r": 78.97,
+  "day": "2026-09-07",
+  "speed_ms": 5.17,
+  "score": 0.517,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:30Z"
+ },
+ {
+  "lat_r": 21.34,
+  "lon_r": 78.97,
+  "day": "2026-09-07",
+  "speed_ms": 5.17,
+  "score": 0.517,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:30Z"
+ },
+ {
+  "lat_r": 21.35,
+  "lon_r": 81.67,
+  "day": "2026-09-07",
+  "speed_ms": 3.82,
+  "score": 0.382,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:30Z"
+ },
+ {
+  "lat_r": 21.37,
+  "lon_r": 81.64,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.38,
+  "lon_r": 81.68,
+  "day": "2026-09-07",
+  "speed_ms": 4.49,
+  "score": 0.449,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:30Z"
+ },
+ {
+  "lat_r": 21.49,
+  "lon_r": 81.77,
+  "day": "2026-09-07",
+  "speed_ms": 4.32,
+  "score": 0.432,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.62,
+  "lon_r": 81.79,
+  "day": "2026-09-07",
+  "speed_ms": 4.0,
+  "score": 0.4,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.74,
+  "lon_r": 83.84,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 84.02,
+  "day": "2026-09-07",
+  "speed_ms": 4.17,
+  "score": 0.417,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 83.84,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 83.82,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:31Z"
+ },
+ {
+  "lat_r": 21.76,
+  "lon_r": 84.02,
+  "day": "2026-09-07",
+  "speed_ms": 4.17,
+  "score": 0.417,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.79,
+  "lon_r": 83.99,
+  "day": "2026-09-07",
+  "speed_ms": 3.72,
+  "score": 0.372,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.8,
+  "lon_r": 83.88,
+  "day": "2026-09-07",
+  "speed_ms": 3.83,
+  "score": 0.383,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.82,
+  "lon_r": 83.99,
+  "day": "2026-09-07",
+  "speed_ms": 3.72,
+  "score": 0.372,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.86,
+  "lon_r": 83.97,
+  "day": "2026-09-07",
+  "speed_ms": 3.72,
+  "score": 0.372,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.88,
+  "lon_r": 83.5,
+  "day": "2026-09-07",
+  "speed_ms": 4.1,
+  "score": 0.41,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:32Z"
+ },
+ {
+  "lat_r": 21.88,
+  "lon_r": 83.56,
+  "day": "2026-09-07",
+  "speed_ms": 4.1,
+  "score": 0.41,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:33Z"
+ },
+ {
+  "lat_r": 21.88,
+  "lon_r": 83.55,
+  "day": "2026-09-07",
+  "speed_ms": 4.1,
+  "score": 0.41,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:33Z"
+ },
+ {
+  "lat_r": 21.9,
+  "lon_r": 83.98,
+  "day": "2026-09-07",
+  "speed_ms": 3.6,
+  "score": 0.36,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:33Z"
+ },
+ {
+  "lat_r": 21.92,
+  "lon_r": 83.35,
+  "day": "2026-09-07",
+  "speed_ms": 4.46,
+  "score": 0.446,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:33Z"
+ },
+ {
+  "lat_r": 21.92,
+  "lon_r": 83.34,
+  "day": "2026-09-07",
+  "speed_ms": 4.46,
+  "score": 0.446,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:33Z"
+ },
+ {
+  "lat_r": 21.97,
+  "lon_r": 83.77,
+  "day": "2026-09-07",
+  "speed_ms": 3.85,
+  "score": 0.385,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:34Z"
+ },
+ {
+  "lat_r": 21.98,
+  "lon_r": 83.23,
+  "day": "2026-09-07",
+  "speed_ms": 4.42,
+  "score": 0.442,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:34Z"
+ },
+ {
+  "lat_r": 21.99,
+  "lon_r": 83.37,
+  "day": "2026-09-07",
+  "speed_ms": 4.31,
+  "score": 0.431,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:34Z"
+ },
+ {
+  "lat_r": 22.0,
+  "lon_r": 82.67,
+  "day": "2026-09-07",
+  "speed_ms": 3.88,
+  "score": 0.388,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:34Z"
+ },
+ {
+  "lat_r": 22.01,
+  "lon_r": 82.67,
+  "day": "2026-09-07",
+  "speed_ms": 3.88,
+  "score": 0.388,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:34Z"
+ },
+ {
+  "lat_r": 20.91,
+  "lon_r": 71.46,
+  "day": "2026-09-07",
+  "speed_ms": 5.37,
+  "score": 0.537,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 23.31,
+  "lon_r": 70.2,
+  "day": "2026-09-07",
+  "speed_ms": 6.26,
+  "score": 0.626,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 23.51,
+  "lon_r": 72.42,
+  "day": "2026-09-07",
+  "speed_ms": 4.11,
+  "score": 0.411,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 23.54,
+  "lon_r": 72.41,
+  "day": "2026-09-07",
+  "speed_ms": 4.11,
+  "score": 0.411,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 25.39,
+  "lon_r": 68.58,
+  "day": "2026-09-07",
+  "speed_ms": 6.29,
+  "score": 0.629,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 20.95,
+  "lon_r": 86.05,
+  "day": "2026-09-06",
+  "speed_ms": 3.76,
+  "score": 0.376,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:35Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.17,
+  "day": "2026-09-06",
+  "speed_ms": 3.02,
+  "score": 0.302,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:36Z"
+ },
+ {
+  "lat_r": 21.07,
+  "lon_r": 85.04,
+  "day": "2026-09-06",
+  "speed_ms": 3.37,
+  "score": 0.337,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:36Z"
+ },
+ {
+  "lat_r": 22.36,
+  "lon_r": 87.3,
+  "day": "2026-09-06",
+  "speed_ms": 2.46,
+  "score": 0.246,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:36Z"
+ },
+ {
+  "lat_r": 22.38,
+  "lon_r": 87.28,
+  "day": "2026-09-06",
+  "speed_ms": 2.46,
+  "score": 0.246,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:36Z"
+ },
+ {
+  "lat_r": 20.8,
+  "lon_r": 85.26,
+  "day": "2026-09-06",
+  "speed_ms": 2.92,
+  "score": 0.292,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:36Z"
+ },
+ {
+  "lat_r": 23.69,
+  "lon_r": 87.11,
+  "day": "2026-09-07",
+  "speed_ms": 3.02,
+  "score": 0.302,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:37Z"
+ },
+ {
+  "lat_r": 23.78,
+  "lon_r": 86.21,
+  "day": "2026-09-07",
+  "speed_ms": 2.26,
+  "score": 0.226,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:37Z"
+ },
+ {
+  "lat_r": 21.74,
+  "lon_r": 83.85,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:37Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 83.85,
+  "day": "2026-09-07",
+  "speed_ms": 4.51,
+  "score": 0.451,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:37Z"
+ },
+ {
+  "lat_r": 18.57,
+  "lon_r": 72.24,
+  "day": "2026-09-07",
+  "speed_ms": 6.93,
+  "score": 0.693,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:37Z"
+ },
+ {
+  "lat_r": 23.18,
+  "lon_r": 68.86,
+  "day": "2026-09-07",
+  "speed_ms": 6.76,
+  "score": 0.676,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 18.78,
+  "lon_r": 79.99,
+  "day": "2026-09-08",
+  "speed_ms": 3.61,
+  "score": 0.361,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 19.42,
+  "lon_r": 79.22,
+  "day": "2026-09-08",
+  "speed_ms": 3.7,
+  "score": 0.37,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 20.52,
+  "lon_r": 79.12,
+  "day": "2026-09-08",
+  "speed_ms": 3.46,
+  "score": 0.346,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 22.55,
+  "lon_r": 71.64,
+  "day": "2026-09-08",
+  "speed_ms": 4.43,
+  "score": 0.443,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 24.81,
+  "lon_r": 79.4,
+  "day": "2026-09-08",
+  "speed_ms": 4.92,
+  "score": 0.492,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:35:38Z"
+ },
+ {
+  "lat_r": 21.1,
+  "lon_r": 72.63,
+  "day": "2024-02-10",
+  "speed_ms": 4.83,
+  "score": 0.483,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:38:59Z"
+ },
+ {
+  "lat_r": 22.22,
+  "lon_r": 84.85,
+  "day": "2024-02-10",
+  "speed_ms": 2.69,
+  "score": 0.269,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:38:59Z"
+ },
+ {
+  "lat_r": 23.79,
+  "lon_r": 86.43,
+  "day": "2024-02-10",
+  "speed_ms": 3.45,
+  "score": 0.345,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:38:59Z"
+ },
+ {
+  "lat_r": 10.5,
+  "lon_r": 77.0,
+  "day": "2024-02-10",
+  "speed_ms": 5.54,
+  "score": 0.554,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:38:59Z"
+ },
+ {
+  "lat_r": 30.3,
+  "lon_r": 75.6,
+  "day": "2024-02-10",
+  "speed_ms": 3.1,
+  "score": 0.31,
+  "source": "open-meteo",
+  "updated_at": "2026-09-08T06:38:59Z"
+ }
+]

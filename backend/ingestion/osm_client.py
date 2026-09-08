@@ -44,37 +44,30 @@ FACILITY_QUERIES = [
 
 
 def build_overpass_query(bbox: dict, timeout: int = OVERPASS_TIMEOUT) -> str:
-    """Build an Overpass QL query for industrial facilities within a bounding box."""
-    south = bbox['south']
-    west = bbox['west']
-    north = bbox['north']
-    east = bbox['east']
-    bb_str = f"{south},{west},{north},{east}"
+    """
+    Compact Overpass QL for industrial facilities in a bbox.
 
-    union_parts = []
-    for key, value, _ in FACILITY_QUERIES:
-        union_parts.append(f'node["{key}"="{value}"]({bb_str});')
-        union_parts.append(f'way["{key}"="{value}"]({bb_str});')
-        union_parts.append(f'relation["{key}"="{value}"]({bb_str});')
-
-    # Also query by name patterns for major Indian facilities
-    indian_industrial_names = [
-        "refinery", "steel plant", "power plant", "mine", "smelter",
-        "aluminium", "aluminum", "cement", "chemical", "fertilizer",
-        "petrochemical", "LNG", "ONGC", "BHEL", "SAIL", "Tata Steel",
+    Uses `nwr` (node+way+relation) shorthand and a small tag set. The old query
+    unioned ~100 clauses (incl. case-insensitive name regexes) and Overpass
+    rejected it with HTTP 406; this version is accepted.
+    """
+    bb = f"{bbox['south']},{bbox['west']},{bbox['north']},{bbox['east']}"
+    # High-relevance hazardous infrastructure only. Bare landuse=industrial /
+    # industrial=* are deliberately excluded — in OSM they blanket every small
+    # estate and warehouse cluster in India, which drowns the proximity signal.
+    clauses = [
+        'nwr["power"="plant"]["plant:source"!~"solar|wind|hydro"]',
+        'nwr["man_made"="petroleum_well"]',
+        'nwr["man_made"="petroleum_refinery"]',
+        'nwr["industrial"="refinery"]',
+        'nwr["industrial"="oil"]',
+        'nwr["industrial"="gas"]',
+        'nwr["industrial"="chemical"]',
+        'nwr["industrial"="steel"]',
+        'nwr["industrial"="port"]',
     ]
-    for name in indian_industrial_names:
-        union_parts.append(f'node["name"~"{name}",i]({bb_str});')
-        union_parts.append(f'way["name"~"{name}",i]({bb_str});')
-
-    query = f"""
-[out:json][timeout:{timeout}];
-(
-  {''.join(union_parts)}
-);
-out center tags;
-"""
-    return query
+    body = "".join(f"{c}({bb});" for c in clauses)
+    return f"[out:json][timeout:{timeout}];({body});out center tags;"
 
 
 def fetch_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
@@ -97,20 +90,29 @@ def fetch_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
 
     query = build_overpass_query(bbox)
 
-    print(f"[OSM] Querying Overpass API for industrial facilities...")
+    print("[OSM] Querying Overpass API for industrial facilities...")
+    # Use the shared session — it carries a real User-Agent, without which
+    # overpass-api.de's Apache/mod_security front end returns HTTP 406.
     try:
-        response = requests.post(
-            OVERPASS_URL,
-            data={"data": query},
-            timeout=OVERPASS_TIMEOUT + 10,
-        )
-        response.raise_for_status()
-        data = response.json()
-    except requests.exceptions.Timeout:
-        logger.warning("[OSM] Overpass timeout — falling back to seed facilities")
-        return _seed_facilities()
-    except Exception as e:
-        logger.warning(f"[OSM] Overpass request failed: {e} — falling back to seed facilities")
+        from common.http import get_session
+
+        session = get_session()
+    except Exception:  # noqa: BLE001
+        session = requests
+
+    data = None
+    for endpoint in (OVERPASS_URL, "https://overpass.kumi.systems/api/interpreter"):
+        try:
+            response = session.post(
+                endpoint, data={"data": query}, timeout=OVERPASS_TIMEOUT + 10
+            )
+            response.raise_for_status()
+            data = response.json()
+            break
+        except Exception as e:  # noqa: BLE001
+            logger.warning("[OSM] %s failed: %s", endpoint, e)
+    if data is None:
+        logger.warning("[OSM] all Overpass endpoints failed — using seed facilities")
         return _seed_facilities()
 
     elements = data.get("elements", [])

@@ -1,0 +1,2082 @@
+[
+ {
+  "lat_r": 27.2,
+  "lon_r": 71.0,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:03:58Z"
+ },
+ {
+  "lat_r": 10.2,
+  "lon_r": 77.0,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:03:59Z"
+ },
+ {
+  "lat_r": 30.3,
+  "lon_r": 75.6,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:00Z"
+ },
+ {
+  "lat_r": 22.35,
+  "lon_r": 70.06,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:01Z"
+ },
+ {
+  "lat_r": 22.351,
+  "lon_r": 70.063,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:30Z"
+ },
+ {
+  "lat_r": 22.352,
+  "lon_r": 70.064,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:31Z"
+ },
+ {
+  "lat_r": 22.351,
+  "lon_r": 70.064,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:34Z"
+ },
+ {
+  "lat_r": 21.108,
+  "lon_r": 72.631,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:36Z"
+ },
+ {
+  "lat_r": 21.108,
+  "lon_r": 72.632,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:38Z"
+ },
+ {
+  "lat_r": 21.108,
+  "lon_r": 72.63,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:39Z"
+ },
+ {
+  "lat_r": 21.107,
+  "lon_r": 72.63,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:41Z"
+ },
+ {
+  "lat_r": 22.227,
+  "lon_r": 84.856,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:43Z"
+ },
+ {
+  "lat_r": 22.227,
+  "lon_r": 84.855,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:44Z"
+ },
+ {
+  "lat_r": 23.669,
+  "lon_r": 86.151,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:46Z"
+ },
+ {
+  "lat_r": 23.67,
+  "lon_r": 86.152,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:47Z"
+ },
+ {
+  "lat_r": 23.669,
+  "lon_r": 86.15,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:48Z"
+ },
+ {
+  "lat_r": 20.84,
+  "lon_r": 85.097,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:56Z"
+ },
+ {
+  "lat_r": 20.84,
+  "lon_r": 85.098,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:04:57Z"
+ },
+ {
+  "lat_r": 20.317,
+  "lon_r": 86.612,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:03Z"
+ },
+ {
+  "lat_r": 17.687,
+  "lon_r": 83.219,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:05Z"
+ },
+ {
+  "lat_r": 17.686,
+  "lon_r": 83.218,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:07Z"
+ },
+ {
+  "lat_r": 21.194,
+  "lon_r": 81.351,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:10Z"
+ },
+ {
+  "lat_r": 21.194,
+  "lon_r": 81.352,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:11Z"
+ },
+ {
+  "lat_r": 22.345,
+  "lon_r": 82.7,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:12Z"
+ },
+ {
+  "lat_r": 22.346,
+  "lon_r": 82.701,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:13Z"
+ },
+ {
+  "lat_r": 22.805,
+  "lon_r": 86.203,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:15Z"
+ },
+ {
+  "lat_r": 22.805,
+  "lon_r": 86.204,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:16Z"
+ },
+ {
+  "lat_r": 23.796,
+  "lon_r": 86.43,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:18Z"
+ },
+ {
+  "lat_r": 23.796,
+  "lon_r": 86.431,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:18Z"
+ },
+ {
+  "lat_r": 25.1,
+  "lon_r": 82.5,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:20Z"
+ },
+ {
+  "lat_r": 24.8,
+  "lon_r": 84.2,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:22Z"
+ },
+ {
+  "lat_r": 26.5,
+  "lon_r": 80.2,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:25Z"
+ },
+ {
+  "lat_r": 24.2,
+  "lon_r": 78.8,
+  "land_cover": "Shrubland",
+  "esa_code": 20,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:26Z"
+ },
+ {
+  "lat_r": 21.854,
+  "lon_r": 84.007,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:28Z"
+ },
+ {
+  "lat_r": 21.855,
+  "lon_r": 84.007,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:28Z"
+ },
+ {
+  "lat_r": 21.854,
+  "lon_r": 84.006,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:05:29Z"
+ },
+ {
+  "lat_r": 18.312,
+  "lon_r": 82.379,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:17Z"
+ },
+ {
+  "lat_r": 19.334,
+  "lon_r": 83.431,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:19Z"
+ },
+ {
+  "lat_r": 20.534,
+  "lon_r": 85.91,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:21Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.016,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:24Z"
+ },
+ {
+  "lat_r": 21.102,
+  "lon_r": 72.636,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:29Z"
+ },
+ {
+  "lat_r": 21.105,
+  "lon_r": 72.647,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:30Z"
+ },
+ {
+  "lat_r": 22.357,
+  "lon_r": 82.304,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:34Z"
+ },
+ {
+  "lat_r": 22.79,
+  "lon_r": 86.198,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:36Z"
+ },
+ {
+  "lat_r": 23.633,
+  "lon_r": 70.44,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:37Z"
+ },
+ {
+  "lat_r": 24.16,
+  "lon_r": 82.565,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:39Z"
+ },
+ {
+  "lat_r": 18.715,
+  "lon_r": 79.54,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:40Z"
+ },
+ {
+  "lat_r": 18.72,
+  "lon_r": 79.507,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:41Z"
+ },
+ {
+  "lat_r": 19.092,
+  "lon_r": 82.17,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:41Z"
+ },
+ {
+  "lat_r": 19.099,
+  "lon_r": 82.168,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:42Z"
+ },
+ {
+  "lat_r": 19.103,
+  "lon_r": 82.164,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:42Z"
+ },
+ {
+  "lat_r": 19.922,
+  "lon_r": 79.115,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:43Z"
+ },
+ {
+  "lat_r": 19.929,
+  "lon_r": 79.123,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:43Z"
+ },
+ {
+  "lat_r": 19.936,
+  "lon_r": 73.713,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:44Z"
+ },
+ {
+  "lat_r": 19.962,
+  "lon_r": 79.335,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:45Z"
+ },
+ {
+  "lat_r": 20.695,
+  "lon_r": 78.639,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:46Z"
+ },
+ {
+  "lat_r": 20.759,
+  "lon_r": 85.294,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:47Z"
+ },
+ {
+  "lat_r": 20.785,
+  "lon_r": 85.262,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:48Z"
+ },
+ {
+  "lat_r": 20.795,
+  "lon_r": 85.253,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:48Z"
+ },
+ {
+  "lat_r": 20.863,
+  "lon_r": 84.991,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:50Z"
+ },
+ {
+  "lat_r": 20.867,
+  "lon_r": 84.992,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:50Z"
+ },
+ {
+  "lat_r": 20.885,
+  "lon_r": 84.98,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:51Z"
+ },
+ {
+  "lat_r": 20.962,
+  "lon_r": 86.011,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:52Z"
+ },
+ {
+  "lat_r": 20.966,
+  "lon_r": 86.012,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:52Z"
+ },
+ {
+  "lat_r": 21.18,
+  "lon_r": 81.385,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:53Z"
+ },
+ {
+  "lat_r": 21.184,
+  "lon_r": 81.382,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:53Z"
+ },
+ {
+  "lat_r": 21.186,
+  "lon_r": 81.39,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:54Z"
+ },
+ {
+  "lat_r": 21.19,
+  "lon_r": 81.2,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:54Z"
+ },
+ {
+  "lat_r": 21.233,
+  "lon_r": 79.632,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:56Z"
+ },
+ {
+  "lat_r": 21.244,
+  "lon_r": 79.224,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:56Z"
+ },
+ {
+  "lat_r": 21.249,
+  "lon_r": 79.209,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:57Z"
+ },
+ {
+  "lat_r": 21.337,
+  "lon_r": 78.972,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:57Z"
+ },
+ {
+  "lat_r": 21.344,
+  "lon_r": 81.665,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:58Z"
+ },
+ {
+  "lat_r": 21.371,
+  "lon_r": 81.685,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:58Z"
+ },
+ {
+  "lat_r": 21.375,
+  "lon_r": 81.678,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:32:59Z"
+ },
+ {
+  "lat_r": 21.486,
+  "lon_r": 81.768,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:00Z"
+ },
+ {
+  "lat_r": 21.544,
+  "lon_r": 81.946,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:01Z"
+ },
+ {
+  "lat_r": 21.561,
+  "lon_r": 81.755,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:02Z"
+ },
+ {
+  "lat_r": 21.576,
+  "lon_r": 82.023,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:03Z"
+ },
+ {
+  "lat_r": 21.621,
+  "lon_r": 81.793,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:03Z"
+ },
+ {
+  "lat_r": 21.677,
+  "lon_r": 84.04,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:04Z"
+ },
+ {
+  "lat_r": 21.73,
+  "lon_r": 82.216,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:05Z"
+ },
+ {
+  "lat_r": 21.738,
+  "lon_r": 83.844,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:05Z"
+ },
+ {
+  "lat_r": 21.746,
+  "lon_r": 83.841,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:06Z"
+ },
+ {
+  "lat_r": 21.749,
+  "lon_r": 83.846,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:06Z"
+ },
+ {
+  "lat_r": 21.756,
+  "lon_r": 83.841,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:07Z"
+ },
+ {
+  "lat_r": 21.756,
+  "lon_r": 84.022,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:07Z"
+ },
+ {
+  "lat_r": 21.761,
+  "lon_r": 83.851,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:08Z"
+ },
+ {
+  "lat_r": 21.768,
+  "lon_r": 84.02,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:08Z"
+ },
+ {
+  "lat_r": 21.79,
+  "lon_r": 80.018,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:09Z"
+ },
+ {
+  "lat_r": 21.801,
+  "lon_r": 82.04,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:09Z"
+ },
+ {
+  "lat_r": 21.802,
+  "lon_r": 83.891,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:10Z"
+ },
+ {
+  "lat_r": 21.826,
+  "lon_r": 83.9,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:10Z"
+ },
+ {
+  "lat_r": 21.86,
+  "lon_r": 83.968,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:11Z"
+ },
+ {
+  "lat_r": 21.875,
+  "lon_r": 83.495,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:11Z"
+ },
+ {
+  "lat_r": 21.879,
+  "lon_r": 83.557,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:12Z"
+ },
+ {
+  "lat_r": 21.919,
+  "lon_r": 83.349,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:13Z"
+ },
+ {
+  "lat_r": 21.983,
+  "lon_r": 83.233,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:13Z"
+ },
+ {
+  "lat_r": 21.987,
+  "lon_r": 83.234,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:14Z"
+ },
+ {
+  "lat_r": 22.004,
+  "lon_r": 82.671,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:15Z"
+ },
+ {
+  "lat_r": 22.317,
+  "lon_r": 82.56,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:15Z"
+ },
+ {
+  "lat_r": 22.33,
+  "lon_r": 82.606,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:16Z"
+ },
+ {
+  "lat_r": 23.164,
+  "lon_r": 82.34,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:16Z"
+ },
+ {
+  "lat_r": 23.166,
+  "lon_r": 82.345,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:17Z"
+ },
+ {
+  "lat_r": 24.161,
+  "lon_r": 82.564,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:17Z"
+ },
+ {
+  "lat_r": 24.182,
+  "lon_r": 82.644,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:18Z"
+ },
+ {
+  "lat_r": 24.183,
+  "lon_r": 82.66,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:18Z"
+ },
+ {
+  "lat_r": 24.198,
+  "lon_r": 82.715,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:19Z"
+ },
+ {
+  "lat_r": 24.203,
+  "lon_r": 82.708,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:19Z"
+ },
+ {
+  "lat_r": 24.206,
+  "lon_r": 82.709,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:20Z"
+ },
+ {
+  "lat_r": 24.764,
+  "lon_r": 74.607,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:22Z"
+ },
+ {
+  "lat_r": 18.494,
+  "lon_r": 74.203,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:23Z"
+ },
+ {
+  "lat_r": 18.692,
+  "lon_r": 73.039,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:23Z"
+ },
+ {
+  "lat_r": 25.387,
+  "lon_r": 68.582,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:24Z"
+ },
+ {
+  "lat_r": 19.102,
+  "lon_r": 82.169,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:24Z"
+ },
+ {
+  "lat_r": 20.76,
+  "lon_r": 85.299,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:25Z"
+ },
+ {
+  "lat_r": 20.787,
+  "lon_r": 85.259,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:26Z"
+ },
+ {
+  "lat_r": 20.793,
+  "lon_r": 85.254,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:27Z"
+ },
+ {
+  "lat_r": 20.807,
+  "lon_r": 85.256,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:27Z"
+ },
+ {
+  "lat_r": 20.863,
+  "lon_r": 84.986,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:28Z"
+ },
+ {
+  "lat_r": 20.872,
+  "lon_r": 84.996,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:28Z"
+ },
+ {
+  "lat_r": 20.887,
+  "lon_r": 84.982,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:29Z"
+ },
+ {
+  "lat_r": 20.962,
+  "lon_r": 85.186,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:30Z"
+ },
+ {
+  "lat_r": 20.964,
+  "lon_r": 86.007,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:30Z"
+ },
+ {
+  "lat_r": 20.969,
+  "lon_r": 86.014,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:31Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.021,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:32Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 86.002,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:33Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.174,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:33Z"
+ },
+ {
+  "lat_r": 20.971,
+  "lon_r": 85.177,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:34Z"
+ },
+ {
+  "lat_r": 20.977,
+  "lon_r": 85.172,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:36Z"
+ },
+ {
+  "lat_r": 21.68,
+  "lon_r": 84.039,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:36Z"
+ },
+ {
+  "lat_r": 21.746,
+  "lon_r": 83.843,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:37Z"
+ },
+ {
+  "lat_r": 21.757,
+  "lon_r": 83.845,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:37Z"
+ },
+ {
+  "lat_r": 21.768,
+  "lon_r": 84.019,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:37Z"
+ },
+ {
+  "lat_r": 21.803,
+  "lon_r": 83.893,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:38Z"
+ },
+ {
+  "lat_r": 22.209,
+  "lon_r": 84.862,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:39Z"
+ },
+ {
+  "lat_r": 22.357,
+  "lon_r": 82.303,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:40Z"
+ },
+ {
+  "lat_r": 22.572,
+  "lon_r": 85.898,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:40Z"
+ },
+ {
+  "lat_r": 22.574,
+  "lon_r": 85.894,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:41Z"
+ },
+ {
+  "lat_r": 23.676,
+  "lon_r": 86.399,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:41Z"
+ },
+ {
+  "lat_r": 23.686,
+  "lon_r": 86.393,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:42Z"
+ },
+ {
+  "lat_r": 23.715,
+  "lon_r": 86.452,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:42Z"
+ },
+ {
+  "lat_r": 23.736,
+  "lon_r": 86.432,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:42Z"
+ },
+ {
+  "lat_r": 23.736,
+  "lon_r": 86.436,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:43Z"
+ },
+ {
+  "lat_r": 23.757,
+  "lon_r": 86.405,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:43Z"
+ },
+ {
+  "lat_r": 23.795,
+  "lon_r": 86.355,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:44Z"
+ },
+ {
+  "lat_r": 23.801,
+  "lon_r": 86.33,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:44Z"
+ },
+ {
+  "lat_r": 24.806,
+  "lon_r": 68.123,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:45Z"
+ },
+ {
+  "lat_r": 25.296,
+  "lon_r": 68.122,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:45Z"
+ },
+ {
+  "lat_r": 21.923,
+  "lon_r": 85.222,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:48Z"
+ },
+ {
+  "lat_r": 22.013,
+  "lon_r": 83.754,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:48Z"
+ },
+ {
+  "lat_r": 22.016,
+  "lon_r": 83.755,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:49Z"
+ },
+ {
+  "lat_r": 22.028,
+  "lon_r": 83.745,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:49Z"
+ },
+ {
+  "lat_r": 22.037,
+  "lon_r": 83.734,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:50Z"
+ },
+ {
+  "lat_r": 22.037,
+  "lon_r": 83.353,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:50Z"
+ },
+ {
+  "lat_r": 22.065,
+  "lon_r": 83.707,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:51Z"
+ },
+ {
+  "lat_r": 22.092,
+  "lon_r": 83.125,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:51Z"
+ },
+ {
+  "lat_r": 22.21,
+  "lon_r": 84.879,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:51Z"
+ },
+ {
+  "lat_r": 22.211,
+  "lon_r": 84.872,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:52Z"
+ },
+ {
+  "lat_r": 22.215,
+  "lon_r": 84.868,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:52Z"
+ },
+ {
+  "lat_r": 22.315,
+  "lon_r": 82.536,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:53Z"
+ },
+ {
+  "lat_r": 22.318,
+  "lon_r": 82.568,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:53Z"
+ },
+ {
+  "lat_r": 22.319,
+  "lon_r": 82.563,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:53Z"
+ },
+ {
+  "lat_r": 22.321,
+  "lon_r": 82.546,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:54Z"
+ },
+ {
+  "lat_r": 22.322,
+  "lon_r": 82.59,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:54Z"
+ },
+ {
+  "lat_r": 22.33,
+  "lon_r": 82.534,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:55Z"
+ },
+ {
+  "lat_r": 22.331,
+  "lon_r": 82.605,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:55Z"
+ },
+ {
+  "lat_r": 22.354,
+  "lon_r": 82.304,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:56Z"
+ },
+ {
+  "lat_r": 22.357,
+  "lon_r": 87.29,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:59Z"
+ },
+ {
+  "lat_r": 22.365,
+  "lon_r": 87.304,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:33:59Z"
+ },
+ {
+  "lat_r": 22.365,
+  "lon_r": 87.3,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:00Z"
+ },
+ {
+  "lat_r": 22.376,
+  "lon_r": 87.278,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:00Z"
+ },
+ {
+  "lat_r": 23.696,
+  "lon_r": 86.079,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:02Z"
+ },
+ {
+  "lat_r": 23.756,
+  "lon_r": 85.85,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:03Z"
+ },
+ {
+  "lat_r": 23.764,
+  "lon_r": 86.392,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:03Z"
+ },
+ {
+  "lat_r": 23.772,
+  "lon_r": 86.197,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:06Z"
+ },
+ {
+  "lat_r": 24.136,
+  "lon_r": 82.59,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:06Z"
+ },
+ {
+  "lat_r": 24.145,
+  "lon_r": 82.657,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:06Z"
+ },
+ {
+  "lat_r": 24.181,
+  "lon_r": 82.662,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:07Z"
+ },
+ {
+  "lat_r": 24.202,
+  "lon_r": 82.71,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:07Z"
+ },
+ {
+  "lat_r": 24.205,
+  "lon_r": 82.71,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:07Z"
+ },
+ {
+  "lat_r": 24.761,
+  "lon_r": 74.606,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:08Z"
+ },
+ {
+  "lat_r": 18.717,
+  "lon_r": 79.54,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:09Z"
+ },
+ {
+  "lat_r": 19.821,
+  "lon_r": 79.239,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:09Z"
+ },
+ {
+  "lat_r": 19.93,
+  "lon_r": 79.121,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:10Z"
+ },
+ {
+  "lat_r": 19.937,
+  "lon_r": 73.712,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:10Z"
+ },
+ {
+  "lat_r": 20.696,
+  "lon_r": 78.639,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:10Z"
+ },
+ {
+  "lat_r": 20.76,
+  "lon_r": 85.295,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:11Z"
+ },
+ {
+  "lat_r": 20.785,
+  "lon_r": 85.265,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:11Z"
+ },
+ {
+  "lat_r": 20.796,
+  "lon_r": 85.26,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:11Z"
+ },
+ {
+  "lat_r": 20.865,
+  "lon_r": 84.996,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:12Z"
+ },
+ {
+  "lat_r": 20.865,
+  "lon_r": 84.992,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:12Z"
+ },
+ {
+  "lat_r": 20.884,
+  "lon_r": 84.984,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:13Z"
+ },
+ {
+  "lat_r": 20.957,
+  "lon_r": 85.012,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:14Z"
+ },
+ {
+  "lat_r": 20.962,
+  "lon_r": 85.175,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:15Z"
+ },
+ {
+  "lat_r": 20.962,
+  "lon_r": 85.172,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:16Z"
+ },
+ {
+  "lat_r": 20.964,
+  "lon_r": 85.16,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:17Z"
+ },
+ {
+  "lat_r": 20.969,
+  "lon_r": 85.154,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:17Z"
+ },
+ {
+  "lat_r": 20.978,
+  "lon_r": 85.137,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:18Z"
+ },
+ {
+  "lat_r": 20.979,
+  "lon_r": 85.133,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:18Z"
+ },
+ {
+  "lat_r": 21.074,
+  "lon_r": 85.047,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:19Z"
+ },
+ {
+  "lat_r": 21.074,
+  "lon_r": 85.044,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:20Z"
+ },
+ {
+  "lat_r": 21.075,
+  "lon_r": 85.036,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:20Z"
+ },
+ {
+  "lat_r": 21.079,
+  "lon_r": 85.033,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:20Z"
+ },
+ {
+  "lat_r": 21.182,
+  "lon_r": 81.388,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:21Z"
+ },
+ {
+  "lat_r": 21.183,
+  "lon_r": 81.383,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:21Z"
+ },
+ {
+  "lat_r": 21.186,
+  "lon_r": 81.389,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:21Z"
+ },
+ {
+  "lat_r": 21.192,
+  "lon_r": 81.399,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:22Z"
+ },
+ {
+  "lat_r": 21.193,
+  "lon_r": 81.419,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:22Z"
+ },
+ {
+  "lat_r": 21.194,
+  "lon_r": 81.414,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:23Z"
+ },
+ {
+  "lat_r": 21.197,
+  "lon_r": 81.419,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:23Z"
+ },
+ {
+  "lat_r": 21.246,
+  "lon_r": 81.77,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:24Z"
+ },
+ {
+  "lat_r": 21.306,
+  "lon_r": 81.577,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:25Z"
+ },
+ {
+  "lat_r": 21.333,
+  "lon_r": 78.967,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:25Z"
+ },
+ {
+  "lat_r": 21.345,
+  "lon_r": 81.666,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:25Z"
+ },
+ {
+  "lat_r": 21.375,
+  "lon_r": 81.642,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:26Z"
+ },
+ {
+  "lat_r": 21.377,
+  "lon_r": 81.681,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:26Z"
+ },
+ {
+  "lat_r": 21.487,
+  "lon_r": 81.77,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:27Z"
+ },
+ {
+  "lat_r": 21.622,
+  "lon_r": 81.794,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:27Z"
+ },
+ {
+  "lat_r": 21.739,
+  "lon_r": 83.842,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:28Z"
+ },
+ {
+  "lat_r": 21.754,
+  "lon_r": 84.022,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:28Z"
+ },
+ {
+  "lat_r": 21.755,
+  "lon_r": 83.845,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:29Z"
+ },
+ {
+  "lat_r": 21.756,
+  "lon_r": 83.817,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:29Z"
+ },
+ {
+  "lat_r": 21.761,
+  "lon_r": 84.019,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:29Z"
+ },
+ {
+  "lat_r": 21.793,
+  "lon_r": 83.99,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:30Z"
+ },
+ {
+  "lat_r": 21.795,
+  "lon_r": 83.883,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:30Z"
+ },
+ {
+  "lat_r": 21.817,
+  "lon_r": 83.994,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:31Z"
+ },
+ {
+  "lat_r": 21.859,
+  "lon_r": 83.965,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:31Z"
+ },
+ {
+  "lat_r": 21.877,
+  "lon_r": 83.495,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:31Z"
+ },
+ {
+  "lat_r": 21.878,
+  "lon_r": 83.556,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:32Z"
+ },
+ {
+  "lat_r": 21.879,
+  "lon_r": 83.548,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:32Z"
+ },
+ {
+  "lat_r": 21.899,
+  "lon_r": 83.983,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:33Z"
+ },
+ {
+  "lat_r": 21.919,
+  "lon_r": 83.351,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:33Z"
+ },
+ {
+  "lat_r": 21.924,
+  "lon_r": 83.339,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:33Z"
+ },
+ {
+  "lat_r": 21.965,
+  "lon_r": 83.772,
+  "land_cover": "Shrubland",
+  "esa_code": 30,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:34Z"
+ },
+ {
+  "lat_r": 21.984,
+  "lon_r": 83.232,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:34Z"
+ },
+ {
+  "lat_r": 21.986,
+  "lon_r": 83.365,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:34Z"
+ },
+ {
+  "lat_r": 22.002,
+  "lon_r": 82.667,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:35Z"
+ },
+ {
+  "lat_r": 22.005,
+  "lon_r": 82.672,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:35Z"
+ },
+ {
+  "lat_r": 20.908,
+  "lon_r": 71.46,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:37Z"
+ },
+ {
+  "lat_r": 23.313,
+  "lon_r": 70.2,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:38Z"
+ },
+ {
+  "lat_r": 23.514,
+  "lon_r": 72.416,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:39Z"
+ },
+ {
+  "lat_r": 23.544,
+  "lon_r": 72.406,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:39Z"
+ },
+ {
+  "lat_r": 25.387,
+  "lon_r": 68.583,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:39Z"
+ },
+ {
+  "lat_r": 20.952,
+  "lon_r": 86.047,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:40Z"
+ },
+ {
+  "lat_r": 20.97,
+  "lon_r": 85.169,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:41Z"
+ },
+ {
+  "lat_r": 21.074,
+  "lon_r": 85.045,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:41Z"
+ },
+ {
+  "lat_r": 22.364,
+  "lon_r": 87.305,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:42Z"
+ },
+ {
+  "lat_r": 22.377,
+  "lon_r": 87.28,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:42Z"
+ },
+ {
+  "lat_r": 20.796,
+  "lon_r": 85.262,
+  "land_cover": "Built-up",
+  "esa_code": 50,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:45Z"
+ },
+ {
+  "lat_r": 23.69,
+  "lon_r": 87.114,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:46Z"
+ },
+ {
+  "lat_r": 23.775,
+  "lon_r": 86.208,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:46Z"
+ },
+ {
+  "lat_r": 21.741,
+  "lon_r": 83.848,
+  "land_cover": "Barren/Desert",
+  "esa_code": 60,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:47Z"
+ },
+ {
+  "lat_r": 21.75,
+  "lon_r": 83.85,
+  "land_cover": "Forest",
+  "esa_code": 10,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:47Z"
+ },
+ {
+  "lat_r": 23.177,
+  "lon_r": 68.863,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:49Z"
+ },
+ {
+  "lat_r": 18.776,
+  "lon_r": 79.991,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:49Z"
+ },
+ {
+  "lat_r": 19.416,
+  "lon_r": 79.219,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:50Z"
+ },
+ {
+  "lat_r": 20.518,
+  "lon_r": 79.119,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:50Z"
+ },
+ {
+  "lat_r": 22.55,
+  "lon_r": 71.635,
+  "land_cover": "Cropland",
+  "esa_code": 40,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:51Z"
+ },
+ {
+  "lat_r": 24.814,
+  "lon_r": 79.401,
+  "land_cover": "Unknown",
+  "esa_code": 80,
+  "source": "stac",
+  "updated_at": "2026-09-08T06:34:53Z"
+ }
+]

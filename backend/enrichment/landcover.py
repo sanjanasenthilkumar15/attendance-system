@@ -75,7 +75,9 @@ def _get_catalog():
 
 def _stac_lookup(lat: float, lon: float) -> tuple[int, str] | None:
     """(esa_code, vocab) from ESA WorldCover, or None on any miss/failure."""
-    if not (_STAC_OK and settings.enable_live_landcover and _breaker.allow()):
+    if settings.offline_mode or not (
+        _STAC_OK and settings.enable_live_landcover and _breaker.allow()
+    ):
         return None
     try:
         search = _get_catalog().search(

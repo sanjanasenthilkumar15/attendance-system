@@ -76,7 +76,7 @@ def get_wind(lat, lon, day=None) -> dict:
             "source": "cache",
         }
 
-    if not settings.enable_live_wind:
+    if not settings.enable_live_wind or settings.offline_mode:
         return dict(FALLBACK)
 
     speed = _fetch(lat, lon, day_norm)
