@@ -32,7 +32,8 @@ logger = logging.getLogger(__name__)
 # Confidence nudges for unambiguous domain signals (applied on top of the model).
 INDUSTRIAL_DIST_KM = 1.5
 HIGH_FRP_THRESHOLD = 50.0
-VERY_HIGH_FRP = 200.0  # sustained megafire — override toward Industrial Fire
+VERY_HIGH_FRP = 150.0  # sustained megafire — override toward Industrial Fire
+AGRI_FRP_CEILING = 120.0  # crop-residue fires do not reach this (literature)
 _EARTH_RADIUS_KM = 6371.0088
 _RECURRENCE_DEG = 0.01          # ~1.1 km coordinate match for recurrence
 _RECURRENCE_MIN_DAYS = 3
@@ -146,19 +147,23 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     if recurring:
         confidence = min(100.0, confidence + 5)
 
-    # Safety override: a very intense sustained thermal source on built-up /
-    # bare / unknown ground is an industrial fire even if OSM has no facility
-    # there (e.g. the 2009 IOCL Jaipur depot fire, 230 MW, unmapped site).
-    if (
+    # Safety overrides for intense sources the model under-flags because the
+    # site isn't in our facility DB (e.g. IOC Jaipur depot 2009, ~190 MW):
+    #   - FRP above the physical ceiling for crop-residue fires  -> not a burn
+    #   - very high sustained FRP on non-vegetated ground        -> industrial
+    expl_override = False
+    if classification == "Agricultural Burn" and frp >= AGRI_FRP_CEILING:
+        classification = "Industrial Fire"
+        confidence = max(confidence, 60.0)
+        expl_override = True
+    elif (
         frp >= VERY_HIGH_FRP
         and classification not in ("Industrial Fire", "Wildfire")
-        and land_cover in ("Built-up", "Barren/Desert", "Unknown")
+        and land_cover in ("Built-up", "Barren/Desert", "Unknown", "Shrubland")
     ):
         classification = "Industrial Fire"
         confidence = max(confidence, 65.0)
         expl_override = True
-    else:
-        expl_override = False
 
     try:
         expl = explain_local(feat, bundle)

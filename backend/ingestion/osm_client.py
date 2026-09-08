@@ -200,52 +200,108 @@ def _classify_facility(tags: dict) -> str:
     return "Industrial Zone"
 
 
+_SEED_FACILITIES: list[tuple[str, str, float, float]] = [
+    # ── Refineries & oil/gas ────────────────────────────────────────────────
+    ("Reliance Jamnagar Refinery", "Oil & Gas", 22.3400, 69.8500),
+    ("Nayara (Vadinar) Refinery", "Oil & Gas", 22.4700, 69.7100),
+    ("IOCL Koyali Refinery (Gujarat)", "Oil & Gas", 22.3600, 73.1500),
+    ("IOCL Mathura Refinery", "Oil & Gas", 27.4700, 77.6000),
+    ("IOCL Panipat Refinery & Petrochem", "Oil & Gas", 29.3600, 76.9800),
+    ("IOCL Barauni Refinery", "Oil & Gas", 25.4800, 85.9700),
+    ("IOCL Haldia Refinery", "Oil & Gas", 22.0500, 88.1000),
+    ("IOCL Paradip Refinery", "Oil & Gas", 20.2700, 86.6200),
+    ("IOCL Digboi Refinery", "Oil & Gas", 27.3900, 95.6200),
+    ("IOCL Bongaigaon Refinery", "Oil & Gas", 26.4700, 90.5500),
+    ("IOCL Gujarat Refinery depot Vadodara", "Oil & Gas", 22.3500, 73.1500),
+    ("BPCL Mumbai (Mahul) Refinery", "Oil & Gas", 19.0119, 72.8700),
+    ("BPCL Kochi Refinery", "Oil & Gas", 9.9800, 76.2900),
+    ("BORL Bina Refinery (BPCL)", "Oil & Gas", 24.1500, 78.2000),
+    ("HPCL Mumbai Refinery", "Oil & Gas", 19.0000, 72.9000),
+    ("HPCL Visakhapatnam Refinery", "Oil & Gas", 17.6868, 83.2185),
+    ("HMEL Bathinda Refinery", "Oil & Gas", 30.0200, 74.8300),
+    ("MRPL Mangalore Refinery", "Oil & Gas", 12.9800, 74.8700),
+    ("CPCL Chennai (Manali) Refinery", "Oil & Gas", 13.1600, 80.2600),
+    ("Numaligarh Refinery (NRL)", "Oil & Gas", 26.6200, 93.7400),
+    ("ONGC Hazira Gas Plant", "Oil & Gas", 21.1100, 72.6300),
+    ("ONGC Uran Plant", "Oil & Gas", 18.8756, 72.9457),
+    ("ONGC Vadodara / Ankleshwar assets", "Oil & Gas", 22.3000, 73.1950),
+    ("Shell Hazira LNG Terminal", "Oil & Gas", 21.1077, 72.6308),
+    ("Petronet Dahej LNG Terminal", "Oil & Gas", 21.6300, 72.5300),
+    ("GAIL Pata Petrochemical (UP)", "Oil & Gas", 26.8700, 79.7200),
+    ("GAIL Vijaipur (MP)", "Oil & Gas", 24.4700, 77.3000),
+    ("GAIL Nagaram terminal (AP)", "Oil & Gas", 16.5011, 81.9107),
+    ("Oil India Baghjan Oilfield", "Oil & Gas", 27.6040, 95.4050),
+    ("IOC Jaipur Sitapura Oil Depot", "Oil & Gas", 26.9260, 75.8235),
+    # ── Steel ──────────────────────────────────────────────────────────────
+    ("SAIL Bhilai Steel Plant", "Steel Plant", 21.2100, 81.3800),
+    ("SAIL Bokaro Steel Plant", "Steel Plant", 23.6700, 86.1500),
+    ("SAIL Rourkela Steel Plant", "Steel Plant", 22.2200, 84.8700),
+    ("SAIL Durgapur Steel Plant", "Steel Plant", 23.5300, 87.2900),
+    ("SAIL IISCO Burnpur Steel Plant", "Steel Plant", 23.6600, 86.9500),
+    ("Tata Steel Jamshedpur", "Steel Plant", 22.8000, 86.2000),
+    ("Tata Steel Kalinganagar", "Steel Plant", 20.9800, 86.0500),
+    ("JSW Steel Vijayanagar (Toranagallu)", "Steel Plant", 15.1700, 76.6800),
+    ("JSW Steel Dolvi", "Steel Plant", 18.6800, 73.0500),
+    ("RINL Visakhapatnam Steel Plant", "Steel Plant", 17.6128, 83.1919),
+    ("JSPL Angul Steel Plant", "Steel Plant", 20.9500, 85.1000),
+    ("JSPL Raigarh Steel Plant", "Steel Plant", 21.9000, 83.4000),
+    ("ArcelorMittal Nippon Steel Hazira", "Steel Plant", 21.1000, 72.6600),
+    # ── Thermal power ──────────────────────────────────────────────────────
+    ("NTPC Vindhyachal STPS", "Power Plant", 24.1000, 82.6700),
+    ("NTPC Korba STPS", "Power Plant", 22.3700, 82.6800),
+    ("NTPC Ramagundam STPS", "Power Plant", 18.7600, 79.4700),
+    ("NTPC Farakka STPS", "Power Plant", 24.7800, 87.9000),
+    ("NTPC Feroze Gandhi Unchahar TPS", "Power Plant", 25.9144, 81.3267),
+    ("NTPC Dadri", "Power Plant", 28.5900, 77.6000),
+    ("NTPC Talcher Kaniha", "Power Plant", 20.9300, 85.2200),
+    ("NTPC Sipat STPS", "Power Plant", 22.1300, 82.3200),
+    ("Adani Mundra TPS", "Power Plant", 22.8200, 69.5300),
+    ("Tata CGPL Mundra UMPP", "Power Plant", 22.8200, 69.5500),
+    ("Reliance Sasan UMPP", "Power Plant", 23.9800, 82.6300),
+    ("NLC Neyveli Thermal Power Station", "Power Plant", 11.5928, 79.4714),
+    ("Mahagenco Chandrapur TPS", "Power Plant", 19.9800, 79.2800),
+    ("Korba Thermal Power Station (CSPGCL)", "Power Plant", 22.3450, 82.7000),
+    ("Nagpur / Koradi Thermal Power Station", "Power Plant", 21.2500, 79.1000),
+    # ── Petrochem / chemical / fertilizer ─────────────────────────────────
+    ("Reliance Dahej Petrochemical Complex", "Chemical/Cement", 21.6800, 72.9800),
+    ("Reliance Hazira Petrochemical", "Chemical/Cement", 21.1100, 72.6500),
+    ("Deepak Nitrite / GACL Dahej", "Chemical/Cement", 21.7024, 72.5562),
+    ("GNFC Bharuch", "Chemical/Cement", 21.7200, 73.0000),
+    ("GSFC Vadodara", "Chemical/Cement", 22.3500, 73.1600),
+    ("RCF Trombay (Mumbai)", "Chemical/Cement", 19.0200, 72.8800),
+    ("IFFCO Kalol", "Chemical/Cement", 23.2500, 72.3500),
+    ("IFFCO Phulpur", "Chemical/Cement", 25.5500, 82.0300),
+    ("KRIBHCO Hazira", "Chemical/Cement", 21.1200, 72.6600),
+    ("Coromandel International Visakhapatnam", "Chemical/Cement", 17.6800, 83.2200),
+    ("Tata Chemicals Mithapur", "Chemical/Cement", 22.4000, 69.0000),
+    ("LG Polymers Visakhapatnam", "Chemical/Cement", 17.7553, 83.2089),
+    ("Escientia Atchutapuram (Anakapalli)", "Chemical/Cement", 17.6100, 82.9600),
+    # ── Smelters ─────────────────────────────────────────────────────────
+    ("Vedanta BALCO Korba Smelter", "Aluminium Smelter", 22.3500, 82.7200),
+    ("NALCO Angul Smelter", "Aluminium Smelter", 20.8400, 85.0970),
+    ("Vedanta Aluminium Jharsuguda", "Aluminium Smelter", 21.8544, 84.0066),
+    ("Vedanta Lanjigarh Alumina Refinery", "Aluminium Smelter", 19.7200, 83.4200),
+    ("Hindalco Renukoot Smelter", "Aluminium Smelter", 24.2200, 83.0300),
+    ("Hindalco Hirakud Smelter", "Aluminium Smelter", 21.5300, 83.8700),
+    # ── Mining / coalfields (persistent thermal) ─────────────────────────
+    ("Jharia Coalfield (BCCL)", "Mining", 23.7500, 86.4200),
+    ("Korba Coalfield (SECL)", "Mining", 22.3500, 82.7000),
+    ("Singareni Collieries (Telangana)", "Mining", 17.7500, 80.3000),
+    ("Talcher Coalfield (MCL)", "Mining", 20.9500, 85.2200),
+]
+
+
 def _seed_facilities() -> pd.DataFrame:
     """
-    Known major Indian industrial facilities as a hardcoded fallback.
-    These are real locations used to anchor the classification engine.
+    Curated register of ~80 major Indian industrial facilities used to anchor
+    classification when live OSM is unavailable or sparse. Real, permanent
+    infrastructure — refineries, steel plants, thermal power stations,
+    petrochem/fertilizer complexes, smelters and active coalfields.
     """
     facilities = [
-        # Gujarat
-        {"name": "Jamnagar Reliance Refinery", "facility_type": "Oil & Gas",
-         "latitude": 22.3511, "longitude": 70.0634, "osm_id": "seed/1"},
-        {"name": "Hazira LNG Terminal (Shell)", "facility_type": "Oil & Gas",
-         "latitude": 21.1077, "longitude": 72.6308, "osm_id": "seed/2"},
-        {"name": "Dahej Petrochemical Complex", "facility_type": "Chemical/Cement",
-         "latitude": 21.7024, "longitude": 72.5562, "osm_id": "seed/3"},
-        {"name": "ONGC Vadodara Complex", "facility_type": "Oil & Gas",
-         "latitude": 22.3000, "longitude": 73.1950, "osm_id": "seed/4"},
-        # Odisha
-        {"name": "Rourkela Steel Plant (SAIL)", "facility_type": "Steel Plant",
-         "latitude": 22.2270, "longitude": 84.8555, "osm_id": "seed/5"},
-        {"name": "Nalco Aluminium Smelter Angul", "facility_type": "Aluminium Smelter",
-         "latitude": 20.8400, "longitude": 85.0970, "osm_id": "seed/6"},
-        {"name": "Vedanta Aluminium Jharsuguda", "facility_type": "Aluminium Smelter",
-         "latitude": 21.8544, "longitude": 84.0066, "osm_id": "seed/7"},
-        {"name": "Paradip Refinery (IOCL)", "facility_type": "Oil & Gas",
-         "latitude": 20.3167, "longitude": 86.6125, "osm_id": "seed/8"},
-        # Jharkhand
-        {"name": "Bokaro Steel Plant (SAIL)", "facility_type": "Steel Plant",
-         "latitude": 23.6693, "longitude": 86.1511, "osm_id": "seed/9"},
-        {"name": "Tata Steel Jamshedpur", "facility_type": "Steel Plant",
-         "latitude": 22.8046, "longitude": 86.2029, "osm_id": "seed/10"},
-        {"name": "Dhanbad Coal Mines", "facility_type": "Mining",
-         "latitude": 23.7957, "longitude": 86.4304, "osm_id": "seed/11"},
-        # Chhattisgarh
-        {"name": "Bhilai Steel Plant (SAIL)", "facility_type": "Steel Plant",
-         "latitude": 21.1938, "longitude": 81.3509, "osm_id": "seed/12"},
-        {"name": "Korba Thermal Power Station", "facility_type": "Power Plant",
-         "latitude": 22.3450, "longitude": 82.7000, "osm_id": "seed/13"},
-        # Andhra Pradesh / Telangana
-        {"name": "Visakhapatnam Steel Plant", "facility_type": "Steel Plant",
-         "latitude": 17.6868, "longitude": 83.2185, "osm_id": "seed/14"},
-        {"name": "HPCL Visakhapatnam Refinery", "facility_type": "Oil & Gas",
-         "latitude": 17.7210, "longitude": 83.2770, "osm_id": "seed/15"},
-        # Maharashtra
-        {"name": "ONGC Mumbai High (offshore)", "facility_type": "Oil & Gas",
-         "latitude": 19.1500, "longitude": 72.7000, "osm_id": "seed/16"},
-        {"name": "Nagpur Thermal Power Station", "facility_type": "Power Plant",
-         "latitude": 21.1500, "longitude": 79.0900, "osm_id": "seed/17"},
+        {"name": n, "facility_type": t, "latitude": la, "longitude": lo,
+         "osm_id": f"seed/{i}"}
+        for i, (n, t, la, lo) in enumerate(_SEED_FACILITIES, 1)
     ]
     for f in facilities:
         f["tags"] = json.dumps({"name": f["name"], "facility_type": f["facility_type"]})

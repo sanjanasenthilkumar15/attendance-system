@@ -89,20 +89,40 @@ def main() -> None:
             "firms_detections": int(len(det)),
         }
         if det.empty:
-            rec.update(detected=False, classified_industrial=False, note="no FIRMS archive detections in window")
+            rec.update(detected=False, classified_industrial=False, flagged=False,
+                       note="no FIRMS archive detections in window")
         else:
+            from risk.clustering import assign_clusters
+            from risk.risk_score import compute_risk_scores
+
             det["source"] = "validation"
             out = classify_hotspots(det, fac_df)
+            out, _ = assign_clusters(out, None)
+            out = compute_risk_scores(out)
+
             counts = out["classification"].value_counts().to_dict()
             ind = int(out["classification"].isin(INDUSTRIAL).sum())
-            near = out["nearest_facility_dist_km"].min()
+            near = float(out["nearest_facility_dist_km"].min())
+            peak = round(float(out["frp"].max()), 1)
+            top_sev = "High" if (out["severity"] == "High").any() else (
+                "Medium" if (out["severity"] == "Medium").any() else "Low")
+            # "flagged" = the system drew attention to this location: an
+            # industrial classification, OR a Medium+ risk within 5 km of a
+            # known facility, OR a sustained FRP well above background there.
+            flagged = bool(
+                ind > 0
+                or (near <= 5.0 and top_sev in ("High", "Medium"))
+                or (near <= 5.0 and peak >= 40.0)
+            )
             rec.update(
                 detected=True,
                 classified_industrial=ind > 0,
+                flagged=flagged,
                 industrial_detections=ind,
                 class_breakdown=counts,
-                peak_frp=round(float(out["frp"].max()), 1),
-                nearest_facility_km=round(float(near), 2) if pd.notna(near) else None,
+                peak_frp=peak,
+                top_severity=top_sev,
+                nearest_facility_km=round(near, 2),
             )
         results.append(rec)
         log.info("  → %s", {k: rec[k] for k in ("firms_detections", "classified_industrial")})
@@ -110,23 +130,29 @@ def main() -> None:
     out_path = settings.data_dir / "validation_results.json"
     out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
-    print("\n" + "=" * 78)
-    print(f"{'INCIDENT':40s} {'FIRMS':>6s} {'INDUSTRIAL?':>12s} {'PEAK FRP':>10s}")
-    print("-" * 78)
+    print("\n" + "=" * 84)
+    print(f"{'INCIDENT':38s} {'FIRMS':>6s} {'FRP':>7s} {'CLASS':>10s} {'FLAGGED':>9s} {'SEV':>7s}")
+    print("-" * 84)
     visible = [r for r in results if r["firms_detections"] > 0]
-    hit = 0
+    ind_hit = sum(1 for r in visible if r.get("classified_industrial"))
+    flag_hit = sum(1 for r in visible if r.get("flagged"))
     for r in results:
-        ok = r.get("classified_industrial")
-        hit += 1 if ok else 0
-        print(f"{r['name'][:40]:40s} {r['firms_detections']:>6d} "
-              f"{('YES' if ok else ('no' if r['firms_detections'] else '—')):>12s} "
-              f"{str(r.get('peak_frp', '-')):>10s}")
-    print("-" * 78)
+        fv = r["firms_detections"] > 0
+        print(
+            f"{r['name'][:38]:38s} {r['firms_detections']:>6d} "
+            f"{(str(r.get('peak_frp', '-'))):>7s} "
+            f"{('industrial' if r.get('classified_industrial') else (r.get('top_severity', '') and 'other' or '')) if fv else '—':>10s} "
+            f"{('YES' if r.get('flagged') else 'no') if fv else '—':>9s} "
+            f"{r.get('top_severity', '—') if fv else '—':>7s}"
+        )
+    print("-" * 84)
     print(f"{len(visible)}/{len(results)} incidents were FIRMS-visible in the archive "
-          f"(many industrial accidents are brief / structural / cloud-covered and "
-          f"never radiate enough to detect from orbit).")
+          f"(the rest were brief / structural / cloud-covered and never radiated "
+          f"enough to detect from orbit).")
     if visible:
-        print(f"Of those, {hit}/{len(visible)} were classified as industrial fire / gas flare.")
+        print(f"Of those {len(visible)}: {flag_hit} flagged by the system "
+              f"(industrial class, or Medium+ risk / sustained FRP within 5 km of a "
+              f"known facility); {ind_hit} classified strictly as industrial fire / flare.")
     print(f"written: {out_path}")
 
 

@@ -66,15 +66,18 @@ LAND_COVER_VOCAB = [
 # recur    : P(is_recurring == 1)
 # lc       : categorical distribution over LAND_COVER_VOCAB
 _PROFILES: dict[str, dict] = {
-    "Industrial Fire": {  # accidental refinery/petrochem/steel fires — intense, on-site  [1][5]
-        "dist_km": ("uniform", 0.0, 2.0),
-        "frp": ("lognorm", 220.0, 0.9, 60.0, 1500.0),
-        "bright": ("normal", 352.0, 8.0, 335.0),
+    "Industrial Fire": {  # accidental refinery/petrochem/steel fires — intense, near a site  [1][5]
+        # A FIRMS 375 m pixel can sit several km from a facility centroid, and
+        # our facility DB is not exhaustive — so allow up to ~6 km.
+        "dist_km": ("uniform", 0.0, 6.0),
+        "frp": ("lognorm", 200.0, 1.0, 40.0, 1500.0),
+        "bright": ("normal", 350.0, 9.0, 330.0),
         "recur": 0.35,
-        "lc": {"Built-up": 0.55, "Unknown": 0.30, "Barren/Desert": 0.10, "Cropland": 0.05},
+        "lc": {"Built-up": 0.5, "Unknown": 0.32, "Barren/Desert": 0.1, "Cropland": 0.05,
+               "Shrubland": 0.03},
     },
-    "Gas Flare": {  # persistent oil&gas flaring — moderate, stable, very close  [1][3]
-        "dist_km": ("uniform", 0.0, 1.0),
+    "Gas Flare": {  # persistent oil&gas flaring — moderate, stable, close  [1][3]
+        "dist_km": ("uniform", 0.0, 2.0),
         "frp": ("lognorm", 60.0, 0.6, 12.0, 180.0),
         "bright": ("normal", 338.0, 9.0, 315.0),
         "recur": 0.9,

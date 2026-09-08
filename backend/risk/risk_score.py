@@ -36,7 +36,7 @@ W_PERSISTENCE = 0.15
 W_WIND = 0.10
 
 FRP_CAP_MW = 150.0          # FRP at/above this → full FRP score
-PROX_HALF_KM = 2.0          # proximity score = 1 / (1 + (dist/half)^2)
+PROX_HALF_KM = 3.0          # proximity score = 1 / (1 + (dist/half)^2); 0.5 at 3 km
 DIST_FALLBACK_KM = 50.0     # used when no facility distance is available
 
 CLASS_WEIGHT = {

@@ -1,91 +1,331 @@
 [
   {
-    "name": "ONGC Uran gas plant fire",
-    "date": "2018-09-03",
-    "lat": 18.879,
-    "lon": 72.943,
+    "name": "ONGC Uran Gas Processing Plant Fire",
+    "date": "2019-09-03",
+    "lat": 18.8756,
+    "lon": 72.9457,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "IOC Jaipur Oil Depot Fire (Sitapura)",
+    "date": "2009-10-29",
+    "lat": 26.926,
+    "lon": 75.8235,
+    "firms_detections": 18,
+    "detected": true,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
+    "class_breakdown": {
+      "Wildfire": 11,
+      "Agricultural Burn": 4,
+      "Unclassified Thermal Anomaly": 2,
+      "Industrial Fire": 1
+    },
+    "peak_frp": 188.9,
+    "top_severity": "Medium",
+    "nearest_facility_km": 178.55
+  },
+  {
+    "name": "LG Polymers Visakhapatnam Styrene Gas Leak",
+    "date": "2020-05-07",
+    "lat": 17.75528,
+    "lon": 83.20889,
+    "firms_detections": 5,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Agricultural Burn": 4,
+      "Mining Thermal Activity": 1
+    },
+    "peak_frp": 6.5,
+    "top_severity": "Low",
+    "nearest_facility_km": 2.58
+  },
+  {
+    "name": "BPCL Mumbai Refinery Hydrocracker Fire Chembur",
+    "date": "2018-08-08",
+    "lat": 19.0119,
+    "lon": 72.8601,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "NTPC Feroze Gandhi Unchahar Boiler Explosion",
+    "date": "2017-11-01",
+    "lat": 25.9144,
+    "lon": 81.3267,
+    "firms_detections": 3,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Unclassified Thermal Anomaly": 3
+    },
+    "peak_frp": 11.4,
+    "top_severity": "Low",
+    "nearest_facility_km": 59.34
+  },
+  {
+    "name": "GAIL Nagaram Gas Pipeline Explosion and Fire",
+    "date": "2014-06-27",
+    "lat": 16.5011,
+    "lon": 81.9107,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "HPCL Visakhapatnam Refinery LPG Tank Blast",
+    "date": "1997-09-14",
+    "lat": 17.6868,
+    "lon": 83.2185,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "HPCL Visakhapatnam Cooling Tower Blast and Fire",
+    "date": "2013-08-23",
+    "lat": 17.6868,
+    "lon": 83.2185,
+    "firms_detections": 8,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Agricultural Burn": 7,
+      "Mining Thermal Activity": 1
+    },
+    "peak_frp": 11.0,
+    "top_severity": "Low",
+    "nearest_facility_km": 1.8
+  },
+  {
+    "name": "HPCL Visakhapatnam Cooling Tower Explosion",
+    "date": "2018-03-12",
+    "lat": 17.6868,
+    "lon": 83.2185,
+    "firms_detections": 10,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Agricultural Burn": 7,
+      "Unclassified Thermal Anomaly": 3
+    },
+    "peak_frp": 10.0,
+    "top_severity": "Low",
+    "nearest_facility_km": 7.41
+  },
+  {
+    "name": "Escientia Atchutapuram Pharma Factory Explosion",
+    "date": "2024-08-21",
+    "lat": 17.61,
+    "lon": 82.96,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "IOCL Panipat Naphtha Cracker Fire",
+    "date": "2018-01-22",
+    "lat": 29.39,
+    "lon": 76.96,
+    "firms_detections": 6,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Unclassified Thermal Anomaly": 6
+    },
+    "peak_frp": 8.6,
+    "top_severity": "Low",
+    "nearest_facility_km": 475.28
+  },
+  {
+    "name": "IOCL Digboi Oil Depot Fire",
+    "date": "2003-03-08",
+    "lat": 27.3833,
+    "lon": 95.6167,
+    "firms_detections": 2,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Wildfire": 2
+    },
+    "peak_frp": 46.8,
+    "top_severity": "Low",
+    "nearest_facility_km": 823.49
+  },
+  {
+    "name": "IOCL Gujarat Refinery Koyali Fire Vadodara",
+    "date": "2024-11-11",
+    "lat": 22.35,
+    "lon": 73.15,
     "firms_detections": 1,
     "detected": true,
     "classified_industrial": false,
+    "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
       "Mining Thermal Activity": 1
     },
-    "peak_frp": 2.1,
-    "nearest_facility_km": 0.34
+    "peak_frp": 19.1,
+    "top_severity": "Low",
+    "nearest_facility_km": 1.2
   },
   {
-    "name": "NTPC Unchahar boiler explosion",
-    "date": "2017-11-01",
-    "lat": 26.033,
-    "lon": 81.236,
-    "firms_detections": 0,
-    "detected": false,
-    "classified_industrial": false,
-    "note": "no FIRMS archive detections in window"
-  },
-  {
-    "name": "BPCL Mumbai refinery fire",
-    "date": "2018-08-08",
-    "lat": 19.0,
-    "lon": 72.89,
-    "firms_detections": 0,
-    "detected": false,
-    "classified_industrial": false,
-    "note": "no FIRMS archive detections in window"
-  },
-  {
-    "name": "HPCL Visakhapatnam refinery fire",
-    "date": "2020-09-24",
-    "lat": 17.721,
-    "lon": 83.277,
-    "firms_detections": 0,
-    "detected": false,
-    "classified_industrial": false,
-    "note": "no FIRMS archive detections in window"
-  },
-  {
-    "name": "NLC Neyveli boiler blast",
-    "date": "2020-07-01",
-    "lat": 11.59,
-    "lon": 79.475,
-    "firms_detections": 0,
-    "detected": false,
-    "classified_industrial": false,
-    "note": "no FIRMS archive detections in window"
-  },
-  {
-    "name": "ONGC Hazira plant fire",
-    "date": "2021-09-05",
-    "lat": 21.11,
-    "lon": 72.63,
-    "firms_detections": 23,
+    "name": "Reliance Jamnagar Refinery Fire",
+    "date": "2006-10-25",
+    "lat": 22.3511,
+    "lon": 69.889,
+    "firms_detections": 4,
     "detected": true,
     "classified_industrial": true,
+    "flagged": true,
     "industrial_detections": 3,
     "class_breakdown": {
-      "Mining Thermal Activity": 18,
       "Gas Flare": 3,
-      "Unclassified Thermal Anomaly": 2
+      "Mining Thermal Activity": 1
     },
-    "peak_frp": 10.7,
-    "nearest_facility_km": 0.08
+    "peak_frp": 75.2,
+    "top_severity": "Medium",
+    "nearest_facility_km": 0.41
   },
   {
-    "name": "IOCL Jaipur (Sitapura) depot fire",
-    "date": "2009-10-29",
-    "lat": 26.762,
-    "lon": 75.838,
-    "firms_detections": 23,
+    "name": "Deesa Fireworks Warehouse Explosion",
+    "date": "2025-04-01",
+    "lat": 24.235,
+    "lon": 72.1828,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "NLC Neyveli Lignite Thermal Plant Boiler Explosion",
+    "date": "2020-07-01",
+    "lat": 11.5928,
+    "lon": 79.4714,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "SAIL Bhilai Steel Plant Gas Pipeline Explosion",
+    "date": "2018-10-09",
+    "lat": 21.1938,
+    "lon": 81.3509,
+    "firms_detections": 26,
     "detected": true,
     "classified_industrial": false,
+    "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Wildfire": 16,
-      "Unclassified Thermal Anomaly": 4,
-      "Agricultural Burn": 3
+      "Mining Thermal Activity": 25,
+      "Agricultural Burn": 1
     },
-    "peak_frp": 230.8,
-    "nearest_facility_km": 178.02
+    "peak_frp": 28.4,
+    "top_severity": "Low",
+    "nearest_facility_km": 0.52
+  },
+  {
+    "name": "Numaligarh Refinery Hydrocracker Unit Fire",
+    "date": "2023-05-29",
+    "lat": 26.633,
+    "lon": 93.75,
+    "firms_detections": 1,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Unclassified Thermal Anomaly": 1
+    },
+    "peak_frp": 0.5,
+    "top_severity": "Low",
+    "nearest_facility_km": 622.63
+  },
+  {
+    "name": "Baghjan Oil Well Blowout and Fire",
+    "date": "2020-06-09",
+    "lat": 27.604,
+    "lon": 95.405,
+    "firms_detections": 10,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Unclassified Thermal Anomaly": 6,
+      "Wildfire": 4
+    },
+    "peak_frp": 104.0,
+    "top_severity": "Medium",
+    "nearest_facility_km": 809.12
+  },
+  {
+    "name": "RINL Visakhapatnam Steel Plant Molten Steel Explosion",
+    "date": "2026-06-08",
+    "lat": 17.6128,
+    "lon": 83.1919,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "RINL Visakhapatnam Steel Plant Blast",
+    "date": "2012-06-13",
+    "lat": 17.6128,
+    "lon": 83.1919,
+    "firms_detections": 1,
+    "detected": true,
+    "classified_industrial": false,
+    "flagged": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Agricultural Burn": 1
+    },
+    "peak_frp": 1.4,
+    "top_severity": "Low",
+    "nearest_facility_km": 8.79
+  },
+  {
+    "name": "Visakha Solvents Ltd Blast and Fire Pharma City",
+    "date": "2020-07-13",
+    "lat": 17.65,
+    "lon": 83.05,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
   }
 ]
