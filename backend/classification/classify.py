@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 # Confidence nudges for unambiguous domain signals (applied on top of the model).
 INDUSTRIAL_DIST_KM = 1.5
 HIGH_FRP_THRESHOLD = 50.0
+VERY_HIGH_FRP = 200.0  # sustained megafire — override toward Industrial Fire
 _EARTH_RADIUS_KM = 6371.0088
 _RECURRENCE_DEG = 0.01          # ~1.1 km coordinate match for recurrence
 _RECURRENCE_MIN_DAYS = 3
@@ -145,12 +146,34 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     if recurring:
         confidence = min(100.0, confidence + 5)
 
+    # Safety override: a very intense sustained thermal source on built-up /
+    # bare / unknown ground is an industrial fire even if OSM has no facility
+    # there (e.g. the 2009 IOCL Jaipur depot fire, 230 MW, unmapped site).
+    if (
+        frp >= VERY_HIGH_FRP
+        and classification not in ("Industrial Fire", "Wildfire")
+        and land_cover in ("Built-up", "Barren/Desert", "Unknown")
+    ):
+        classification = "Industrial Fire"
+        confidence = max(confidence, 65.0)
+        expl_override = True
+    else:
+        expl_override = False
+
     try:
         expl = explain_local(feat, bundle)
         explanation, expl_source = expl["text"], "model"
     except Exception as e:  # noqa: BLE001
         logger.debug("[classify] explain failed: %s", e)
         explanation, expl_source = "", "none"
+
+    if expl_override:
+        explanation = (
+            f"Overridden to Industrial Fire: sustained FRP {frp:.0f} MW on "
+            f"{land_cover.lower()} ground, {dist_km:.1f} km from the nearest "
+            f"mapped facility (likely an unmapped industrial site)."
+        )
+        expl_source = "override"
 
     return {
         "classification": classification,
