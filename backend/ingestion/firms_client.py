@@ -42,15 +42,17 @@ def fetch_firms_data(
     bbox: Optional[dict] = None,
     days: int = 3,
     source: str = "VIIRS_SNPP_NRT",
+    start_date: Optional[str] = None,
 ) -> pd.DataFrame:
     """
     Fetch active fire data from NASA FIRMS API.
 
     Args:
         bbox: dict with west, south, east, north (WGS84 decimal degrees).
-              Defaults to India's industrial belt.
-        days: Number of days of data to fetch (1–10).
-        source: FIRMS data source identifier.
+        days: Number of days to fetch (1–10), counting forward from start_date.
+        source: FIRMS data source. Use *_NRT for the last ~2 months, *_SP
+                (e.g. VIIRS_SNPP_SP, MODIS_SP) for the historical archive.
+        start_date: YYYY-MM-DD. Omit for "last `days` days".
 
     Returns:
         pandas DataFrame with parsed fire detections.
@@ -62,10 +64,11 @@ def fetch_firms_data(
     if bbox is None:
         bbox = DEFAULT_BBOX
 
-    # FIRMS area CSV API: /api/area/csv/{key}/{source}/{area}/{day_range}
-    # area format: W,S,E,N
+    # /api/area/csv/{key}/{source}/{W,S,E,N}/{day_range}[/{start_date}]
     area = f"{bbox['west']},{bbox['south']},{bbox['east']},{bbox['north']}"
     url = f"{FIRMS_BASE_URL}/{api_key}/{source}/{area}/{days}"
+    if start_date:
+        url += f"/{start_date}"
 
     logger.info(f"[FIRMS] Fetching from: {url}")
     print(f"[FIRMS] Requesting {source} data for bbox {area}, last {days} days...")

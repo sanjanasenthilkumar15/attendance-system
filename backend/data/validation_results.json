@@ -1,0 +1,91 @@
+[
+  {
+    "name": "ONGC Uran gas plant fire",
+    "date": "2018-09-03",
+    "lat": 18.879,
+    "lon": 72.943,
+    "firms_detections": 1,
+    "detected": true,
+    "classified_industrial": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Mining Thermal Activity": 1
+    },
+    "peak_frp": 2.1,
+    "nearest_facility_km": 0.34
+  },
+  {
+    "name": "NTPC Unchahar boiler explosion",
+    "date": "2017-11-01",
+    "lat": 26.033,
+    "lon": 81.236,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "BPCL Mumbai refinery fire",
+    "date": "2018-08-08",
+    "lat": 19.0,
+    "lon": 72.89,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "HPCL Visakhapatnam refinery fire",
+    "date": "2020-09-24",
+    "lat": 17.721,
+    "lon": 83.277,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "NLC Neyveli boiler blast",
+    "date": "2020-07-01",
+    "lat": 11.59,
+    "lon": 79.475,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "ONGC Hazira plant fire",
+    "date": "2021-09-05",
+    "lat": 21.11,
+    "lon": 72.63,
+    "firms_detections": 23,
+    "detected": true,
+    "classified_industrial": true,
+    "industrial_detections": 3,
+    "class_breakdown": {
+      "Mining Thermal Activity": 18,
+      "Gas Flare": 3,
+      "Unclassified Thermal Anomaly": 2
+    },
+    "peak_frp": 10.7,
+    "nearest_facility_km": 0.08
+  },
+  {
+    "name": "IOCL Jaipur (Sitapura) depot fire",
+    "date": "2009-10-29",
+    "lat": 26.762,
+    "lon": 75.838,
+    "firms_detections": 23,
+    "detected": true,
+    "classified_industrial": false,
+    "industrial_detections": 0,
+    "class_breakdown": {
+      "Wildfire": 16,
+      "Unclassified Thermal Anomaly": 4,
+      "Agricultural Burn": 3
+    },
+    "peak_frp": 230.8,
+    "nearest_facility_km": 178.02
+  }
+]
