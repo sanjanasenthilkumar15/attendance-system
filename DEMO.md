@@ -58,10 +58,16 @@ up` runs the whole system.
 
 **7. Honesty (20s).** *Report* tab → **Download PDF**. "The pipeline is real
 and live. The classifier is trained on literature-grounded synthetic data —
-disclosed in the model card — and validated against real incidents:
-`scripts/validate_incidents.py` correctly flags the 2021 ONGC Hazira fire from
-23 archived FIRMS detections. Next milestone: a labelled dataset from verified
-incidents."
+disclosed in the model card — and validated against a register of 22 real
+news-reported Indian industrial fires (`backend/data/incidents.csv`).
+`scripts/validate_incidents.py` pulls the FIRMS archive for each: 13 of 22
+were satellite-visible at all, and the system flags the 4 that were
+sustained and intense — the 2009 IOC Jaipur depot fire (188 MW, burned 11
+days), the 2020 Baghjan blowout (104 MW, burned 5 months), Jamnagar, and the
+Digboi depot. The ones it misses are boiler-room and cooling-tower fires
+that radiated 6–11 MW — below what any 375 m sensor can act on. That
+scoping is the honest answer to 'what can this actually catch?'. Next
+milestone: a labelled dataset from verified incidents."
 
 ---
 

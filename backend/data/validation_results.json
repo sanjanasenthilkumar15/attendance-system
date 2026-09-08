@@ -19,16 +19,15 @@
     "detected": true,
     "classified_industrial": true,
     "flagged": true,
-    "industrial_detections": 1,
+    "industrial_detections": 4,
     "class_breakdown": {
-      "Wildfire": 11,
-      "Agricultural Burn": 4,
-      "Unclassified Thermal Anomaly": 2,
-      "Industrial Fire": 1
+      "Agricultural Burn": 12,
+      "Industrial Fire": 4,
+      "Wildfire": 2
     },
     "peak_frp": 188.9,
     "top_severity": "Medium",
-    "nearest_facility_km": 178.55
+    "nearest_facility_km": 15.16
   },
   {
     "name": "LG Polymers Visakhapatnam Styrene Gas Leak",
@@ -41,12 +40,11 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Agricultural Burn": 4,
-      "Mining Thermal Activity": 1
+      "Mining Thermal Activity": 5
     },
     "peak_frp": 6.5,
     "top_severity": "Low",
-    "nearest_facility_km": 2.58
+    "nearest_facility_km": 1.11
   },
   {
     "name": "BPCL Mumbai Refinery Hydrocracker Fire Chembur",
@@ -70,11 +68,12 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Unclassified Thermal Anomaly": 3
+      "Agricultural Burn": 2,
+      "Unclassified Thermal Anomaly": 1
     },
     "peak_frp": 11.4,
     "top_severity": "Low",
-    "nearest_facility_km": 59.34
+    "nearest_facility_km": 7.36
   },
   {
     "name": "GAIL Nagaram Gas Pipeline Explosion and Fire",
@@ -109,12 +108,13 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Agricultural Burn": 7,
-      "Mining Thermal Activity": 1
+      "Agricultural Burn": 4,
+      "Mining Thermal Activity": 3,
+      "Unclassified Thermal Anomaly": 1
     },
     "peak_frp": 11.0,
     "top_severity": "Low",
-    "nearest_facility_km": 1.8
+    "nearest_facility_km": 1.14
   },
   {
     "name": "HPCL Visakhapatnam Cooling Tower Explosion",
@@ -127,12 +127,12 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Agricultural Burn": 7,
-      "Unclassified Thermal Anomaly": 3
+      "Mining Thermal Activity": 9,
+      "Agricultural Burn": 1
     },
     "peak_frp": 10.0,
     "top_severity": "Low",
-    "nearest_facility_km": 7.41
+    "nearest_facility_km": 1.02
   },
   {
     "name": "Escientia Atchutapuram Pharma Factory Explosion",
@@ -156,11 +156,12 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Unclassified Thermal Anomaly": 6
+      "Agricultural Burn": 5,
+      "Unclassified Thermal Anomaly": 1
     },
     "peak_frp": 8.6,
     "top_severity": "Low",
-    "nearest_facility_km": 475.28
+    "nearest_facility_km": 11.56
   },
   {
     "name": "IOCL Digboi Oil Depot Fire",
@@ -169,15 +170,16 @@
     "lon": 95.6167,
     "firms_detections": 2,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
     "class_breakdown": {
-      "Wildfire": 2
+      "Mining Thermal Activity": 1,
+      "Gas Flare": 1
     },
     "peak_frp": 46.8,
     "top_severity": "Low",
-    "nearest_facility_km": 823.49
+    "nearest_facility_km": 0.94
   },
   {
     "name": "IOCL Gujarat Refinery Koyali Fire Vadodara",
@@ -269,7 +271,7 @@
     },
     "peak_frp": 0.5,
     "top_severity": "Low",
-    "nearest_facility_km": 622.63
+    "nearest_facility_km": 5.48
   },
   {
     "name": "Baghjan Oil Well Blowout and Fire",
@@ -278,16 +280,19 @@
     "lon": 95.405,
     "firms_detections": 10,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
     "class_breakdown": {
-      "Unclassified Thermal Anomaly": 6,
-      "Wildfire": 4
+      "Agricultural Burn": 3,
+      "Mining Thermal Activity": 3,
+      "Unclassified Thermal Anomaly": 2,
+      "Gas Flare": 1,
+      "Wildfire": 1
     },
     "peak_frp": 104.0,
     "top_severity": "Medium",
-    "nearest_facility_km": 809.12
+    "nearest_facility_km": 1.64
   },
   {
     "name": "RINL Visakhapatnam Steel Plant Molten Steel Explosion",
@@ -311,11 +316,11 @@
     "flagged": false,
     "industrial_detections": 0,
     "class_breakdown": {
-      "Agricultural Burn": 1
+      "Mining Thermal Activity": 1
     },
     "peak_frp": 1.4,
     "top_severity": "Low",
-    "nearest_facility_km": 8.79
+    "nearest_facility_km": 1.23
   },
   {
     "name": "Visakha Solvents Ltd Blast and Fire Pharma City",

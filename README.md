@@ -164,9 +164,19 @@ frontend/src/
 ## For judges — honest status
 
 The **data engine is real and live end-to-end** — verified against 350+ live
-FIRMS detections with real OSM facilities, real ESA land cover, real wind and
-real Gemini calls. The only simulated element is the classifier's **training
-data**, which is literature-grounded and disclosed in the model card. Demo and
-offline modes run the *same* pipeline on cached real data. Next milestone
-before production: a larger labelled dataset from verified incidents, and the
-PostGIS migration.
+FIRMS detections with real OSM + curated facilities, real ESA land cover, real
+Open-Meteo wind, live Sentinel-2 imagery (Sentinel Hub) and real Gemini calls.
+The only simulated element is the classifier's **training data**, which is
+literature-grounded and disclosed in `models/model_card.json`.
+
+**Validation** (`scripts/validate_incidents.py`, `data/incidents.csv`): against
+a register of 22 real news-reported Indian industrial fires, 13 were
+FIRMS-visible in the archive at all; of those the system flags the 4 that were
+sustained and intense (IOC Jaipur 2009 depot fire — 188 MW / 11 days; Baghjan
+2020 blowout — 104 MW / 5 months; Jamnagar; Digboi depot). The misses are 6–11
+MW boiler-room / cooling-tower fires — below the actionable floor of a 375 m
+thermal sensor.
+
+Demo and offline modes run the *same* pipeline on cached real data. Next
+milestone before production: a labelled dataset from verified incidents, and
+the PostGIS migration.
