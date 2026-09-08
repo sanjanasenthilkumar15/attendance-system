@@ -81,6 +81,18 @@ def get_hotspots_geojson(
                 "is_persistent": bool(r["is_persistent"]),
                 "source": r["source"],
                 "land_cover": r["land_cover"],
+                "wind_speed_ms": r["wind_speed_ms"],
+                "frp_trend": r["frp_trend"],
+                "cluster_id": r["cluster_id"],
+                "explanation": r["explanation"],
+                "explanation_source": r["explanation_source"],
+                "model_version": r["model_version"],
+                "image_path": r["image_path"],
+                "vision_agrees": (
+                    None if r["vision_agrees"] is None else bool(r["vision_agrees"])
+                ),
+                "vision_suggested_class": r["vision_suggested_class"],
+                "vision_note": r["vision_note"],
             },
         })
 
@@ -119,6 +131,17 @@ def get_facilities_geojson():
         "features": features,
         "count": len(features),
     }
+
+
+# ── Clusters ──────────────────────────────────────────────────────────────────
+
+@router.get("/clusters")
+def get_clusters_list(limit: int = Query(1000, ge=1, le=5000)):
+    """Persistent thermal clusters with FRP trend."""
+    from db.database import get_clusters
+
+    rows = get_clusters(limit=limit)
+    return {"clusters": rows, "count": len(rows)}
 
 
 # ── Alerts ────────────────────────────────────────────────────────────────────
@@ -204,8 +227,9 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
     from ingestion.osm_client import fetch_osm_facilities
     from ingestion.seed_demo_data import load_demo_hotspots
     from classification.classify import classify_hotspots
-    from risk.persistence_tracker import track_persistence
+    from risk.clustering import assign_clusters
     from risk.risk_score import compute_risk_scores
+    from db.database import get_hotspot_history, upsert_clusters
 
     print(f"\n{'='*50}")
     print(f"[Pipeline] Starting {'DEMO' if demo_mode else 'LIVE'} ingestion...")
@@ -245,11 +269,11 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
     classified_df = classify_hotspots(hotspots_df, fac_df)
     print(f"[Pipeline] Classified {len(classified_df)} hotspots.")
 
-    # 4. Persistence tracking
-    # Fetch historical hotspots from DB for recurrence analysis
-    existing = get_hotspots(limit=5000)
-    hist_df = pd.DataFrame(existing) if existing else None
-    tracked_df = track_persistence(classified_df, hist_df)
+    # 4. Spatial clustering + persistence + FRP trend
+    hist_rows = get_hotspot_history()
+    hist_df = pd.DataFrame(hist_rows) if hist_rows else None
+    tracked_df, cluster_records = assign_clusters(classified_df, hist_df)
+    upsert_clusters(cluster_records)
 
     # 5. Risk scoring
     scored_df = compute_risk_scores(tracked_df)
@@ -268,6 +292,7 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
         "wind_speed_ms", "wind_score",
         "explanation", "explanation_source", "model_version",
         "image_path", "vision_agrees", "vision_suggested_class", "vision_note",
+        "cluster_id", "frp_trend",
     ]
     for col in required_cols:
         if col not in scored_df.columns:
