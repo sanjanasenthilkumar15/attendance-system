@@ -1,218 +1,164 @@
 """
-Rule-Based + Weighted Scoring Classifier
------------------------------------------
-Classifies each FIRMS thermal hotspot into one of:
-  - Industrial Fire
-  - Gas Flare
-  - Agricultural Burn
-  - Wildfire
-  - Mining Thermal Activity
-  - Unclassified Thermal Anomaly
+Thermal-anomaly classifier
+--------------------------
+Assigns each FIRMS detection one of:
+  Industrial Fire · Gas Flare · Agricultural Burn · Wildfire ·
+  Mining Thermal Activity · Unclassified Thermal Anomaly
 
-Uses:
-  1. Proximity to nearest industrial facility (via geopandas sjoin_nearest)
-  2. FRP (Fire Radiative Power) intensity thresholds
-  3. Land-cover context (cropland → Agricultural, forest → Wildfire)
-  4. Facility type (Oil & Gas → Gas Flare candidate)
-  5. Historical recurrence at same coordinates (Persistent → Gas Flare or Industrial)
+Features (see classification/training_data.py for the literature behind the ranges):
+  1. dist_km       — distance to nearest industrial facility (BallTree / haversine)
+  2. frp           — Fire Radiative Power (MW), from FIRMS
+  3. brightness    — VIIRS I-4 brightness temperature (K), from FIRMS
+  4. is_recurring  — thermal detections here on >= 3 unique days
+  5. lc_code       — ESA WorldCover land-cover class (enrichment/landcover.py)
 
-NOTE (Future Work):
-  This rule-based layer is the MVP. The planned production upgrade is a trained
-  Random Forest / XGBoost model on thermal + geo + context features
-  (FRP, brightness, distance, land-cover class, time-of-day, wind direction).
-  See README.md "Future Work" section.
+The model is a RandomForest trained once and persisted (classification/model_store.py);
+every prediction carries a local, per-detection explanation (classification/explain.py).
 """
+from __future__ import annotations
+
 import logging
 from typing import Optional
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
-from shapely.geometry import Point
 
 from enrichment.landcover import get_land_cover
+from classification.model_store import load_bundle
+from classification.explain import explain_local
 
 logger = logging.getLogger(__name__)
 
-# ── Thresholds ────────────────────────────────────────────────────────────────
-INDUSTRIAL_DIST_KM = 1.5      # Within this distance → industrial candidate
-GAS_FLARE_DIST_KM = 0.8       # Very close to oil/gas → gas flare candidate
-MINING_DIST_KM = 2.0          # Near mining polygon → mining thermal
-HIGH_FRP_THRESHOLD = 50.0     # MW — strong industrial signal
-LOW_FRP_THRESHOLD = 10.0      # MW — could be small burn
-BRIGHTNESS_INDUSTRIAL = 340.0  # K — industrial temps run hot
-# ──────────────────────────────────────────────────────────────────────────────
+# Confidence nudges for unambiguous domain signals (applied on top of the model).
+INDUSTRIAL_DIST_KM = 1.5
+HIGH_FRP_THRESHOLD = 50.0
+_EARTH_RADIUS_KM = 6371.0088
+_RECURRENCE_DEG = 0.01          # ~1.1 km coordinate match for recurrence
+_RECURRENCE_MIN_DAYS = 3
 
-# CRS: WGS84 (geographic) and UTM zone 44N (India, metric distances)
-WGS84 = "EPSG:4326"
-INDIA_UTM = "EPSG:32644"  # UTM 44N covers most of India
-
-
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import LabelEncoder
-
-# ── ML Model Initialization ───────────────────────────────────────────────────
-_rf_model = None
-_le_target = None
-_le_lc = None
-
-def _init_rf_model():
-    """Trains a RandomForestClassifier on synthetic boundary data for the demo MVP."""
-    global _rf_model, _le_target, _le_lc
-    if _rf_model is not None:
-        return
-    
-    data = []
-    # [dist_km, frp, brightness, is_recurring, land_cover, label]
-    for _ in range(100):
-        # Industrial
-        data.append([np.random.uniform(0, 1.5), np.random.uniform(50, 150), np.random.uniform(340, 400), np.random.choice([0, 1]), "Unknown", "Industrial Fire"])
-        # Gas Flare
-        data.append([np.random.uniform(0, 0.8), np.random.uniform(10, 80), np.random.uniform(300, 360), 1, "Unknown", "Gas Flare"])
-        # Agri Burn
-        data.append([np.random.uniform(2.0, 10.0), np.random.uniform(5, 30), np.random.uniform(300, 330), 0, "Cropland", "Agricultural Burn"])
-        # Wildfire
-        data.append([np.random.uniform(2.0, 20.0), np.random.uniform(30, 200), np.random.uniform(310, 400), 0, "Forest", "Wildfire"])
-        # Mining
-        data.append([np.random.uniform(0, 2.0), np.random.uniform(10, 50), np.random.uniform(300, 340), np.random.choice([0, 1]), "Barren/Desert", "Mining Thermal Activity"])
-        # Unclassified
-        data.append([np.random.uniform(2.0, 10.0), np.random.uniform(0, 20), np.random.uniform(300, 320), 0, "Unknown", "Unclassified Thermal Anomaly"])
-        
-    df = pd.DataFrame(data, columns=["dist_km", "frp", "brightness", "is_recurring", "land_cover", "label"])
-    
-    _le_target = LabelEncoder()
-    df["label_code"] = _le_target.fit_transform(df["label"])
-    
-    _le_lc = LabelEncoder()
-    _le_lc.fit(["Unknown", "Cropland", "Forest", "Barren/Desert", "Shrubland", "Mixed Forest"])
-    df["lc_code"] = _le_lc.transform(df["land_cover"])
-    
-    X = df[["dist_km", "frp", "brightness", "is_recurring", "lc_code"]]
-    y = df["label_code"]
-    
-    _rf_model = RandomForestClassifier(n_estimators=50, max_depth=5, random_state=42)
-    _rf_model.fit(X, y)
-    logger.info("[ML] RandomForestClassifier initialized and trained.")
-
-# ──────────────────────────────────────────────────────────────────────────────
 
 def classify_hotspots(
     hotspots_df: pd.DataFrame,
     facilities_df: pd.DataFrame,
     history_df: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
-    """
-    Main classification entry point.
-    """
-    if hotspots_df.empty:
-        logger.warning("[Classify] No hotspots to classify.")
+    """Classify a batch of hotspots; returns the frame with prediction columns added."""
+    if hotspots_df is None or hotspots_df.empty:
+        logger.warning("[classify] no hotspots to classify")
         return hotspots_df
 
-    _init_rf_model()
+    bundle = load_bundle()
+    fac_tree, fac_meta = _build_facility_index(facilities_df)
 
-    hotspots_gdf = _to_gdf(hotspots_df)
-    facilities_gdf = _facilities_to_gdf(facilities_df)
-    hotspots_m = hotspots_gdf.to_crs(INDIA_UTM)
-    facilities_m = facilities_gdf.to_crs(INDIA_UTM) if not facilities_gdf.empty else None
-
-    results = []
-    for idx, row in hotspots_m.iterrows():
-        result = _classify_single(row, facilities_m, history_df)
-        results.append(result)
+    rows = hotspots_df.reset_index(drop=True)
+    results = [
+        _classify_single(rows.iloc[i], bundle, fac_tree, fac_meta, history_df)
+        for i in range(len(rows))
+    ]
 
     result_df = pd.DataFrame(results)
-    hotspots_df = hotspots_df.reset_index(drop=True)
+    out = rows.copy()
     for col in result_df.columns:
-        hotspots_df[col] = result_df[col].values
+        out[col] = result_df[col].values
+    logger.info(
+        "[classify] %d hotspots — %s",
+        len(out),
+        out["classification"].value_counts().to_dict(),
+    )
+    return out
 
-    return hotspots_df
 
-def _to_gdf(df: pd.DataFrame) -> gpd.GeoDataFrame:
-    geometry = [Point(row["longitude"], row["latitude"]) for _, row in df.iterrows()]
-    return gpd.GeoDataFrame(df.copy(), geometry=geometry, crs=WGS84)
-
-def _facilities_to_gdf(df: pd.DataFrame) -> gpd.GeoDataFrame:
+def _build_facility_index(facilities_df: Optional[pd.DataFrame]):
+    """Return (BallTree | None, list[dict]) for nearest-facility lookups."""
+    if facilities_df is None or facilities_df.empty:
+        return None, []
+    df = facilities_df.dropna(subset=["latitude", "longitude"]).reset_index(drop=True)
     if df.empty:
-        return gpd.GeoDataFrame(columns=["geometry"], geometry="geometry", crs=WGS84)
-    geometry = [Point(row["longitude"], row["latitude"]) for _, row in df.iterrows()]
-    return gpd.GeoDataFrame(df.copy(), geometry=geometry, crs=WGS84)
+        return None, []
+    try:
+        from sklearn.neighbors import BallTree
+    except Exception as e:  # noqa: BLE001
+        logger.warning("[classify] BallTree unavailable (%s) — distances disabled", e)
+        return None, []
+    coords = np.radians(df[["latitude", "longitude"]].to_numpy(dtype=float))
+    tree = BallTree(coords, metric="haversine")
+    meta = df.to_dict("records")
+    return tree, meta
 
-def _classify_single(
-    row: pd.Series,
-    facilities_m: Optional[gpd.GeoDataFrame],
-    history_df: Optional[pd.DataFrame],
-) -> dict:
-    """
-    Extracts features and uses RandomForestClassifier to predict class and confidence.
-    """
-    frp = float(row.get("frp", 0) or 0)
-    brightness = float(row.get("brightness", 300) or 300)
-    # `row` geometry is in UTM metres here (hotspots_m). Use the untouched
-    # lat/lon columns for anything geographic — land cover, popups, caching.
+
+def _nearest_facility(tree, meta, lat: float, lon: float) -> dict:
+    if tree is None or not meta:
+        return {"id": None, "name": "N/A", "type": "Unknown", "dist_km": 9999.0}
+    dist, idx = tree.query(np.radians([[lat, lon]]), k=1)
+    fac = meta[int(idx[0][0])]
+    return {
+        "id": int(fac["id"]) if fac.get("id") is not None else None,
+        "name": str(fac.get("name") or "Unknown"),
+        "type": str(fac.get("facility_type") or "Unknown"),
+        "dist_km": float(dist[0][0]) * _EARTH_RADIUS_KM,
+    }
+
+
+def _is_recurring(history_df: Optional[pd.DataFrame], lat: float, lon: float) -> bool:
+    if history_df is None or history_df.empty or "acq_date" not in history_df.columns:
+        return False
+    nearby = history_df[
+        (history_df["latitude"].sub(lat).abs() < _RECURRENCE_DEG)
+        & (history_df["longitude"].sub(lon).abs() < _RECURRENCE_DEG)
+    ]
+    return int(nearby["acq_date"].nunique()) >= _RECURRENCE_MIN_DAYS
+
+
+def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
+    model = bundle["model"]
+    le_target = bundle["le_target"]
+    le_lc = bundle["le_lc"]
+
+    frp = float(row.get("frp") or 0.0)
+    brightness = float(row.get("brightness") or 300.0)
     lat = float(row.get("latitude"))
     lon = float(row.get("longitude"))
 
-    # ── Step 1: Find nearest industrial facility ──────────────────────────────
-    dist_km = 9999.0
-    nearest_id = None
-    nearest_name = "N/A"
-    nearest_type = "Unknown"
+    fac = _nearest_facility(fac_tree, fac_meta, lat, lon)
+    dist_km = fac["dist_km"]
+    recurring = _is_recurring(history_df, lat, lon)
 
-    if facilities_m is not None and not facilities_m.empty:
-        nearest = facilities_m.geometry.distance(row.geometry)
-        idx_min = nearest.idxmin()
-        dist_m = nearest.iloc[idx_min] if hasattr(nearest.iloc[idx_min], 'item') else float(nearest.iloc[idx_min])
-        dist_km = dist_m / 1000.0
-        fac = facilities_m.iloc[idx_min]
-        nearest_id = int(fac.get("id", 0) or 0)
-        nearest_name = str(fac.get("name", "Unknown"))
-        nearest_type = str(fac.get("facility_type", "Unknown"))
-
-    # ── Step 2: Check historical recurrence ──────────────────────────────────
-    is_recurring = False
-    recurrence_count = 0
-    if history_df is not None and not history_df.empty:
-        # Match within ~1km (0.01 degree ≈ 1.1km)
-        nearby = history_df[
-            (abs(history_df["latitude"] - float(row.get("latitude", 0))) < 0.01) &
-            (abs(history_df["longitude"] - float(row.get("longitude", 0))) < 0.01)
-        ]
-        unique_dates = nearby["acq_date"].nunique() if "acq_date" in nearby.columns else 0
-        recurrence_count = unique_dates
-        is_recurring = unique_dates >= 3
-
-    # ── Step 3: Land cover (ESA WorldCover 10m, cache-first) ─────────────────
-    _lc = get_land_cover(lat, lon)
-    land_cover = _lc["land_cover"]
-
-    # ── Step 4: ML Classification via RandomForest ─────────────────────────────
-    # Encode land cover for the model
+    lc = get_land_cover(lat, lon)
+    land_cover = lc["land_cover"]
     try:
-        lc_code = _le_lc.transform([land_cover])[0]
+        lc_code = int(le_lc.transform([land_cover])[0])
     except ValueError:
-        lc_code = _le_lc.transform(["Unknown"])[0]
+        lc_code = int(le_lc.transform(["Unknown"])[0])
 
-    features = pd.DataFrame([[dist_km, frp, brightness, int(is_recurring), lc_code]],
-                             columns=["dist_km", "frp", "brightness", "is_recurring", "lc_code"])
-    prediction = _rf_model.predict(features)[0]
-    probabilities = _rf_model.predict_proba(features)[0]
+    feat = [dist_km, frp, brightness, int(recurring), lc_code]
+    x = np.asarray(feat, dtype=float).reshape(1, -1)
+    proba = model.predict_proba(x)[0]
+    cls_idx = int(np.argmax(proba))
+    classification = le_target.inverse_transform([cls_idx])[0]
+    confidence = round(float(proba[cls_idx]) * 100, 1)
 
-    classification = _le_target.inverse_transform([prediction])[0]
-    confidence_score = round(float(max(probabilities)) * 100, 1)
-
-    # Boost confidence for strong signals
     if dist_km < INDUSTRIAL_DIST_KM and frp >= HIGH_FRP_THRESHOLD:
-        confidence_score = min(100, confidence_score + 10)
-    if is_recurring:
-        confidence_score = min(100, confidence_score + 5)
+        confidence = min(100.0, confidence + 10)
+    if recurring:
+        confidence = min(100.0, confidence + 5)
+
+    try:
+        expl = explain_local(feat, bundle)
+        explanation, expl_source = expl["text"], "model"
+    except Exception as e:  # noqa: BLE001
+        logger.debug("[classify] explain failed: %s", e)
+        explanation, expl_source = "", "none"
 
     return {
         "classification": classification,
-        "confidence_score": confidence_score,
-        "nearest_facility_id": nearest_id,
-        "nearest_facility_name": nearest_name,
+        "confidence_score": confidence,
+        "nearest_facility_id": fac["id"],
+        "nearest_facility_name": fac["name"],
         "nearest_facility_dist_km": round(dist_km, 3),
         "land_cover": land_cover,
-        "land_cover_source": _lc["source"],
-        "is_persistent": 1 if is_recurring else 0,
+        "land_cover_source": lc["source"],
+        "is_persistent": 1 if recurring else 0,
+        "explanation": explanation,
+        "explanation_source": expl_source,
+        "model_version": bundle["version"],
     }
