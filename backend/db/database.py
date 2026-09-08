@@ -1,198 +1,589 @@
 """
-SQLite database setup and helper queries.
-Tables:
-  - hotspots: NASA FIRMS thermal detections (classified)
-  - industrial_facilities: OSM industrial facility locations
+SQLite persistence layer
+------------------------
+Design goals for the production build:
+
+  * Append-only history  — detections are UPSERTed on a natural `dedupe_key`
+    (rounded lat/lon + acq_date + satellite), so re-ingesting the same window
+    refreshes rows instead of duplicating them, and old rows survive for
+    persistence / FRP-trend analysis.
+  * Cheap reads          — compound + spatial-ish indexes; the API serves an
+    "active" window (last N days) rather than the whole table.
+  * Self-migrating       — `init_db()` adds any missing columns/tables in place,
+    so an existing fire_monitor.db upgrades without a manual migration.
+  * Offline-friendly     — land-cover and wind lookups are cached in tables that
+    the pipeline reads first and only fills on a miss.
+
+Backwards-compatible function names (get_hotspots, insert_hotspots,
+insert_facilities, clear_hotspots, get_stats, get_connection, init_db) are kept
+so existing callers keep working while the pipeline is migrated.
 """
+from __future__ import annotations
+
+import logging
 import sqlite3
-import json
-import os
+from datetime import datetime, timezone
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 DB_PATH = Path(__file__).parent.parent / "fire_monitor.db"
 
+# ── Full ordered list of writable hotspot columns (excludes id / created_at) ──
+HOTSPOT_COLUMNS: list[str] = [
+    "latitude", "longitude", "brightness", "frp", "confidence",
+    "acq_date", "acq_time", "satellite", "instrument",
+    "classification", "confidence_score", "risk_score", "severity",
+    "nearest_facility_id", "nearest_facility_name", "nearest_facility_dist_km",
+    "is_persistent", "source", "land_cover",
+    # ── production additions ──
+    "wind_speed_ms", "wind_score",
+    "explanation", "explanation_source",
+    "frp_trend", "cluster_id",
+    "image_path", "vision_agrees", "vision_suggested_class", "vision_note",
+    "dedupe_key", "ingested_at", "model_version",
+]
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 
 def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), timeout=30)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
-def init_db():
-    """Create tables if they do not exist."""
+# ── Schema ───────────────────────────────────────────────────────────────────
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS hotspots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    brightness REAL,
+    frp REAL,
+    confidence TEXT,
+    acq_date TEXT,
+    acq_time TEXT,
+    satellite TEXT,
+    instrument TEXT,
+    classification TEXT DEFAULT 'Unclassified Thermal Anomaly',
+    confidence_score REAL DEFAULT 0,
+    risk_score REAL DEFAULT 0,
+    severity TEXT DEFAULT 'Low',
+    nearest_facility_id INTEGER,
+    nearest_facility_name TEXT,
+    nearest_facility_dist_km REAL,
+    is_persistent INTEGER DEFAULT 0,
+    source TEXT DEFAULT 'live',
+    land_cover TEXT,
+    wind_speed_ms REAL,
+    wind_score REAL,
+    explanation TEXT,
+    explanation_source TEXT,
+    frp_trend TEXT,
+    cluster_id INTEGER,
+    image_path TEXT,
+    vision_agrees INTEGER,
+    vision_suggested_class TEXT,
+    vision_note TEXT,
+    dedupe_key TEXT,
+    ingested_at TEXT,
+    model_version TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS industrial_facilities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    facility_type TEXT,
+    latitude REAL,
+    longitude REAL,
+    osm_id TEXT,
+    tags TEXT,
+    geom_wkt TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS clusters (
+    cluster_id INTEGER PRIMARY KEY,
+    center_lat REAL,
+    center_lon REAL,
+    first_seen TEXT,
+    last_seen TEXT,
+    unique_days INTEGER DEFAULT 0,
+    n_detections INTEGER DEFAULT 0,
+    mean_frp REAL,
+    max_frp REAL,
+    frp_trend TEXT,
+    dominant_classification TEXT,
+    nearest_facility_name TEXT,
+    updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS landcover_cache (
+    lat_r REAL NOT NULL,
+    lon_r REAL NOT NULL,
+    land_cover TEXT,
+    esa_code INTEGER,
+    source TEXT,
+    updated_at TEXT,
+    PRIMARY KEY (lat_r, lon_r)
+);
+
+CREATE TABLE IF NOT EXISTS wind_cache (
+    lat_r REAL NOT NULL,
+    lon_r REAL NOT NULL,
+    day TEXT NOT NULL,
+    speed_ms REAL,
+    score REAL,
+    source TEXT,
+    updated_at TEXT,
+    PRIMARY KEY (lat_r, lon_r, day)
+);
+
+CREATE TABLE IF NOT EXISTS source_status (
+    source TEXT PRIMARY KEY,
+    status TEXT,
+    detail TEXT,
+    records INTEGER,
+    last_ok TEXT,
+    last_attempt TEXT,
+    updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS ingestion_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ingested_at TEXT DEFAULT (datetime('now')),
+    source TEXT,
+    records_added INTEGER,
+    status TEXT
+);
+"""
+
+_INDEXES = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_hotspots_dedupe ON hotspots(dedupe_key)",
+    "CREATE INDEX IF NOT EXISTS idx_hotspots_acqdate ON hotspots(acq_date)",
+    "CREATE INDEX IF NOT EXISTS idx_hotspots_src_date_risk ON hotspots(source, acq_date, risk_score)",
+    "CREATE INDEX IF NOT EXISTS idx_hotspots_cluster ON hotspots(cluster_id)",
+    "CREATE INDEX IF NOT EXISTS idx_hotspots_severity ON hotspots(severity)",
+    "CREATE INDEX IF NOT EXISTS idx_facilities_ll ON industrial_facilities(latitude, longitude)",
+]
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add any columns introduced after a DB was first created."""
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(hotspots)")}
+    wanted = {
+        "wind_speed_ms": "REAL", "wind_score": "REAL",
+        "explanation": "TEXT", "explanation_source": "TEXT",
+        "frp_trend": "TEXT", "cluster_id": "INTEGER",
+        "image_path": "TEXT", "vision_agrees": "INTEGER",
+        "vision_suggested_class": "TEXT", "vision_note": "TEXT",
+        "dedupe_key": "TEXT", "ingested_at": "TEXT", "model_version": "TEXT",
+        "land_cover": "TEXT",
+    }
+    for col, decl in wanted.items():
+        if col not in existing:
+            conn.execute(f"ALTER TABLE hotspots ADD COLUMN {col} {decl}")
+            logger.info("[DB] migrated: added hotspots.%s", col)
+
+
+def init_db() -> None:
     conn = get_connection()
-    cur = conn.cursor()
-
-    cur.executescript("""
-        CREATE TABLE IF NOT EXISTS hotspots (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            latitude REAL NOT NULL,
-            longitude REAL NOT NULL,
-            brightness REAL,
-            frp REAL,
-            confidence TEXT,
-            acq_date TEXT,
-            acq_time TEXT,
-            satellite TEXT,
-            instrument TEXT,
-            classification TEXT DEFAULT 'Unclassified Thermal Anomaly',
-            confidence_score REAL DEFAULT 0,
-            risk_score REAL DEFAULT 0,
-            severity TEXT DEFAULT 'Low',
-            nearest_facility_id INTEGER,
-            nearest_facility_name TEXT,
-            nearest_facility_dist_km REAL,
-            is_persistent INTEGER DEFAULT 0,
-            source TEXT DEFAULT 'live',
-            land_cover TEXT,
-            created_at TEXT DEFAULT (datetime('now'))
-        );
-
-        CREATE TABLE IF NOT EXISTS industrial_facilities (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT,
-            facility_type TEXT,
-            latitude REAL,
-            longitude REAL,
-            osm_id TEXT,
-            tags TEXT,
-            geom_wkt TEXT,
-            created_at TEXT DEFAULT (datetime('now'))
-        );
-
-        CREATE TABLE IF NOT EXISTS ingestion_log (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ingested_at TEXT DEFAULT (datetime('now')),
-            source TEXT,
-            records_added INTEGER,
-            status TEXT
-        );
-    """)
-
-    conn.commit()
-    conn.close()
+    try:
+        conn.executescript(_SCHEMA)
+        _migrate(conn)
+        for stmt in _INDEXES:
+            try:
+                conn.execute(stmt)
+            except sqlite3.OperationalError as e:
+                # Unique index can fail if legacy rows share a NULL/blank key;
+                # backfill those and retry once.
+                if "idx_hotspots_dedupe" in stmt and "not unique" in str(e).lower():
+                    _backfill_dedupe_keys(conn)
+                    conn.execute(stmt)
+                else:
+                    logger.warning("[DB] index skipped: %s (%s)", stmt, e)
+        conn.commit()
+    finally:
+        conn.close()
     print(f"[DB] Initialized at {DB_PATH}")
 
 
-def clear_hotspots(source: str = None):
-    """Remove hotspots; optionally filter by source ('live' or 'demo')."""
-    conn = get_connection()
-    if source:
-        conn.execute("DELETE FROM hotspots WHERE source = ?", (source,))
-    else:
-        conn.execute("DELETE FROM hotspots")
-    conn.commit()
-    conn.close()
+def _backfill_dedupe_keys(conn: sqlite3.Connection) -> None:
+    rows = conn.execute(
+        "SELECT id, latitude, longitude, acq_date, satellite, instrument "
+        "FROM hotspots WHERE dedupe_key IS NULL OR dedupe_key = ''"
+    ).fetchall()
+    for r in rows:
+        conn.execute(
+            "UPDATE hotspots SET dedupe_key = ? WHERE id = ?",
+            (compute_dedupe_key(dict(r)), r["id"]),
+        )
+    logger.info("[DB] backfilled %d dedupe keys", len(rows))
 
 
-def insert_hotspots(records: list[dict]):
-    """Bulk insert classified hotspot records."""
+# ── Keys / helpers ───────────────────────────────────────────────────────────
+
+def compute_dedupe_key(rec: dict) -> str:
+    """Natural key for a detection: ~11 m grid + date + platform."""
+    try:
+        lat = round(float(rec.get("latitude", 0.0)), 4)
+        lon = round(float(rec.get("longitude", 0.0)), 4)
+    except (TypeError, ValueError):
+        lat = lon = 0.0
+    date = str(rec.get("acq_date") or "")
+    sat = str(rec.get("satellite") or "")
+    inst = str(rec.get("instrument") or "")
+    return f"{lat:.4f}|{lon:.4f}|{date}|{sat}|{inst}"
+
+
+# ── Facilities ───────────────────────────────────────────────────────────────
+
+def insert_facilities(records: list[dict]) -> int:
     if not records:
         return 0
     conn = get_connection()
-    cur = conn.cursor()
-    cur.executemany("""
-        INSERT INTO hotspots (
-            latitude, longitude, brightness, frp, confidence,
-            acq_date, acq_time, satellite, instrument,
-            classification, confidence_score, risk_score, severity,
-            nearest_facility_id, nearest_facility_name, nearest_facility_dist_km,
-            is_persistent, source, land_cover
-        ) VALUES (
-            :latitude, :longitude, :brightness, :frp, :confidence,
-            :acq_date, :acq_time, :satellite, :instrument,
-            :classification, :confidence_score, :risk_score, :severity,
-            :nearest_facility_id, :nearest_facility_name, :nearest_facility_dist_km,
-            :is_persistent, :source, :land_cover
+    try:
+        cur = conn.executemany(
+            """
+            INSERT OR IGNORE INTO industrial_facilities
+                (name, facility_type, latitude, longitude, osm_id, tags, geom_wkt)
+            VALUES
+                (:name, :facility_type, :latitude, :longitude, :osm_id, :tags, :geom_wkt)
+            """,
+            records,
         )
-    """, records)
-    conn.commit()
-    inserted = cur.rowcount
-    conn.close()
-    return inserted
-
-
-def insert_facilities(records: list[dict]):
-    """Bulk insert industrial facility records (skip duplicates by osm_id)."""
-    if not records:
-        return 0
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.executemany("""
-        INSERT OR IGNORE INTO industrial_facilities (
-            name, facility_type, latitude, longitude, osm_id, tags, geom_wkt
-        ) VALUES (
-            :name, :facility_type, :latitude, :longitude, :osm_id, :tags, :geom_wkt
-        )
-    """, records)
-    conn.commit()
-    inserted = cur.rowcount
-    conn.close()
-    return inserted
-
-
-def get_hotspots(
-    classification: str = None,
-    severity: str = None,
-    date_from: str = None,
-    date_to: str = None,
-    source: str = None,
-    limit: int = 2000,
-) -> list[dict]:
-    conn = get_connection()
-    query = "SELECT * FROM hotspots WHERE 1=1"
-    params = []
-    if classification:
-        query += " AND classification = ?"
-        params.append(classification)
-    if severity:
-        query += " AND severity = ?"
-        params.append(severity)
-    if date_from:
-        query += " AND acq_date >= ?"
-        params.append(date_from)
-    if date_to:
-        query += " AND acq_date <= ?"
-        params.append(date_to)
-    if source:
-        query += " AND source = ?"
-        params.append(source)
-    query += f" ORDER BY risk_score DESC LIMIT {limit}"
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
 
 
 def get_facilities(limit: int = 5000) -> list[dict]:
     conn = get_connection()
-    rows = conn.execute(
-        "SELECT * FROM industrial_facilities LIMIT ?", (limit,)
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    try:
+        rows = conn.execute(
+            "SELECT * FROM industrial_facilities LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
 
+
+# ── Hotspots: write ──────────────────────────────────────────────────────────
+
+def clear_hotspots(source: str | None = None) -> None:
+    """Legacy helper — still used by demo mode. Live pipeline now UPSERTs."""
+    conn = get_connection()
+    try:
+        if source:
+            conn.execute("DELETE FROM hotspots WHERE source = ?", (source,))
+        else:
+            conn.execute("DELETE FROM hotspots")
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def upsert_hotspots(records: list[dict], model_version: str | None = None) -> dict:
+    """
+    Insert or refresh detections keyed on `dedupe_key`.
+    Returns {"inserted": n, "updated": m}.
+    """
+    if not records:
+        return {"inserted": 0, "updated": 0}
+
+    now = _utcnow()
+    prepared: list[dict] = []
+    for rec in records:
+        row = {col: rec.get(col) for col in HOTSPOT_COLUMNS}
+        row["dedupe_key"] = rec.get("dedupe_key") or compute_dedupe_key(rec)
+        row["ingested_at"] = now
+        if model_version and not row.get("model_version"):
+            row["model_version"] = model_version
+        prepared.append(row)
+
+    cols = HOTSPOT_COLUMNS
+    placeholders = ", ".join(f":{c}" for c in cols)
+    update_set = ", ".join(
+        f"{c}=excluded.{c}" for c in cols if c not in ("dedupe_key",)
+    )
+    sql = (
+        f"INSERT INTO hotspots ({', '.join(cols)}) VALUES ({placeholders}) "
+        f"ON CONFLICT(dedupe_key) DO UPDATE SET {update_set}"
+    )
+
+    conn = get_connection()
+    try:
+        before = conn.execute("SELECT COUNT(*) FROM hotspots").fetchone()[0]
+        conn.executemany(sql, prepared)
+        conn.commit()
+        after = conn.execute("SELECT COUNT(*) FROM hotspots").fetchone()[0]
+    finally:
+        conn.close()
+
+    inserted = after - before
+    updated = len(prepared) - inserted
+    return {"inserted": inserted, "updated": max(updated, 0)}
+
+
+def insert_hotspots(records: list[dict]) -> int:
+    """Backwards-compatible alias — now an UPSERT."""
+    result = upsert_hotspots(records)
+    return result["inserted"] + result["updated"]
+
+
+# ── Hotspots: read ───────────────────────────────────────────────────────────
+
+def _query_hotspots(where: str, params: list, limit: int) -> list[dict]:
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            f"SELECT * FROM hotspots WHERE {where} ORDER BY risk_score DESC LIMIT ?",
+            (*params, limit),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_hotspots(
+    classification: str | None = None,
+    severity: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    source: str | None = None,
+    limit: int = 2000,
+) -> list[dict]:
+    where = "1=1"
+    params: list = []
+    if classification:
+        where += " AND classification = ?"
+        params.append(classification)
+    if severity:
+        where += " AND severity = ?"
+        params.append(severity)
+    if date_from:
+        where += " AND acq_date >= ?"
+        params.append(date_from)
+    if date_to:
+        where += " AND acq_date <= ?"
+        params.append(date_to)
+    if source:
+        where += " AND source = ?"
+        params.append(source)
+    return _query_hotspots(where, params, limit)
+
+
+def get_active_hotspots(
+    days: int = 7,
+    source: str | None = None,
+    classification: str | None = None,
+    severity: str | None = None,
+    limit: int = 5000,
+) -> list[dict]:
+    """Detections from the last `days` calendar days (the API's default view)."""
+    where = "acq_date >= date('now', ?)"
+    params: list = [f"-{int(days)} days"]
+    if source:
+        where += " AND source = ?"
+        params.append(source)
+    if classification:
+        where += " AND classification = ?"
+        params.append(classification)
+    if severity:
+        where += " AND severity = ?"
+        params.append(severity)
+    return _query_hotspots(where, params, limit)
+
+
+def get_hotspot_history(limit: int = 20000) -> list[dict]:
+    """Full history (used by clustering / persistence / trend)."""
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT id, latitude, longitude, acq_date, frp, classification, "
+            "cluster_id, source FROM hotspots ORDER BY acq_date DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+# ── Clusters ─────────────────────────────────────────────────────────────────
+
+def upsert_clusters(records: list[dict]) -> int:
+    if not records:
+        return 0
+    now = _utcnow()
+    cols = [
+        "cluster_id", "center_lat", "center_lon", "first_seen", "last_seen",
+        "unique_days", "n_detections", "mean_frp", "max_frp", "frp_trend",
+        "dominant_classification", "nearest_facility_name", "updated_at",
+    ]
+    prepared = [{**{c: r.get(c) for c in cols}, "updated_at": now} for r in records]
+    placeholders = ", ".join(f":{c}" for c in cols)
+    update_set = ", ".join(f"{c}=excluded.{c}" for c in cols if c != "cluster_id")
+    conn = get_connection()
+    try:
+        conn.executemany(
+            f"INSERT INTO clusters ({', '.join(cols)}) VALUES ({placeholders}) "
+            f"ON CONFLICT(cluster_id) DO UPDATE SET {update_set}",
+            prepared,
+        )
+        conn.commit()
+        return len(prepared)
+    finally:
+        conn.close()
+
+
+def get_clusters(limit: int = 5000) -> list[dict]:
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM clusters ORDER BY last_seen DESC LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+# ── Enrichment caches ────────────────────────────────────────────────────────
+
+def landcover_cache_get(lat_r: float, lon_r: float) -> dict | None:
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM landcover_cache WHERE lat_r = ? AND lon_r = ?",
+            (lat_r, lon_r),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def landcover_cache_set(
+    lat_r: float, lon_r: float, land_cover: str,
+    esa_code: int | None = None, source: str = "stac",
+) -> None:
+    conn = get_connection()
+    try:
+        conn.execute(
+            "INSERT INTO landcover_cache (lat_r, lon_r, land_cover, esa_code, source, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(lat_r, lon_r) DO UPDATE SET "
+            "land_cover=excluded.land_cover, esa_code=excluded.esa_code, "
+            "source=excluded.source, updated_at=excluded.updated_at",
+            (lat_r, lon_r, land_cover, esa_code, source, _utcnow()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def landcover_cache_count() -> int:
+    conn = get_connection()
+    try:
+        return conn.execute("SELECT COUNT(*) FROM landcover_cache").fetchone()[0]
+    finally:
+        conn.close()
+
+
+def wind_cache_get(lat_r: float, lon_r: float, day: str) -> dict | None:
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM wind_cache WHERE lat_r = ? AND lon_r = ? AND day = ?",
+            (lat_r, lon_r, day),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def wind_cache_set(
+    lat_r: float, lon_r: float, day: str,
+    speed_ms: float | None, score: float | None, source: str = "open-meteo",
+) -> None:
+    conn = get_connection()
+    try:
+        conn.execute(
+            "INSERT INTO wind_cache (lat_r, lon_r, day, speed_ms, score, source, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(lat_r, lon_r, day) DO UPDATE SET "
+            "speed_ms=excluded.speed_ms, score=excluded.score, "
+            "source=excluded.source, updated_at=excluded.updated_at",
+            (lat_r, lon_r, day, speed_ms, score, source, _utcnow()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# ── Source status (for /api/health/sources) ─────────────────────────────────
+
+def set_source_status(
+    source: str, status: str, detail: str = "",
+    records: int | None = None, ok: bool = False,
+) -> None:
+    now = _utcnow()
+    conn = get_connection()
+    try:
+        existing = conn.execute(
+            "SELECT last_ok FROM source_status WHERE source = ?", (source,)
+        ).fetchone()
+        last_ok = now if ok else (existing["last_ok"] if existing else None)
+        conn.execute(
+            "INSERT INTO source_status (source, status, detail, records, last_ok, last_attempt, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(source) DO UPDATE SET "
+            "status=excluded.status, detail=excluded.detail, records=excluded.records, "
+            "last_ok=excluded.last_ok, last_attempt=excluded.last_attempt, updated_at=excluded.updated_at",
+            (source, status, detail, records, last_ok, now, now),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_source_status() -> list[dict]:
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM source_status ORDER BY source"
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+# ── Stats ────────────────────────────────────────────────────────────────────
 
 def get_stats() -> dict:
     conn = get_connection()
-    total = conn.execute("SELECT COUNT(*) FROM hotspots").fetchone()[0]
-    industrial = conn.execute(
-        "SELECT COUNT(*) FROM hotspots WHERE classification = 'Industrial Fire'"
-    ).fetchone()[0]
-    gas_flares = conn.execute(
-        "SELECT COUNT(*) FROM hotspots WHERE classification = 'Gas Flare'"
-    ).fetchone()[0]
-    persistent = conn.execute(
-        "SELECT COUNT(*) FROM hotspots WHERE is_persistent = 1"
-    ).fetchone()[0]
-    high_risk = conn.execute(
-        "SELECT COUNT(*) FROM hotspots WHERE severity = 'High'"
-    ).fetchone()[0]
-    facilities_count = conn.execute(
-        "SELECT COUNT(*) FROM industrial_facilities"
-    ).fetchone()[0]
-    conn.close()
+    try:
+        def c(sql: str, *p) -> int:
+            return conn.execute(sql, p).fetchone()[0]
 
-    # False alarm reduction: ratio of classified (non-unclassified) to total
+        total = c("SELECT COUNT(*) FROM hotspots")
+        industrial = c("SELECT COUNT(*) FROM hotspots WHERE classification = 'Industrial Fire'")
+        gas_flares = c("SELECT COUNT(*) FROM hotspots WHERE classification = 'Gas Flare'")
+        persistent = c("SELECT COUNT(*) FROM hotspots WHERE is_persistent = 1")
+        high_risk = c("SELECT COUNT(*) FROM hotspots WHERE severity = 'High'")
+        rising = c("SELECT COUNT(*) FROM hotspots WHERE frp_trend = 'rising'")
+        facilities_count = c("SELECT COUNT(*) FROM industrial_facilities")
+        clusters_count = c("SELECT COUNT(*) FROM clusters")
+    finally:
+        conn.close()
+
     classified = industrial + gas_flares
     false_alarm_reduction = round((classified / max(total, 1)) * 100, 1)
 
@@ -202,6 +593,8 @@ def get_stats() -> dict:
         "gas_flares": gas_flares,
         "persistent_sources": persistent,
         "high_risk_events": high_risk,
+        "rising_trend_events": rising,
         "facilities_indexed": facilities_count,
+        "clusters": clusters_count,
         "false_alarm_reduction_pct": false_alarm_reduction,
     }
