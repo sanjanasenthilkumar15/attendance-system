@@ -254,6 +254,10 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
     # 5. Risk scoring
     scored_df = compute_risk_scores(tracked_df)
 
+    # 5b. LLM enrichment — Gemini analyst note (Med/High, budgeted) + satellite
+    #     cross-check where a screenshot exists. Degrades to templates silently.
+    scored_df = _llm_enrich(scored_df)
+
     # 6. Fill defaults for DB insert
     required_cols = [
         "latitude", "longitude", "brightness", "frp", "confidence",
@@ -263,6 +267,7 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
         "is_persistent", "source", "land_cover",
         "wind_speed_ms", "wind_score",
         "explanation", "explanation_source", "model_version",
+        "image_path", "vision_agrees", "vision_suggested_class", "vision_note",
     ]
     for col in required_cols:
         if col not in scored_df.columns:
@@ -275,3 +280,65 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
     inserted = insert_hotspots(records)
     print(f"[Pipeline] Stored {inserted} hotspot records.")
     print(f"{'='*50}\n")
+
+
+# Cap on how many rows get a Gemini narrative per run (highest-risk first).
+# Kept small for the Gemini free tier (~15 req/min); the rest are templated,
+# and results are cached so reruns fill in more.
+_NARRATE_BUDGET = 12
+
+
+def _llm_enrich(scored_df):
+    """Add Gemini analyst notes + satellite cross-check; safe no-op on failure."""
+    import pandas as pd
+    from config import settings
+
+    if scored_df is None or scored_df.empty:
+        return scored_df
+
+    rows = scored_df.to_dict("records")
+
+    # ── Gemini narrative for the highest-risk Med/High rows (parallel) ──────
+    if settings.enable_gemini and settings.gemini_ready:
+        try:
+            from concurrent.futures import ThreadPoolExecutor
+            from llm.narrator import narrate
+
+            ranked = sorted(
+                range(len(rows)),
+                key=lambda i: rows[i].get("risk_score") or 0,
+                reverse=True,
+            )
+            targets = [
+                i for i in ranked[:_NARRATE_BUDGET]
+                if rows[i].get("severity") in ("High", "Medium")
+            ]
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                for i, note in zip(targets, pool.map(lambda i: narrate(rows[i]), targets)):
+                    rows[i]["explanation"] = note["text"]
+                    rows[i]["explanation_source"] = note["source"]
+            gem = sum(1 for i in targets if rows[i].get("explanation_source") == "gemini")
+            print(f"[Pipeline] Gemini narratives: {gem}/{len(targets)} (rest templated)")
+        except Exception as e:  # noqa: BLE001
+            print(f"[Pipeline] narrative enrichment skipped: {e}")
+
+    # ── Satellite image cross-check where screenshots exist ─────────────────
+    if settings.enable_vision_check:
+        try:
+            from llm.vision_check import cross_check, match_images_to_rows
+
+            matches = match_images_to_rows(rows)
+            for i, (_slug, path) in matches.items():
+                vc = cross_check(rows[i], path)
+                rows[i]["image_path"] = vc["image_path"]
+                rows[i]["vision_agrees"] = (
+                    None if vc["agrees"] is None else (1 if vc["agrees"] else 0)
+                )
+                rows[i]["vision_suggested_class"] = vc["suggested_class"]
+                rows[i]["vision_note"] = vc["note"]
+            if matches:
+                print(f"[Pipeline] Vision cross-checks: {len(matches)}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[Pipeline] vision enrichment skipped: {e}")
+
+    return pd.DataFrame(rows)

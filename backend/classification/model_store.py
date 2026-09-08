@@ -58,7 +58,7 @@ def train_and_save(n_per_class: int = 500, seed: int = 42) -> dict:
     y = le_target.transform(df["label"])
 
     model = RandomForestClassifier(
-        n_estimators=300,
+        n_estimators=150,
         max_depth=8,
         class_weight="balanced",
         min_samples_leaf=3,
@@ -79,7 +79,7 @@ def train_and_save(n_per_class: int = 500, seed: int = 42) -> dict:
     card = {
         "version": MODEL_VERSION,
         "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "algorithm": "RandomForestClassifier(n_estimators=300, max_depth=8, class_weight=balanced)",
+        "algorithm": "RandomForestClassifier(n_estimators=150, max_depth=8, class_weight=balanced)",
         "classes": le_target.classes_.tolist(),
         "features": FEATURE_NAMES,
         "n_samples": int(len(df)),

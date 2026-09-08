@@ -1,7 +1,7 @@
 {
   "version": "rf-v1",
-  "trained_at": "2026-09-08T06:02:59Z",
-  "algorithm": "RandomForestClassifier(n_estimators=300, max_depth=8, class_weight=balanced)",
+  "trained_at": "2026-09-08T06:24:42Z",
+  "algorithm": "RandomForestClassifier(n_estimators=150, max_depth=8, class_weight=balanced)",
   "classes": [
     "Agricultural Burn",
     "Gas Flare",
@@ -19,14 +19,14 @@
   ],
   "n_samples": 3000,
   "n_per_class": 500,
-  "cv_accuracy_mean": 0.935,
-  "cv_accuracy_std": 0.0069,
+  "cv_accuracy_mean": 0.936,
+  "cv_accuracy_std": 0.0075,
   "feature_importances": {
-    "dist_km": 0.3277,
-    "frp": 0.2733,
-    "brightness": 0.1932,
-    "is_recurring": 0.0502,
-    "lc_code": 0.1555
+    "dist_km": 0.3203,
+    "frp": 0.2713,
+    "brightness": 0.1992,
+    "is_recurring": 0.0491,
+    "lc_code": 0.16
   },
   "data_provenance": "Synthetic, literature-grounded. Per-class FRP / brightness-temperature / proximity / recurrence ranges derived from published VIIRS & MODIS active-fire and VIIRS Nightfire studies \u2014 see training_data.REFERENCES. Not trained on verified fire events; directionally validated against real historical incidents (see scripts/validate_incidents.py)."
 }

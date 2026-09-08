@@ -33,17 +33,18 @@ def explain_local(feature_vector, bundle, top_k: int = 3) -> dict:
     le_target = bundle["le_target"]
 
     x = np.asarray(feature_vector, dtype=float).reshape(1, -1)
-    proba = model.predict_proba(x)[0]
-    cls_idx = int(np.argmax(proba))
-    base_p = float(proba[cls_idx])
-    predicted_class = le_target.inverse_transform([cls_idx])[0]
-
-    drops = []
+    # One batched predict: row 0 = original, rows 1..n = each feature -> median.
+    batch = np.repeat(x, len(names) + 1, axis=0)
     for j, name in enumerate(names):
-        perturbed = x.copy()
-        perturbed[0, j] = medians.get(name, x[0, j])
-        p = float(model.predict_proba(perturbed)[0][cls_idx])
-        drops.append(max(base_p - p, 0.0))
+        batch[j + 1, j] = medians.get(name, x[0, j])
+    proba = model.predict_proba(batch)
+
+    cls_idx = int(np.argmax(proba[0]))
+    base_p = float(proba[0][cls_idx])
+    predicted_class = le_target.inverse_transform([cls_idx])[0]
+    drops = [
+        max(base_p - float(proba[j + 1][cls_idx]), 0.0) for j in range(len(names))
+    ]
 
     total = sum(drops)
     if total <= 1e-9:

@@ -94,8 +94,9 @@ class Settings:
     # ── Tuning ───────────────────────────────────────────────────────────
     firms_days: int = field(default_factory=lambda: _int("FIRMS_DAYS", 3))
     gemini_model: str = field(
-        default_factory=lambda: _str("GEMINI_MODEL") or "gemini-2.0-flash"
+        default_factory=lambda: _str("GEMINI_MODEL") or "gemini-flash-lite-latest"
     )
+    gemini_rpm: int = field(default_factory=lambda: _int("GEMINI_RPM", 12))
     external_timeout: float = field(
         default_factory=lambda: _float("EXTERNAL_TIMEOUT_SECONDS", 8.0)
     )
@@ -141,6 +142,7 @@ class Settings:
             "firms_key_present": bool(self.firms_api_key),
             "gemini_key_present": bool(self.gemini_api_key),
             "gemini_model": self.gemini_model,
+            "gemini_rpm": self.gemini_rpm,
             "aoi": self.bbox,
             "active_window_days": self.active_window_days,
         }
