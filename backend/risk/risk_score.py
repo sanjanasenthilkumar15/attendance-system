@@ -1,22 +1,25 @@
 """
-Risk Score Calculator
-----------------------
-Computes a 0–100 risk score per thermal detection using weighted factors:
+Risk Score Calculator  (v2)
+---------------------------
+0–100 risk score per detection, tuned for an *industrial* fire-monitoring
+mandate: a genuine on-site industrial event should clear High; a distant
+crop-residue burn should stay Low.
 
-  Factor                  Weight   Source
-  ─────────────────────── ──────── ──────────────────────────────────
-  FRP intensity           40%      FIRMS FRP (MW)
-  Proximity to industry   30%      Distance to nearest facility (km)
-  Persistence             20%      Unique detection days at location
-  Wind speed              10%      Open-Meteo daily-max 10 m wind (live, cached)
+    base = 100 * ( W_FRP        * frp_norm       # FIRMS FRP (MW)
+                 + W_PROXIMITY  * prox_norm      # distance to nearest facility
+                 + W_PERSISTENCE* persist        # cluster spans >= 3 unique days
+                 + W_WIND       * wind_norm )    # Open-Meteo daily-max 10 m wind
 
-Score → Severity:
-  Low    0–40
-  Medium 41–70
-  High   71–100
+    risk = clip( base * class_weight * trend_factor , 0, 100 )
+
+  frp_norm   = clip(frp / FRP_CAP_MW, 0, 1)               # linear, cap 150 MW
+  prox_norm  = 1 / (1 + (dist_km / PROX_HALF_KM)^2)        # 1.0 @0km, 0.5 @2km
+  class_weight : industrial 1.00 … agricultural 0.45       (relevance to mandate)
+  trend_factor : rising 1.15 · falling 0.90 · else 1.00    (Phase-6 FRP trend)
+
+Severity:  Low < 40  ·  Medium 40–69  ·  High >= 70
 """
 import logging
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -26,99 +29,120 @@ from enrichment.wind import get_wind
 
 logger = logging.getLogger(__name__)
 
-# Severity bands
-SEVERITY_HIGH = 71
-SEVERITY_MEDIUM = 41
+# ── Tuning knobs ─────────────────────────────────────────────────────────────
+W_FRP = 0.45
+W_PROXIMITY = 0.30
+W_PERSISTENCE = 0.15
+W_WIND = 0.10
 
-# FRP normalization cap (MW) — above this = max FRP score
-FRP_CAP = 500.0
+FRP_CAP_MW = 150.0          # FRP at/above this → full FRP score
+PROX_HALF_KM = 2.0          # proximity score = 1 / (1 + (dist/half)^2)
+DIST_FALLBACK_KM = 50.0     # used when no facility distance is available
 
-# Distance normalization (km) — beyond this = min proximity score
-DIST_CAP_KM = 20.0
+CLASS_WEIGHT = {
+    "Industrial Fire": 1.00,
+    "Wildfire": 0.85,
+    "Gas Flare": 0.80,
+    "Mining Thermal Activity": 0.70,
+    "Unclassified Thermal Anomaly": 0.65,
+    "Agricultural Burn": 0.45,
+}
+_CLASS_DEFAULT = 0.65
+
+TREND_FACTOR = {
+    "rising": 1.15,
+    "falling": 0.90,
+    "stable": 1.00,
+    "insufficient_data": 1.00,
+}
+
+SEVERITY_MEDIUM = 40
+SEVERITY_HIGH = 70
 
 
 def compute_risk_scores(hotspots_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Add `risk_score` and `severity` columns to hotspots DataFrame.
-
-    Args:
-        hotspots_df: DataFrame with classification results.
-
-    Returns:
-        DataFrame with risk_score (0–100) and severity (Low/Medium/High).
-    """
-    if hotspots_df.empty:
+    """Add `risk_score` (0–100), `severity`, `wind_speed_ms`, `wind_score`."""
+    if hotspots_df is None or hotspots_df.empty:
         return hotspots_df
 
     df = hotspots_df.copy()
+    n = len(df)
 
-    # ── FRP Score (40%) ──────────────────────────────────────────────────────
-    frp = pd.to_numeric(df.get("frp", 0), errors="coerce").fillna(0)
-    frp_score = np.clip(frp / FRP_CAP, 0, 1) * 100 * 0.40
+    # ── FRP ────────────────────────────────────────────────────────────────
+    frp = pd.to_numeric(df.get("frp"), errors="coerce").fillna(0.0).to_numpy()
+    frp_norm = np.clip(frp / FRP_CAP_MW, 0.0, 1.0)
 
-    # ── Proximity Score (30%) ────────────────────────────────────────────────
-    dist = pd.to_numeric(df.get("nearest_facility_dist_km", DIST_CAP_KM), errors="coerce").fillna(DIST_CAP_KM)
-    # Closer = higher risk: invert so 0 km → 100, 20+ km → 0
-    proximity_score = np.clip(1 - dist / DIST_CAP_KM, 0, 1) * 100 * 0.30
+    # ── Proximity to industrial facility ─────────────────────────────────
+    dist = (
+        pd.to_numeric(df.get("nearest_facility_dist_km"), errors="coerce")
+        .fillna(DIST_FALLBACK_KM)
+        .to_numpy()
+    )
+    prox_norm = 1.0 / (1.0 + (dist / PROX_HALF_KM) ** 2)
 
-    # ── Persistence Score (20%) ──────────────────────────────────────────────
-    is_persistent = pd.to_numeric(df.get("is_persistent", 0), errors="coerce").fillna(0)
-    # Binary for MVP: persistent sources get full persistence score
-    persistence_score = is_persistent * 100 * 0.20
+    # ── Persistence (Phase-6 cluster flag) ──────────────────────────────
+    persist = (
+        pd.to_numeric(df.get("is_persistent"), errors="coerce")
+        .fillna(0)
+        .clip(0, 1)
+        .to_numpy()
+    )
 
-    # ── Wind Speed Score (10%) — live via Open-Meteo (cache-first) ──────────
-    # Daily-max 10 m wind speed, normalised 0..1 (>= 10 m/s → 1.0). Failures
-    # fall back to 0.5. Calls are de-duplicated to a ~1 km grid + date.
+    # ── Wind (Open-Meteo, cache-first, de-duped to ~1 km grid + date) ────
     lat_col = pd.to_numeric(df.get("latitude"), errors="coerce").to_numpy()
     lon_col = pd.to_numeric(df.get("longitude"), errors="coerce").to_numpy()
     date_col = df.get("acq_date")
-    date_arr = date_col.to_numpy() if date_col is not None else np.array([None] * len(df))
+    date_arr = date_col.to_numpy() if date_col is not None else np.array([None] * n)
 
-    wind_norm = np.full(len(df), 0.5)
-    wind_ms = np.full(len(df), np.nan)
+    wind_norm = np.full(n, 0.5)
+    wind_ms = np.full(n, np.nan)
     if settings.enable_live_wind:
-        _seen: dict = {}
-        for i in range(len(df)):
+        seen: dict = {}
+        for i in range(n):
             la, lo, dy = lat_col[i], lon_col[i], date_arr[i]
             if la != la or lo != lo:  # NaN coords
                 continue
             key = (round(float(la), 2), round(float(lo), 2), str(dy)[:10])
-            w = _seen.get(key)
+            w = seen.get(key)
             if w is None:
                 w = get_wind(la, lo, dy)
-                _seen[key] = w
+                seen[key] = w
             wind_norm[i] = w["score"]
             if w["speed_ms"] is not None:
                 wind_ms[i] = w["speed_ms"]
 
     df["wind_speed_ms"] = wind_ms
     df["wind_score"] = (wind_norm * 100).round(1)
-    wind_score = wind_norm * 100 * 0.10
 
-    # ── Classification Multiplier ────────────────────────────────────────────
-    class_multiplier = df.get("classification", "Unclassified Thermal Anomaly").map({
-        "Industrial Fire": 1.0,
-        "Gas Flare": 0.85,
-        "Mining Thermal Activity": 0.75,
-        "Agricultural Burn": 0.50,
-        "Wildfire": 0.70,
-        "Unclassified Thermal Anomaly": 0.40,
-    }).fillna(0.40)
+    # ── Weighted base ──────────────────────────────────────────────────
+    base = 100.0 * (
+        W_FRP * frp_norm
+        + W_PROXIMITY * prox_norm
+        + W_PERSISTENCE * persist
+        + W_WIND * wind_norm
+    )
 
-    # ── Final Score ──────────────────────────────────────────────────────────
-    raw_score = frp_score + proximity_score + persistence_score + wind_score
-    risk_score = np.clip(raw_score * class_multiplier, 0, 100).round(1)
+    # ── Class relevance ───────────────────────────────────────────────
+    if "classification" in df.columns:
+        class_mult = df["classification"].map(CLASS_WEIGHT).fillna(_CLASS_DEFAULT).to_numpy()
+    else:
+        class_mult = np.full(n, _CLASS_DEFAULT)
 
-    df["risk_score"] = risk_score
-    df["severity"] = pd.cut(
-        risk_score,
-        bins=[-1, SEVERITY_MEDIUM - 1, SEVERITY_HIGH - 1, 100],
-        labels=["Low", "Medium", "High"],
-    ).astype(str)
+    # ── FRP-trend escalation ─────────────────────────────────────────
+    if "frp_trend" in df.columns:
+        trend_mult = df["frp_trend"].map(TREND_FACTOR).fillna(1.0).to_numpy()
+    else:
+        trend_mult = np.ones(n)
 
-    high = (df["severity"] == "High").sum()
-    medium = (df["severity"] == "Medium").sum()
-    low = (df["severity"] == "Low").sum()
-    print(f"[Risk] Severity bands — High: {high}, Medium: {medium}, Low: {low}")
+    risk = np.clip(base * class_mult * trend_mult, 0.0, 100.0).round(1)
+    df["risk_score"] = risk
+    df["severity"] = np.where(
+        risk >= SEVERITY_HIGH, "High",
+        np.where(risk >= SEVERITY_MEDIUM, "Medium", "Low"),
+    )
 
+    hi = int((df["severity"] == "High").sum())
+    md = int((df["severity"] == "Medium").sum())
+    lo = int((df["severity"] == "Low").sum())
+    print(f"[Risk] Severity — High: {hi}, Medium: {md}, Low: {lo}")
     return df
