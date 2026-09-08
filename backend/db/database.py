@@ -21,13 +21,16 @@ so existing callers keep working while the pipeline is migrated.
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path(__file__).parent.parent / "fire_monitor.db"
+# Overridable for containers (shared volume) — defaults to backend/fire_monitor.db
+DB_PATH = Path(os.getenv("DB_PATH") or (Path(__file__).parent.parent / "fire_monitor.db"))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 # ── Full ordered list of writable hotspot columns (excludes id / created_at) ──
 HOTSPOT_COLUMNS: list[str] = [

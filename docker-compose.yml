@@ -1,0 +1,57 @@
+# Industrial Fire Detection & Monitoring System
+#   api      — FastAPI read service (port 8000)
+#   worker   — APScheduler; runs the ingestion pipeline every SCHEDULE_HOURS
+#   frontend — built SPA served by nginx (port 5173)
+#
+#   docker compose up -d --build
+#
+# api + worker share one SQLite DB + caches via the `firedata` volume; the
+# committed offline bundle is bind-mounted read-only so OFFLINE_MODE works
+# even on a fresh volume.
+
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: [.env]
+    environment:
+      RUN_INGEST_ON_STARTUP: "false"
+      SCHEDULE_ENABLED: "false"
+      DB_PATH: /app/data/fire_monitor.db
+    volumes:
+      - firedata:/app/data
+      - ./backend/data/offline:/app/data/offline:ro
+      - ./backend/static/images:/app/static/images
+      - firemodels:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "pipeline.scheduler"]
+    env_file: [.env]
+    environment:
+      DB_PATH: /app/data/fire_monitor.db
+    volumes:
+      - firedata:/app/data
+      - ./backend/data/offline:/app/data/offline:ro
+      - ./backend/static/images:/app/static/images
+      - firemodels:/app/models
+    depends_on: [api]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on: [api]
+
+volumes:
+  firedata:
+  firemodels:

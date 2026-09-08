@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+fire_monitor.db
+fire_monitor.db-*
+data/cache/
+models/*.pkl
+models/*.joblib
+*.log
+situational_report.pdf
+.pytest_cache/
