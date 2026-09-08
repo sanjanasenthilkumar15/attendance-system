@@ -219,6 +219,41 @@ def get_summary_stats():
     return stats
 
 
+# ── Reports ───────────────────────────────────────────────────────────────────
+
+@router.get("/report/summary")
+def report_summary():
+    """Aggregates for the in-app Report panel."""
+    from config import settings
+    from db.database import get_active_hotspots
+
+    active = get_active_hotspots(days=settings.active_window_days, limit=8000)
+    sev = {"High": 0, "Medium": 0, "Low": 0}
+    cls: dict = {}
+    for r in active:
+        s = r.get("severity") or "Low"
+        sev[s] = sev.get(s, 0) + 1
+        c = r.get("classification") or "Unclassified Thermal Anomaly"
+        cls[c] = cls.get(c, 0) + 1
+    return {"stats": get_stats(), "severity": sev, "classification": cls,
+            "window_days": settings.active_window_days}
+
+
+@router.get("/report.pdf")
+def report_pdf():
+    """Downloadable situational report."""
+    from fastapi.responses import Response
+    from reports.pdf_generator import build_report_pdf
+
+    return Response(
+        content=build_report_pdf(),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="fire-monitor-report.pdf"'
+        },
+    )
+
+
 # ── Ingest ────────────────────────────────────────────────────────────────────
 
 @router.post("/ingest")

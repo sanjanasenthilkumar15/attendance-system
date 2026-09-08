@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Clock, Activity, Flame, ShieldAlert } from 'lucide-react';
 import { TrendBadge } from './ui';
+import ReportsPanel from './ReportsPanel';
 
 export default function Sidebar({ hotspots = [], loading, error, onSelect, selectedId }) {
-  const [activeTab, setActiveTab] = useState('alerts'); // alerts, all
+  const [activeTab, setActiveTab] = useState('alerts'); // alerts | all | report
 
   const highSeverity = hotspots.filter(h => h.properties.severity === 'High');
   const mediumSeverity = hotspots.filter(h => h.properties.severity === 'Medium');
@@ -48,15 +49,26 @@ export default function Sidebar({ hotspots = [], loading, error, onSelect, selec
           >
             High Risk ({highSeverity.length})
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('all')}
             className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${activeTab === 'all' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-slate-300'}`}
           >
-            All Events ({hotspots.length})
+            All ({hotspots.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('report')}
+            className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-colors ${activeTab === 'report' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-slate-300'}`}
+          >
+            Report
           </button>
         </div>
       </div>
 
+      {activeTab === 'report' ? (
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          <ReportsPanel />
+        </div>
+      ) : (
       <div className="flex-1 overflow-y-auto p-2 space-y-2 custom-scrollbar">
         {displayList.length === 0 ? (
           <div className="text-center py-8 text-slate-500 text-sm">
@@ -138,6 +150,7 @@ export default function Sidebar({ hotspots = [], loading, error, onSelect, selec
           })
         )}
       </div>
+      )}
     </div>
   );
 }
