@@ -61,6 +61,8 @@ class Settings:
     gemini_api_key: str = field(default_factory=lambda: _str("GEMINI_API_KEY"))
     cdse_client_id: str = field(default_factory=lambda: _str("CDSE_CLIENT_ID"))
     cdse_client_secret: str = field(default_factory=lambda: _str("CDSE_CLIENT_SECRET"))
+    sh_client_id: str = field(default_factory=lambda: _str("SH_CLIENT_ID"))
+    sh_client_secret: str = field(default_factory=lambda: _str("SH_CLIENT_SECRET"))
     telegram_bot_token: str = field(default_factory=lambda: _str("TELEGRAM_BOT_TOKEN"))
     telegram_chat_id: str = field(default_factory=lambda: _str("TELEGRAM_CHAT_ID"))
 
@@ -141,6 +143,7 @@ class Settings:
             "schedule_hours": self.schedule_hours,
             "firms_key_present": bool(self.firms_api_key),
             "gemini_key_present": bool(self.gemini_api_key),
+            "sentinel_hub_configured": bool(self.sh_client_id and self.sh_client_secret),
             "gemini_model": self.gemini_model,
             "gemini_rpm": self.gemini_rpm,
             "aoi": self.bbox,

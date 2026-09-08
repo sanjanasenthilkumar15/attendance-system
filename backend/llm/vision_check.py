@@ -102,15 +102,22 @@ def match_images_to_rows(rows: list[dict]) -> dict[int, tuple[str, Path]]:
     return out
 
 
-def cross_check(row: dict, image_path: Path) -> dict:
-    rel = f"/static/images/{Path(image_path).name}"
-    try:
-        img = Path(image_path).read_bytes()
-    except Exception as e:  # noqa: BLE001
-        return {"agrees": None, "suggested_class": None,
-                "note": f"image unreadable: {e}", "source": "error", "image_path": None}
+def cross_check(row: dict, image: "bytes | Path", image_rel: str | None = None) -> dict:
+    """`image` may be raw bytes (e.g. a Sentinel Hub chip) or a file path."""
+    if isinstance(image, (bytes, bytearray)):
+        img = bytes(image)
+        rel = image_rel or "/static/images/scene.png"
+        mime = "image/png"
+    else:
+        rel = image_rel or f"/static/images/{Path(image).name}"
+        try:
+            img = Path(image).read_bytes()
+        except Exception as e:  # noqa: BLE001
+            return {"agrees": None, "suggested_class": None,
+                    "note": f"image unreadable: {e}", "source": "error",
+                    "image_path": None}
+        mime = "image/png" if str(image).lower().endswith(".png") else "image/jpeg"
 
-    mime = "image/png" if str(image_path).lower().endswith(".png") else "image/jpeg"
     prompt = _PROMPT.format(
         cls=row.get("classification"),
         frp=row.get("frp"),

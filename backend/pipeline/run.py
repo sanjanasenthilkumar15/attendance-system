@@ -44,6 +44,7 @@ from db.database import (
 logger = logging.getLogger(__name__)
 
 _NARRATE_BUDGET = 12  # Gemini free tier ~15 req/min; rest are templated + cached
+_SCENE_BUDGET = 4     # live Sentinel-2 chips fetched per run (highest-risk first)
 
 
 # ── Offline bundle ──────────────────────────────────────────────────────────
@@ -164,6 +165,18 @@ def _record_enrichment_status() -> None:
         f"model {g['model']}; breaker {g['breaker']}; cache {g['cache']['entries']}",
         ok=g["ready"] and g["breaker"] != "open",
     )
+    from enrichment import imagery
+
+    si = imagery.status()
+    set_source_status(
+        "Sentinel Hub",
+        "disabled" if not si["configured"] else (
+            "cache-only" if settings.offline_mode
+            else ("live" if si["breaker"] != "open" else "degraded")
+        ),
+        f"breaker {si['breaker']}",
+        ok=si["configured"] and si["breaker"] != "open" and not settings.offline_mode,
+    )
 
 
 def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
@@ -190,19 +203,52 @@ def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
 
     if settings.enable_vision_check and not settings.offline_mode:
         try:
+            from enrichment import imagery
             from llm.vision_check import cross_check, match_images_to_rows
 
-            matches = match_images_to_rows(rows)
-            for i, (_slug, path) in matches.items():
-                vc = cross_check(rows[i], path)
-                rows[i]["image_path"] = vc["image_path"]
+            def _apply(i, vc):
+                rows[i]["image_path"] = vc.get("image_path")
                 rows[i]["vision_agrees"] = (
                     None if vc["agrees"] is None else (1 if vc["agrees"] else 0)
                 )
                 rows[i]["vision_suggested_class"] = vc["suggested_class"]
                 rows[i]["vision_note"] = vc["note"]
-            if matches:
-                print(f"[Pipeline] Vision cross-checks: {len(matches)}")
+
+            done: set[int] = set()
+
+            # 1. hand-supplied screenshots (highest fidelity)
+            local = match_images_to_rows(rows)
+            for i, (_slug, path) in local.items():
+                _apply(i, cross_check(rows[i], path))
+                done.add(i)
+
+            # 2. live Sentinel-2 chips for the top high-risk rows without one
+            sh = 0
+            if imagery.available():
+                ranked = [
+                    i for i in sorted(range(len(rows)),
+                                      key=lambda i: rows[i].get("risk_score") or 0,
+                                      reverse=True)
+                    if i not in done and rows[i].get("severity") in ("High", "Medium")
+                ][:_SCENE_BUDGET]
+
+                def _scene(i):
+                    return i, imagery.get_scene(
+                        rows[i]["latitude"], rows[i]["longitude"], rows[i].get("acq_date")
+                    )
+
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    fetched = list(pool.map(_scene, ranked))
+                for i, scene in fetched:
+                    if not scene.get("ok"):
+                        continue
+                    _apply(i, cross_check(rows[i], scene["bytes"], scene["path"]))
+                    done.add(i)
+                    sh += 1
+
+            if done:
+                print(f"[Pipeline] Vision cross-checks: {len(done)} "
+                      f"({len(local)} screenshot, {sh} Sentinel-2)")
         except Exception as e:  # noqa: BLE001
             print(f"[Pipeline] vision enrichment skipped: {e}")
 

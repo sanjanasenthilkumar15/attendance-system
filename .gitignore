@@ -26,6 +26,10 @@ backend/data/cache/
 backend/models/*.pkl
 backend/models/*.joblib
 *.log
+backend/situational_report.pdf
+
+# Fetched Sentinel-2 chips (regenerated at runtime); hand-added screenshots are kept
+backend/static/images/scene_*
 
 # Keep the committed offline bundle (real cached data for OFFLINE_MODE)
 !backend/data/offline/

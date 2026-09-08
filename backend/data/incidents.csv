@@ -1,8 +1,23 @@
 name,date,latitude,longitude,source_url
-ONGC Uran gas plant fire,2018-09-03,18.8790,72.9430,https://en.wikipedia.org/wiki/2018_ONGC_Uran_plant_fire
-NTPC Unchahar boiler explosion,2017-11-01,26.0330,81.2360,https://en.wikipedia.org/wiki/Unchahar_Thermal_Power_Station
-BPCL Mumbai refinery fire,2018-08-08,19.0000,72.8900,https://timesofindia.indiatimes.com/city/mumbai/fire-at-bpcl-mahul-refinery-43-injured
-HPCL Visakhapatnam refinery fire,2020-09-24,17.7210,83.2770,https://www.thehindu.com/news/national/andhra-pradesh/fire-at-hpcl-visakha-refinery
-NLC Neyveli boiler blast,2020-07-01,11.5900,79.4750,https://en.wikipedia.org/wiki/2020_Neyveli_Lignite_Corporation_boiler_blast
-ONGC Hazira plant fire,2021-09-05,21.1100,72.6300,https://www.hindustantimes.com/india-news/fire-breaks-out-at-ongc-plant-in-hazira
-IOCL Jaipur (Sitapura) depot fire,2009-10-29,26.7620,75.8380,https://en.wikipedia.org/wiki/2009_Jaipur_fire
+ONGC Uran Gas Processing Plant Fire,2019-09-03,18.8756,72.9457,https://www.tribuneindia.com/news/archive/nation/3-cisf-personnel-among-4-killed-in-ongc-plant-blaze-827292
+IOC Jaipur Oil Depot Fire (Sitapura),2009-10-29,26.9260,75.8235,https://en.wikipedia.org/wiki/2009_Jaipur_fire
+LG Polymers Visakhapatnam Styrene Gas Leak,2020-05-07,17.75528,83.20889,https://www.cbsnews.com/news/india-gas-leak-lg-polymers-visakhapatnam-vizag
+BPCL Mumbai Refinery Hydrocracker Fire Chembur,2018-08-08,19.0119,72.8601,https://www.business-standard.com/article/companies/2-hurt-in-fire-at-bpcl-s-mumbai-refinery-118080800818_1.html
+NTPC Feroze Gandhi Unchahar Boiler Explosion,2017-11-01,25.9144,81.3267,https://en.wikipedia.org/wiki/NTPC_power_plant_explosion
+GAIL Nagaram Gas Pipeline Explosion and Fire,2014-06-27,16.5011,81.9107,https://en.wikipedia.org/wiki/2014_GAIL_pipeline_explosion
+HPCL Visakhapatnam Refinery LPG Tank Blast,1997-09-14,17.6868,83.2185,https://www.business-standard.com/article/specials/22-killed-in-hpcl-refinery-blast-197091501015_1.html
+HPCL Visakhapatnam Cooling Tower Blast and Fire,2013-08-23,17.6868,83.2185,https://safety.iitgn.ac.in/hpcl_refinery/
+HPCL Visakhapatnam Cooling Tower Explosion,2018-03-12,17.6868,83.2185,https://www.etvbharat.com/english/bharat/major-accidents-at-hpcl-plant-in-visakhapatnam
+Escientia Atchutapuram Pharma Factory Explosion,2024-08-21,17.6100,82.9600,https://en.wikipedia.org/wiki/Atchutapuram_pharmaceutical_factory_explosion
+IOCL Panipat Naphtha Cracker Fire,2018-01-22,29.3900,76.9600,https://iocl.com/NewsDetails/48455
+IOCL Digboi Oil Depot Fire,2003-03-08,27.3833,95.6167,https://www.tribuneindia.com/2003/20030310/main4.htm
+IOCL Gujarat Refinery Koyali Fire Vadodara,2024-11-11,22.3500,73.1500,https://www.tribuneindia.com/news/india/blast-triggers-fire-at-iocl-refinery-in-vadodara
+Reliance Jamnagar Refinery Fire,2006-10-25,22.3511,69.8890,https://www.tribuneindia.com/2006/20061026/index.htm
+Deesa Fireworks Warehouse Explosion,2025-04-01,24.2350,72.1828,https://en.wikipedia.org/wiki/2025_Gujarat_factory_fire
+NLC Neyveli Lignite Thermal Plant Boiler Explosion,2020-07-01,11.5928,79.4714,https://www.tbsnews.net/world/south-asia-china/4-dead-13-injured-tamil-nadus-neyveli-lignite-power-plant-boiler-explosion
+SAIL Bhilai Steel Plant Gas Pipeline Explosion,2018-10-09,21.1938,81.3509,https://www.tribuneindia.com/news/archive/nation/9-killed-14-injured-in-blast-at-bhilai-steel-plant-665642
+Numaligarh Refinery Hydrocracker Unit Fire,2023-05-29,26.6330,93.7500,https://www.business-standard.com/india-news/major-fire-breaks-out-near-oil-wells-at-numaligarh-refinery-in-assam-123053000215_1.html
+Baghjan Oil Well Blowout and Fire,2020-06-09,27.6040,95.4050,https://en.wikipedia.org/wiki/2020_Assam_gas_and_oil_leak
+RINL Visakhapatnam Steel Plant Molten Steel Explosion,2026-06-08,17.6128,83.1919,https://www.thenewsminute.com/andhra-pradesh/vizag-steel-plant-accident
+RINL Visakhapatnam Steel Plant Blast,2012-06-13,17.6128,83.1919,https://www.tribuneindia.com/2012/20120615/nation.htm
+Visakha Solvents Ltd Blast and Fire Pharma City,2020-07-13,17.6500,83.0500,https://www.deccanherald.com/india/visakhapatnam-another-industrial-mishap-911786.html
