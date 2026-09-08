@@ -57,6 +57,11 @@ def assign_clusters(
         ignore_index=True,
     ).dropna(subset=["latitude", "longitude"])
 
+    # A fresh batch (no history) may lack these columns entirely.
+    for col in ("cluster_id", "frp", "classification", "nearest_facility_name"):
+        if col not in combined.columns:
+            combined[col] = np.nan
+
     # collapse identical (location, day), keeping the batch copy
     combined["_k"] = (
         combined["latitude"].round(4).astype(str)
