@@ -5,6 +5,7 @@ import Map from './components/Map';
 import Sidebar from './components/Sidebar';
 import StatsBar from './components/StatsBar';
 import SourceStatus from './components/SourceStatus';
+import Chatbot from './components/Chatbot';
 import { Activity } from 'lucide-react';
 
 function App() {
@@ -45,7 +46,10 @@ function App() {
             selectedHotspot={selectedHotspot}
             setSelectedHotspot={setSelectedHotspot}
           />
-          <SourceStatus />
+          <div className="absolute bottom-6 right-4 z-[1000] flex flex-col items-end gap-3">
+            <SourceStatus />
+            <Chatbot />
+          </div>
         </section>
 
         {/* Sidebar */}

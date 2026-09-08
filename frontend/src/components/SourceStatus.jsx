@@ -29,7 +29,7 @@ export default function SourceStatus() {
   const anyDegraded = sources.some((s) => ['fallback', 'degraded'].includes(s.status));
 
   return (
-    <div className="absolute bottom-6 right-4 z-[1000] w-[330px] max-w-[calc(100vw-2rem)]">
+    <div className="w-[330px] max-w-[calc(100vw-2rem)]">
       <div className="glass-panel overflow-hidden rounded-xl shadow-2xl">
         <button
           onClick={() => setOpen((v) => !v)}

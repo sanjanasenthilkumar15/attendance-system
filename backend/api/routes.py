@@ -14,7 +14,7 @@ import logging
 import os
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, BackgroundTasks
+from fastapi import APIRouter, Body, HTTPException, Query, BackgroundTasks
 from fastapi.responses import JSONResponse
 
 from db.database import (
@@ -252,6 +252,20 @@ def report_pdf():
             "Content-Disposition": 'attachment; filename="fire-monitor-report.pdf"'
         },
     )
+
+
+# ── Pyro assistant ────────────────────────────────────────────────────────────
+
+@router.post("/ask")
+def ask_pyro(payload: dict = Body(...)):
+    """Data-grounded Q&A over the current monitoring picture."""
+    from llm.pyro import answer
+
+    question = (payload.get("question") or "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="question is required")
+    history = payload.get("history") or []
+    return answer(question, history)
 
 
 # ── Ingest ────────────────────────────────────────────────────────────────────
