@@ -6,6 +6,7 @@ import Sidebar from './components/Sidebar';
 import StatsBar from './components/StatsBar';
 import SourceStatus from './components/SourceStatus';
 import Chatbot from './components/Chatbot';
+import AlertToast from './components/AlertToast';
 import { Activity } from 'lucide-react';
 
 function App() {
@@ -50,6 +51,7 @@ function App() {
             <SourceStatus />
             <Chatbot />
           </div>
+          <AlertToast hotspots={hotspotsData?.features || []} />
         </section>
 
         {/* Sidebar */}
