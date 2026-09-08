@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
-import { Flame, Factory } from 'lucide-react';
+import { Flame, Factory, Wind, Trees, Boxes, Sparkles } from 'lucide-react';
+import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 
 // Custom icons for facilities
 const facilityIcon = new L.DivIcon({
@@ -183,12 +184,13 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
               }}
             >
               <Popup className="custom-popup bg-slate-800 text-white rounded-lg border border-slate-700">
-                <div className="p-1 min-w-[220px]">
+                <div className="p-1 min-w-[260px] max-w-[300px]">
                   <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-700">
-                    <Flame className="w-4 h-4" style={{ color }} />
-                    <span className="font-bold text-sm text-slate-200">{properties.classification}</span>
+                    <Flame className="w-4 h-4 shrink-0" style={{ color }} />
+                    <span className="font-bold text-sm text-slate-200 flex-1">{properties.classification}</span>
+                    <TrendBadge trend={properties.frp_trend} compact />
                   </div>
-                  
+
                   <div className="space-y-1.5 text-xs text-slate-300">
                     <div className="flex justify-between">
                       <span className="text-slate-400">Confidence:</span>
@@ -209,12 +211,38 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
                       <span className="text-slate-400">Date/Time:</span>
                       <span className="font-medium text-white">{properties.acq_date} {properties.acq_time}</span>
                     </div>
-                    
-                    {properties.nearest_facility_name !== 'N/A' && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400 flex items-center gap-1"><Trees className="w-3 h-3" /> Land cover:</span>
+                      <span className="font-medium text-white">{properties.land_cover || '—'}</span>
+                    </div>
+                    {properties.wind_speed_ms != null && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-400 flex items-center gap-1"><Wind className="w-3 h-3" /> Wind:</span>
+                        <span className="font-medium text-white">{properties.wind_speed_ms} m/s</span>
+                      </div>
+                    )}
+                    {properties.cluster_id != null && properties.cluster_id >= 0 && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-400 flex items-center gap-1"><Boxes className="w-3 h-3" /> Cluster:</span>
+                        <span className="font-medium text-white">#{properties.cluster_id}</span>
+                      </div>
+                    )}
+
+                    {properties.explanation && (
                       <div className="mt-2 pt-2 border-t border-slate-700">
-                        <div className="text-slate-400 mb-1">Nearest Facility:</div>
+                        <div className="text-slate-400 mb-1 flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-amber-400" />
+                          {properties.explanation_source === 'gemini' ? 'AI analysis' : 'Why this class'}
+                        </div>
+                        <p className="text-[11px] leading-snug text-slate-200">{properties.explanation}</p>
+                      </div>
+                    )}
+
+                    {properties.nearest_facility_name && properties.nearest_facility_name !== 'N/A' && (
+                      <div className="mt-2 pt-2 border-t border-slate-700">
+                        <div className="text-slate-400 mb-1">Nearest facility:</div>
                         <div className="flex items-start gap-1">
-                          <Factory className="w-3 h-3 mt-0.5 text-blue-400" />
+                          <Factory className="w-3 h-3 mt-0.5 text-blue-400 shrink-0" />
                           <div>
                             <div className="text-white font-medium">{properties.nearest_facility_name}</div>
                             <div className="text-[10px] text-slate-400">{properties.nearest_facility_dist_km} km away</div>
@@ -223,11 +251,33 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
                       </div>
                     )}
 
-                    {properties.is_persistent && (
-                      <div className="mt-2 text-[10px] bg-red-500/20 text-red-300 px-2 py-1 rounded border border-red-500/30 font-medium text-center uppercase tracking-wider">
-                        Persistent Source Detected
+                    {(properties.image_path || properties.vision_agrees != null) && (
+                      <div className="mt-2 pt-2 border-t border-slate-700 space-y-1.5">
+                        {properties.image_path && (
+                          <img
+                            src={`${API_ORIGIN}${properties.image_path}`}
+                            alt="satellite view"
+                            className="w-full h-28 object-cover rounded border border-slate-700"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        )}
+                        <VisionBadge
+                          agrees={properties.vision_agrees}
+                          suggested={properties.vision_suggested_class}
+                          note={properties.vision_note}
+                        />
                       </div>
                     )}
+
+                    {properties.is_persistent && (
+                      <div className="mt-2 text-[10px] bg-red-500/20 text-red-300 px-2 py-1 rounded border border-red-500/30 font-medium text-center uppercase tracking-wider">
+                        Persistent Source · seen 3+ days
+                      </div>
+                    )}
+
+                    <div className="pt-1 text-[9px] text-slate-500 text-right">
+                      model {properties.model_version || 'n/a'}
+                    </div>
                   </div>
                 </div>
               </Popup>

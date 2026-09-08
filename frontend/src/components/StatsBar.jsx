@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Flame, Factory, Database, RefreshCw, BarChart2 } from 'lucide-react';
+import { Flame, Factory, Database, RefreshCw, BarChart2, TrendingUp } from 'lucide-react';
 
 const API_URL = 'http://localhost:8000/api';
 
@@ -70,7 +70,15 @@ export default function StatsBar({ source, setSource, onRefresh }) {
             <Database className="w-4 h-4 text-blue-400" />
             <span className="font-bold text-white">{stats.persistent_sources}</span>
           </div>
-          
+
+          {stats.rising_trend_events > 0 && (
+            <div className="flex items-center gap-2 transition-transform hover:scale-110 cursor-default" title="Clusters with rising FRP (early warning)">
+              <TrendingUp className="w-4 h-4 text-red-400" />
+              <span className="font-bold text-red-400">{stats.rising_trend_events}</span>
+              <span className="text-slate-400 text-xs hidden lg:inline">rising</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 border-l border-slate-600/50 pl-4 transition-transform hover:scale-110 cursor-default" title="False Alarm Reduction">
             <BarChart2 className="w-4 h-4 text-green-400" />
             <span className="font-bold text-green-400">{stats.false_alarm_reduction_pct}%</span>

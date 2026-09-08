@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AlertTriangle, Clock, Activity, Flame, ShieldAlert } from 'lucide-react';
+import { TrendBadge } from './ui';
 
 export default function Sidebar({ hotspots = [], loading, error, onSelect, selectedId }) {
   const [activeTab, setActiveTab] = useState('alerts'); // alerts, all
@@ -105,14 +106,31 @@ export default function Sidebar({ hotspots = [], loading, error, onSelect, selec
                     <Clock className="w-3 h-3 text-slate-500" />
                     <span>{properties.acq_time}z</span>
                   </div>
+                  {properties.land_cover && (
+                    <div className="flex items-center gap-1 truncate" title="Land cover">
+                      <span className="text-slate-500">◈</span>
+                      <span className="truncate">{properties.land_cover}</span>
+                    </div>
+                  )}
                 </div>
-                
-                {properties.is_persistent && (
-                  <div className="mt-2 pt-2 border-t border-slate-700/50">
-                    <span className="text-[10px] text-red-400 font-medium flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                      Persistent Source
-                    </span>
+
+                {properties.explanation && (
+                  <p className="mt-2 text-[11px] leading-snug text-slate-400 line-clamp-2">
+                    {properties.explanation}
+                  </p>
+                )}
+
+                {(properties.is_persistent || (properties.frp_trend && properties.frp_trend !== 'insufficient_data')) && (
+                  <div className="mt-2 pt-2 border-t border-slate-700/50 flex items-center gap-2 flex-wrap">
+                    {properties.is_persistent && (
+                      <span className="text-[10px] text-red-400 font-medium flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                        Persistent
+                      </span>
+                    )}
+                    {properties.frp_trend && properties.frp_trend !== 'insufficient_data' && (
+                      <TrendBadge trend={properties.frp_trend} />
+                    )}
                   </div>
                 )}
               </div>

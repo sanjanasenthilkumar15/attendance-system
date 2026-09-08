@@ -4,6 +4,7 @@ import { useFacilities } from './hooks/useFacilities';
 import Map from './components/Map';
 import Sidebar from './components/Sidebar';
 import StatsBar from './components/StatsBar';
+import SourceStatus from './components/SourceStatus';
 import { Activity } from 'lucide-react';
 
 function App() {
@@ -38,12 +39,13 @@ function App() {
         
         {/* Map Area */}
         <section className="flex-1 relative z-0">
-          <Map 
+          <Map
             hotspots={hotspotsData?.features || []}
             facilities={facilitiesData?.features || []}
             selectedHotspot={selectedHotspot}
             setSelectedHotspot={setSelectedHotspot}
           />
+          <SourceStatus />
         </section>
 
         {/* Sidebar */}
