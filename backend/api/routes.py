@@ -261,6 +261,7 @@ def _run_ingestion_pipeline(days: int = 3, demo_mode: bool = False):
         "classification", "confidence_score", "risk_score", "severity",
         "nearest_facility_id", "nearest_facility_name", "nearest_facility_dist_km",
         "is_persistent", "source", "land_cover",
+        "wind_speed_ms", "wind_score",
     ]
     for col in required_cols:
         if col not in scored_df.columns:

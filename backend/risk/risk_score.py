@@ -8,22 +8,21 @@ Computes a 0–100 risk score per thermal detection using weighted factors:
   FRP intensity           40%      FIRMS FRP (MW)
   Proximity to industry   30%      Distance to nearest facility (km)
   Persistence             20%      Unique detection days at location
-  Wind speed (stub)       10%      Placeholder — weather API (future)
+  Wind speed              10%      Open-Meteo daily-max 10 m wind (live, cached)
 
 Score → Severity:
   Low    0–40
   Medium 41–70
   High   71–100
-
-NOTE (Future Work):
-  Wind speed and direction will be fetched from OpenWeatherMap or ERA5
-  reanalysis to model smoke/plume dispersion risk. Currently stubbed.
 """
 import logging
 from typing import Optional
 
 import numpy as np
 import pandas as pd
+
+from config import settings
+from enrichment.wind import get_wind
 
 logger = logging.getLogger(__name__)
 
@@ -67,10 +66,34 @@ def compute_risk_scores(hotspots_df: pd.DataFrame) -> pd.DataFrame:
     # Binary for MVP: persistent sources get full persistence score
     persistence_score = is_persistent * 100 * 0.20
 
-    # ── Wind Speed Score (10%) — stubbed ────────────────────────────────────
-    # TODO: Integrate OpenWeatherMap API. Stub: use 50% wind impact.
-    # In production: high wind speed near industrial fire → higher score.
-    wind_score = np.full(len(df), 50 * 0.10)
+    # ── Wind Speed Score (10%) — live via Open-Meteo (cache-first) ──────────
+    # Daily-max 10 m wind speed, normalised 0..1 (>= 10 m/s → 1.0). Failures
+    # fall back to 0.5. Calls are de-duplicated to a ~1 km grid + date.
+    lat_col = pd.to_numeric(df.get("latitude"), errors="coerce").to_numpy()
+    lon_col = pd.to_numeric(df.get("longitude"), errors="coerce").to_numpy()
+    date_col = df.get("acq_date")
+    date_arr = date_col.to_numpy() if date_col is not None else np.array([None] * len(df))
+
+    wind_norm = np.full(len(df), 0.5)
+    wind_ms = np.full(len(df), np.nan)
+    if settings.enable_live_wind:
+        _seen: dict = {}
+        for i in range(len(df)):
+            la, lo, dy = lat_col[i], lon_col[i], date_arr[i]
+            if la != la or lo != lo:  # NaN coords
+                continue
+            key = (round(float(la), 2), round(float(lo), 2), str(dy)[:10])
+            w = _seen.get(key)
+            if w is None:
+                w = get_wind(la, lo, dy)
+                _seen[key] = w
+            wind_norm[i] = w["score"]
+            if w["speed_ms"] is not None:
+                wind_ms[i] = w["speed_ms"]
+
+    df["wind_speed_ms"] = wind_ms
+    df["wind_score"] = (wind_norm * 100).round(1)
+    wind_score = wind_norm * 100 * 0.10
 
     # ── Classification Multiplier ────────────────────────────────────────────
     class_multiplier = df.get("classification", "Unclassified Thermal Anomaly").map({
@@ -99,12 +122,3 @@ def compute_risk_scores(hotspots_df: pd.DataFrame) -> pd.DataFrame:
     print(f"[Risk] Severity bands — High: {high}, Medium: {medium}, Low: {low}")
 
     return df
-
-
-def _stub_wind_speed(lat: float, lon: float) -> float:
-    """
-    Placeholder wind speed (m/s). Returns a default moderate value.
-    Production: call OpenWeatherMap Current Weather API:
-      GET https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={key}
-    """
-    return 5.0  # m/s — moderate wind, stub
