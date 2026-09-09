@@ -8,27 +8,22 @@ import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
 const MARKER_MIN_ZOOM = 7;
 
-const SEV = {
-  High:   { color: '#E5484D', r: 8 },
-  Medium: { color: '#E8712D', r: 6 },
-  Low:    { color: '#E8A33D', r: 4.5 },
+// Marker fill = classification (a restrained, earthy set — no neon), marker
+// size + ring = risk. Two reads on one dot.
+const CLASS = {
+  'Industrial Fire':              { code: 'IF', label: 'Industrial fire',   color: '#E5484D' },
+  'Gas Flare':                    { code: 'GF', label: 'Gas flare',         color: '#E8843D' },
+  'Mining Thermal Activity':      { code: 'MN', label: 'Mining thermal',    color: '#B98A4B' },
+  'Agricultural Burn':            { code: 'AG', label: 'Agricultural burn', color: '#6FA368' },
+  'Wildfire':                     { code: 'WF', label: 'Wildfire',          color: '#8C7BB0' },
+  'Unclassified Thermal Anomaly': { code: 'UC', label: 'Unclassified',      color: '#7E8892' },
 };
-const sevOf = (s) => SEV[s] || SEV.Low;
+const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
+const CLASS_KEY = Object.values(CLASS);
+const CODE = Object.fromEntries(Object.entries(CLASS).map(([k, v]) => [k, v.code]));
 
-// Classification key — a monospace code glossary, not a colour legend.
-// Colour on the map encodes RISK only; classification is a click-through detail.
-const CLASS_KEY = [
-  ['IF', 'Industrial fire'],
-  ['GF', 'Gas flare'],
-  ['MN', 'Mining thermal'],
-  ['AG', 'Agricultural burn'],
-  ['WF', 'Wildfire'],
-  ['UC', 'Unclassified'],
-];
-const CODE = {
-  'Industrial Fire': 'IF', 'Gas Flare': 'GF', 'Mining Thermal Activity': 'MN',
-  'Agricultural Burn': 'AG', 'Wildfire': 'WF', 'Unclassified Thermal Anomaly': 'UC',
-};
+const SEV_R = { High: 8, Medium: 6, Low: 4.5 };
+const sevRadius = (s) => SEV_R[s] || SEV_R.Low;
 
 const BASEMAPS = {
   heatmap: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
@@ -91,24 +86,27 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
 
   return hotspots.map((h) => {
     const p = h.properties;
-    const s = sevOf(p.severity);
+    const cls = classOf(p.classification);
     const isSel = selectedHotspot?.properties?.id === p.id;
+    const isHigh = p.severity === 'High';
+    const r = sevRadius(p.severity);
     return (
       <CircleMarker
         key={p.id}
         center={[h.geometry.coordinates[1], h.geometry.coordinates[0]]}
-        radius={isSel ? s.r + 3 : s.r}
+        radius={isSel ? r + 3 : r}
         pathOptions={{
-          color: isSel ? '#E6EBF0' : 'rgba(12,17,22,0.85)',
-          weight: isSel ? 2 : 1,
-          fillColor: s.color,
-          fillOpacity: 0.9,
+          // ring: white on High-risk, dark hairline otherwise — severity read
+          color: isSel ? '#E6EBF0' : isHigh ? '#F4F7FA' : 'rgba(10,15,20,0.9)',
+          weight: isSel ? 2.5 : isHigh ? 2 : 1,
+          fillColor: cls.color,   // classification read
+          fillOpacity: 0.92,
           className: p.is_persistent ? 'pulse-marker' : '',
         }}
         eventHandlers={{ click: () => setSelectedHotspot(h) }}
       >
         <Popup>
-          <HotspotPopup p={p} color={s.color} />
+          <HotspotPopup p={p} color={cls.color} />
         </Popup>
       </CircleMarker>
     );
@@ -243,27 +241,30 @@ function MapControls({ view, setView, map, alerts }) {
 
 function Legend({ view }) {
   return (
-    <div className="absolute bottom-4 left-3 z-[1000] w-[190px] rounded border border-line bg-panel/95 backdrop-blur-sm p-3 text-[11px]">
-      <div className="text-ink-2 mb-1.5">Risk</div>
-      <div className="h-2 w-full rounded-sm mb-1"
-        style={{ background: 'linear-gradient(to right,#E8A33D,#E8712D,#E5484D)' }} />
-      <div className="flex justify-between text-ink-3 tele text-[10px]">
-        <span>Low</span><span>Med</span><span>High</span>
-      </div>
-
-      <div className="text-ink-2 mt-3 mb-1.5">Classification key</div>
+    <div className="absolute bottom-4 left-3 z-[1000] w-[180px] rounded border border-line bg-panel/95 backdrop-blur-sm p-3 text-[11px]">
+      <div className="text-ink-2 mb-1.5">Classification</div>
       <div className="space-y-1">
-        {CLASS_KEY.map(([code, label]) => (
-          <div key={code} className="flex items-center gap-2 text-ink-2">
-            <span className="tele text-[9px] w-4 text-center rounded-sm border border-line text-ink-3">{code}</span>
-            <span className="text-[10.5px]">{label}</span>
+        {CLASS_KEY.map(({ code, label, color }) => (
+          <div key={code} className="flex items-center gap-2 text-ink-2 text-[10.5px]">
+            <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/40" style={{ background: color }} />
+            {label}
           </div>
         ))}
       </div>
 
+      <div className="text-ink-2 mt-3 mb-1">Risk</div>
+      <div className="flex items-center gap-2 text-ink-3 text-[10px]">
+        <span className="inline-flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-ink-2" />
+          <span className="w-2 h-2 rounded-full bg-ink-2" />
+          <span className="w-2.5 h-2.5 rounded-full bg-ink-2 border-2 border-white" />
+        </span>
+        size = risk · ring = high
+      </div>
+
       {view === 'heatmap' && (
         <p className="mt-2.5 pt-2 border-t border-line text-[10px] text-ink-3 leading-snug">
-          Zoom to ≥ {MARKER_MIN_ZOOM} for individual markers.
+          Heat = FRP intensity. Zoom to ≥ {MARKER_MIN_ZOOM} for markers.
         </p>
       )}
       <div className="mt-2 flex items-center gap-2 text-ink-3 text-[10px]">

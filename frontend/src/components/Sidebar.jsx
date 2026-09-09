@@ -2,10 +2,15 @@ import React, { useState } from 'react';
 import { TrendBadge } from './ui';
 import ReportsPanel from './ReportsPanel';
 
-const CODE = {
-  'Industrial Fire': 'IF', 'Gas Flare': 'GF', 'Mining Thermal Activity': 'MN',
-  'Agricultural Burn': 'AG', 'Wildfire': 'WF', 'Unclassified Thermal Anomaly': 'UC',
+const CLASS = {
+  'Industrial Fire':              { code: 'IF', color: '#E5484D' },
+  'Gas Flare':                    { code: 'GF', color: '#E8843D' },
+  'Mining Thermal Activity':      { code: 'MN', color: '#B98A4B' },
+  'Agricultural Burn':            { code: 'AG', color: '#6FA368' },
+  'Wildfire':                     { code: 'WF', color: '#8C7BB0' },
+  'Unclassified Thermal Anomaly': { code: 'UC', color: '#7E8892' },
 };
+const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
 const SEV_COLOR = { High: '#E5484D', Medium: '#E8712D', Low: '#E8A33D' };
 
 function EventCard({ hotspot, selected, onSelect }) {
@@ -25,8 +30,11 @@ function EventCard({ hotspot, selected, onSelect }) {
     >
       <div className="flex items-baseline justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="tele text-[9px] px-1 rounded-sm border border-line text-ink-3 shrink-0">
-            {CODE[p.classification] || 'UC'}
+          <span
+            className="tele text-[9px] px-1 rounded-sm border shrink-0"
+            style={{ color: classOf(p.classification).color, borderColor: classOf(p.classification).color }}
+          >
+            {classOf(p.classification).code}
           </span>
           <span className={`truncate ${high ? 'text-[13px] font-semibold text-ink' : 'text-[12.5px] text-ink-2'}`}>
             {p.classification}
