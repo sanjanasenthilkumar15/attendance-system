@@ -22,7 +22,7 @@ const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
 const CLASS_KEY = Object.values(CLASS);
 const CODE = Object.fromEntries(Object.entries(CLASS).map(([k, v]) => [k, v.code]));
 
-const SEV_R = { High: 8, Medium: 6, Low: 4.5 };
+const SEV_R = { High: 9, Medium: 7, Low: 5.5 };
 const sevRadius = (s) => SEV_R[s] || SEV_R.Low;
 
 const BASEMAPS = {
@@ -101,11 +101,12 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
         center={[h.geometry.coordinates[1], h.geometry.coordinates[0]]}
         radius={isSel ? r + 3 : r}
         pathOptions={{
-          // ring: white on High-risk, dark hairline otherwise — severity read
-          color: isSel ? '#FFFFFF' : isHigh ? '#FFFFFF' : 'rgba(8,12,17,0.95)',
-          weight: isSel ? 3 : isHigh ? 2.25 : 1.5,
-          fillColor: cls.color,   // classification read
-          fillOpacity: 0.95,
+          // crisp light edge so the bright fill reads on any basemap;
+          // full white ring on High-risk = the severity cue
+          color: isSel || isHigh ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
+          weight: isSel ? 3 : isHigh ? 2.5 : 1,
+          fillColor: cls.color,
+          fillOpacity: 1,
           className: p.is_persistent ? 'pulse-marker' : '',
         }}
         eventHandlers={{ click: () => setSelectedHotspot(h) }}
