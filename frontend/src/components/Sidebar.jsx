@@ -3,12 +3,12 @@ import { TrendBadge } from './ui';
 import ReportsPanel from './ReportsPanel';
 
 const CLASS = {
-  'Industrial Fire':              { code: 'IF', color: '#E5484D' },
-  'Gas Flare':                    { code: 'GF', color: '#E8843D' },
-  'Mining Thermal Activity':      { code: 'MN', color: '#B98A4B' },
-  'Agricultural Burn':            { code: 'AG', color: '#6FA368' },
-  'Wildfire':                     { code: 'WF', color: '#8C7BB0' },
-  'Unclassified Thermal Anomaly': { code: 'UC', color: '#7E8892' },
+  'Industrial Fire':              { code: 'IF', color: '#FF3B30' },
+  'Gas Flare':                    { code: 'GF', color: '#FF9F0A' },
+  'Mining Thermal Activity':      { code: 'MN', color: '#FFD60A' },
+  'Agricultural Burn':            { code: 'AG', color: '#32D74B' },
+  'Wildfire':                     { code: 'WF', color: '#BF5AF2' },
+  'Unclassified Thermal Anomaly': { code: 'UC', color: '#98A2B3' },
 };
 const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
 const SEV_COLOR = { High: '#E5484D', Medium: '#E8712D', Low: '#E8A33D' };

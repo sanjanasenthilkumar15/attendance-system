@@ -8,15 +8,15 @@ import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
 const MARKER_MIN_ZOOM = 7;
 
-// Marker fill = classification (a restrained, earthy set — no neon), marker
-// size + ring = risk. Two reads on one dot.
+// Marker fill = classification (vivid, maximally separable), marker size +
+// white ring = risk. Two reads on one dot.
 const CLASS = {
-  'Industrial Fire':              { code: 'IF', label: 'Industrial fire',   color: '#E5484D' },
-  'Gas Flare':                    { code: 'GF', label: 'Gas flare',         color: '#E8843D' },
-  'Mining Thermal Activity':      { code: 'MN', label: 'Mining thermal',    color: '#B98A4B' },
-  'Agricultural Burn':            { code: 'AG', label: 'Agricultural burn', color: '#6FA368' },
-  'Wildfire':                     { code: 'WF', label: 'Wildfire',          color: '#8C7BB0' },
-  'Unclassified Thermal Anomaly': { code: 'UC', label: 'Unclassified',      color: '#7E8892' },
+  'Industrial Fire':              { code: 'IF', label: 'Industrial fire',   color: '#FF3B30' },
+  'Gas Flare':                    { code: 'GF', label: 'Gas flare',         color: '#FF9F0A' },
+  'Mining Thermal Activity':      { code: 'MN', label: 'Mining thermal',    color: '#FFD60A' },
+  'Agricultural Burn':            { code: 'AG', label: 'Agricultural burn', color: '#32D74B' },
+  'Wildfire':                     { code: 'WF', label: 'Wildfire',          color: '#BF5AF2' },
+  'Unclassified Thermal Anomaly': { code: 'UC', label: 'Unclassified',      color: '#98A2B3' },
 };
 const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
 const CLASS_KEY = Object.values(CLASS);
@@ -72,8 +72,13 @@ function HeatmapLayer({ hotspots, active }) {
       Math.min(1, (h.properties.frp || 8) / 150),
     ]);
     ref.current = L.heatLayer(data, {
-      radius: 26, blur: 20, maxZoom: 11, minOpacity: 0.4,
-      gradient: { 0.0: '#3a2a12', 0.35: '#8a5a1e', 0.55: '#E8A33D', 0.75: '#E8712D', 1.0: '#E5484D' },
+      radius: 26, blur: 20, maxZoom: 11, minOpacity: 0.35,
+      // inferno ramp — deep purple at the sparse edge through red/orange to a
+      // white-hot core at peak FRP density
+      gradient: {
+        0.0: '#160b2e', 0.2: '#420a68', 0.4: '#932667',
+        0.55: '#dd513a', 0.7: '#f98e09', 0.85: '#fcbf1a', 1.0: '#fcffb0',
+      },
     }).addTo(map);
     return () => { if (ref.current) { map.removeLayer(ref.current); ref.current = null; } };
   }, [map, hotspots, active]);
@@ -97,10 +102,10 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
         radius={isSel ? r + 3 : r}
         pathOptions={{
           // ring: white on High-risk, dark hairline otherwise — severity read
-          color: isSel ? '#E6EBF0' : isHigh ? '#F4F7FA' : 'rgba(10,15,20,0.9)',
-          weight: isSel ? 2.5 : isHigh ? 2 : 1,
+          color: isSel ? '#FFFFFF' : isHigh ? '#FFFFFF' : 'rgba(8,12,17,0.95)',
+          weight: isSel ? 3 : isHigh ? 2.25 : 1.5,
           fillColor: cls.color,   // classification read
-          fillOpacity: 0.92,
+          fillOpacity: 0.95,
           className: p.is_persistent ? 'pulse-marker' : '',
         }}
         eventHandlers={{ click: () => setSelectedHotspot(h) }}
@@ -263,9 +268,15 @@ function Legend({ view }) {
       </div>
 
       {view === 'heatmap' && (
-        <p className="mt-2.5 pt-2 border-t border-line text-[10px] text-ink-3 leading-snug">
-          Heat = FRP intensity. Zoom to ≥ {MARKER_MIN_ZOOM} for markers.
-        </p>
+        <div className="mt-2.5 pt-2 border-t border-line">
+          <div className="text-ink-2 mb-1 text-[10.5px]">FRP intensity</div>
+          <div className="h-2 w-full rounded-sm"
+            style={{ background: 'linear-gradient(to right,#420a68,#932667,#dd513a,#f98e09,#fcffb0)' }} />
+          <div className="flex justify-between text-ink-3 tele text-[9.5px] mt-0.5">
+            <span>sparse</span><span>peak</span>
+          </div>
+          <p className="mt-1 text-[9.5px] text-ink-3">Zoom to ≥ {MARKER_MIN_ZOOM} for markers.</p>
+        </div>
       )}
       <div className="mt-2 flex items-center gap-2 text-ink-3 text-[10px]">
         <span className="inline-block w-2 h-2 rotate-45 border border-ink-3" />
