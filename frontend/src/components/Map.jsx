@@ -136,24 +136,30 @@ function HotspotPopup({ p, color }) {
           {CODE[p.classification] || 'UC'}
         </span>
         <span className="font-semibold text-ink flex-1 leading-tight">{p.classification}</span>
+        {p.tentative && (
+          <span className="tele text-[9px] px-1 rounded-sm border border-ink-3 text-ink-3">tentative</span>
+        )}
         <span className="tele text-[11px] font-semibold" style={{ color }}>{p.severity}</span>
       </div>
+
+      {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
+        <div className="mb-2 pb-2 border-b border-line">
+          <div className="text-[11px] text-ink leading-snug">{p.nearest_facility_name}</div>
+          <div className="tele text-[10px] text-ink-3">
+            {p.nearest_facility_type || 'facility'} · {p.nearest_facility_dist_km} km
+          </div>
+        </div>
+      )}
+
       <div className="space-y-1">
         <Row k="Risk" v={`${p.risk_score}`} />
         <Row k="FRP" v={`${p.frp} MW`} />
-        <Row k="Confidence" v={`${p.confidence_score}%`} />
+        <Row k="Confidence" v={`${p.confidence_score}%${p.tentative ? '  (low)' : ''}`} />
         <Row k="Acquired" v={`${p.acq_date} ${p.acq_time}Z`} />
         <Row k="Land cover" v={p.land_cover || '—'} />
         {p.wind_speed_ms != null && <Row k="Wind" v={`${p.wind_speed_ms} m/s`} />}
         {p.cluster_id != null && p.cluster_id >= 0 && <Row k="Cluster" v={`#${p.cluster_id}`} />}
-        {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
-          <Row k="Facility" v={`${p.nearest_facility_dist_km} km`} />
-        )}
       </div>
-
-      {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
-        <div className="mt-1.5 text-[11px] text-ink-2 leading-snug">{p.nearest_facility_name}</div>
-      )}
 
       {p.explanation && (
         <p className="mt-2 pt-2 border-t border-line text-[11px] leading-snug text-ink-2">

@@ -36,8 +36,9 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 HOTSPOT_COLUMNS: list[str] = [
     "latitude", "longitude", "brightness", "frp", "confidence",
     "acq_date", "acq_time", "satellite", "instrument",
-    "classification", "confidence_score", "risk_score", "severity",
-    "nearest_facility_id", "nearest_facility_name", "nearest_facility_dist_km",
+    "classification", "confidence_score", "tentative", "risk_score", "severity",
+    "nearest_facility_id", "nearest_facility_name", "nearest_facility_type",
+    "nearest_facility_dist_km",
     "is_persistent", "source", "land_cover",
     # ── production additions ──
     "wind_speed_ms", "wind_score",
@@ -190,6 +191,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
         "vision_suggested_class": "TEXT", "vision_note": "TEXT",
         "dedupe_key": "TEXT", "ingested_at": "TEXT", "model_version": "TEXT",
         "land_cover": "TEXT",
+        "tentative": "INTEGER", "nearest_facility_type": "TEXT",
     }
     for col, decl in wanted.items():
         if col not in existing:

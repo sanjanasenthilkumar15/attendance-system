@@ -127,8 +127,17 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
 
     lc = get_land_cover(lat, lon)
     land_cover = lc["land_cover"]
+    # A detection within ~2 km of a mapped industrial facility is on built-up
+    # ground, whatever the coarse fallback heuristic guessed (it returns
+    # "Forest"/"Cropland" for whole regions). Don't let a bad land-cover value
+    # drive the model there.
+    lc_for_model = land_cover
+    if dist_km < 2.0 and lc["source"] == "heuristic" and land_cover in (
+        "Forest", "Mixed Forest", "Cropland", "Shrubland"
+    ):
+        lc_for_model = "Built-up"
     try:
-        lc_code = int(le_lc.transform([land_cover])[0])
+        lc_code = int(le_lc.transform([lc_for_model])[0])
     except ValueError:
         lc_code = int(le_lc.transform(["Unknown"])[0])
 
@@ -147,23 +156,45 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     if recurring:
         confidence = min(100.0, confidence + 5)
 
-    # Safety overrides for intense sources the model under-flags because the
-    # site isn't in our facility DB (e.g. IOC Jaipur depot 2009, ~190 MW):
-    #   - FRP above the physical ceiling for crop-residue fires  -> not a burn
-    #   - very high sustained FRP on non-vegetated ground        -> industrial
-    expl_override = False
+    # ── Contextual overrides ──────────────────────────────────────────────
+    fac_type = fac["type"]
+    near_facility = dist_km < INDUSTRIAL_DIST_KM          # ~1.5 km
+    close_facility = dist_km < 3.0
+    is_mining_site = fac_type in ("Mining",)
+    override_reason = None
+
+    # 1. Very intense sources the model under-flags because the site isn't in
+    #    our DB (IOC Jaipur depot 2009, ~190 MW).
     if classification == "Agricultural Burn" and frp >= AGRI_FRP_CEILING:
-        classification = "Industrial Fire"
-        confidence = max(confidence, 60.0)
-        expl_override = True
+        classification, override_reason = "Industrial Fire", "frp-ceiling"
     elif (
         frp >= VERY_HIGH_FRP
         and classification not in ("Industrial Fire", "Wildfire")
         and land_cover in ("Built-up", "Barren/Desert", "Unknown", "Shrubland")
     ):
-        classification = "Industrial Fire"
-        confidence = max(confidence, 65.0)
-        expl_override = True
+        classification, override_reason = "Industrial Fire", "very-high-frp"
+
+    # 2. "Mining Thermal Activity" is only credible near an actual mine /
+    #    quarry / coalfield. Next to a steel plant, refinery or power station
+    #    it's the plant's own thermal signature, not mining.
+    elif classification == "Mining Thermal Activity" and close_facility and not is_mining_site:
+        if recurring or frp >= 12.0:
+            classification, override_reason = "Industrial Fire", "mining-near-plant"
+        else:
+            classification, override_reason = "Unclassified Thermal Anomaly", "weak-near-plant"
+
+    # 3. Crops / forest do not burn on top of a hazardous facility. A
+    #    detection within ~1.5 km of a mapped refinery / steel plant / power
+    #    station / smelter is not an agricultural or wildland fire.
+    elif classification in ("Agricultural Burn", "Wildfire") and near_facility and not is_mining_site:
+        if recurring or frp >= 10.0:
+            classification, override_reason = "Industrial Fire", "burn-on-site"
+        else:
+            classification, override_reason = "Unclassified Thermal Anomaly", "weak-on-site"
+
+    expl_override = override_reason is not None
+    if expl_override:
+        confidence = max(confidence, 55.0)
 
     try:
         expl = explain_local(feat, bundle)
@@ -172,19 +203,35 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         logger.debug("[classify] explain failed: %s", e)
         explanation, expl_source = "", "none"
 
+    _OVR_TEXT = {
+        "frp-ceiling": "reclassified — FRP far exceeds the physical ceiling for crop-residue fires",
+        "very-high-frp": "reclassified — sustained very-high FRP on non-vegetated ground",
+        "mining-near-plant": f"reclassified — {dist_km:.1f} km from {fac['name']} ({fac_type}), not a mine",
+        "weak-near-plant": f"faint thermal {dist_km:.1f} km from {fac['name']}; too weak to classify",
+        "burn-on-site": f"reclassified — on {fac['name']} ({fac_type}); not an agricultural/wildland fire",
+        "weak-on-site": f"faint thermal on {fac['name']}; too weak to classify",
+    }
     if expl_override:
         explanation = (
-            f"Overridden to Industrial Fire: sustained FRP {frp:.0f} MW on "
-            f"{land_cover.lower()} ground, {dist_km:.1f} km from the nearest "
-            f"mapped facility (likely an unmapped industrial site)."
+            f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}. "
+            f"(Model first suggested a different class from FRP {frp:.1f} MW / "
+            f"land cover {land_cover}.)"
         )
         expl_source = "override"
+
+    tentative = bool(
+        confidence < 50.0
+        or (frp < 5.0 and not recurring)
+        or override_reason in ("weak-near-plant", "weak-on-site")
+    )
 
     return {
         "classification": classification,
         "confidence_score": confidence,
+        "tentative": 1 if tentative else 0,
         "nearest_facility_id": fac["id"],
         "nearest_facility_name": fac["name"],
+        "nearest_facility_type": fac_type,
         "nearest_facility_dist_km": round(dist_km, 3),
         "land_cover": land_cover,
         "land_cover_source": lc["source"],

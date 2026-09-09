@@ -39,6 +39,9 @@ function EventCard({ hotspot, selected, onSelect }) {
           <span className={`truncate ${high ? 'text-[13px] font-semibold text-ink' : 'text-[12.5px] text-ink-2'}`}>
             {p.classification}
           </span>
+          {p.tentative && (
+            <span className="tele text-[8.5px] px-1 rounded-sm border border-ink-3 text-ink-3 shrink-0">?</span>
+          )}
         </div>
         <div className="flex items-baseline gap-1 shrink-0">
           <span className={`tele font-semibold ${high ? 'text-[16px]' : 'text-[13px]'}`} style={{ color: c }}>
@@ -47,6 +50,13 @@ function EventCard({ hotspot, selected, onSelect }) {
           <span className="text-[9px] text-ink-3">{sev.toLowerCase()}</span>
         </div>
       </div>
+
+      {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
+        <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-ink-3 min-w-0">
+          <span className="truncate text-ink-2">{p.nearest_facility_name}</span>
+          <span className="tele shrink-0">{p.nearest_facility_dist_km} km</span>
+        </div>
+      )}
 
       <div className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-0.5 tele text-[10.5px] text-ink-3">
         <span>{p.frp} MW</span>
