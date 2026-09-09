@@ -1,30 +1,61 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Flame, Factory, Wind, Trees, Boxes, Sparkles } from 'lucide-react';
 import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 
-// Custom icons for facilities
+// Small, subtle facility marker (only shown when zoomed in — see FacilityLayer)
 const facilityIcon = new L.DivIcon({
-  html: `<div style="background:rgba(59,130,246,0.25);padding:3px;border:1.5px solid #60a5fa;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-           <div style="width:6px;height:6px;background:#60a5fa;border-radius:50%;"></div>
-         </div>`,
+  html: `<div style="width:9px;height:9px;background:rgba(96,165,250,0.55);border:1px solid #93c5fd;border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,0.6);"></div>`,
   className: 'custom-facility-icon',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
+  iconSize: [9, 9],
+  iconAnchor: [4.5, 4.5],
 });
 
 const getHotspotColor = (classification) => {
   switch (classification) {
-    case 'Industrial Fire': return '#ef4444';
-    case 'Gas Flare': return '#f97316';
-    case 'Mining Thermal Activity': return '#eab308';
-    case 'Agricultural Burn': return '#22c55e';
-    case 'Wildfire': return '#b91c1c';
-    default: return '#94a3b8';
+    case 'Industrial Fire': return '#ef4444';   // red
+    case 'Gas Flare': return '#f97316';          // orange
+    case 'Mining Thermal Activity': return '#eab308'; // amber
+    case 'Agricultural Burn': return '#22c55e';  // green
+    case 'Wildfire': return '#a855f7';           // purple (distinct from Industrial red)
+    default: return '#94a3b8';                    // slate — Unclassified
   }
 };
+
+// Facilities are only useful context up close; at country zoom ~800 markers
+// bury the hotspots. Render them only from zoom 7 in.
+function FacilityLayer({ facilities }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const onZoom = () => setZoom(map.getZoom());
+    map.on('zoomend', onZoom);
+    return () => map.off('zoomend', onZoom);
+  }, [map]);
+
+  if (zoom < 7) return null;
+  return (
+    <>
+      {facilities.map((fac, i) => (
+        <Marker
+          key={`fac-${i}`}
+          position={[fac.geometry.coordinates[1], fac.geometry.coordinates[0]]}
+          icon={facilityIcon}
+          zIndexOffset={-500}
+        >
+          <Popup className="custom-popup">
+            <div className="p-2 text-slate-800">
+              <h3 className="font-bold text-sm mb-1">{fac.properties.name}</h3>
+              <p className="text-xs text-slate-500">{fac.properties.facility_type}</p>
+            </div>
+          </Popup>
+        </Marker>
+      ))}
+    </>
+  );
+}
 
 // ── Heatmap Layer Component ──────────────────────────────────────────────────
 function HeatmapLayer({ hotspots }) {
@@ -94,7 +125,7 @@ function Legend() {
     { label: 'Gas Flare', color: '#f97316' },
     { label: 'Mining Activity', color: '#eab308' },
     { label: 'Agricultural Burn', color: '#22c55e' },
-    { label: 'Wildfire', color: '#b91c1c' },
+    { label: 'Wildfire', color: '#a855f7' },
     { label: 'Unclassified', color: '#94a3b8' },
   ];
 
@@ -104,10 +135,14 @@ function Legend() {
       <div className="space-y-1.5">
         {categories.map(c => (
           <div key={c.label} className="flex items-center gap-2 text-xs text-slate-300">
-            <span className="w-3 h-3 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: c.color }} />
+            <span className="w-3 h-3 rounded-full shrink-0 shadow-sm border border-white/70" style={{ backgroundColor: c.color }} />
             <span>{c.label}</span>
           </div>
         ))}
+        <div className="flex items-center gap-2 text-xs text-slate-400 pt-1 mt-1 border-t border-slate-600/40">
+          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: 'rgba(96,165,250,0.55)', border: '1px solid #93c5fd' }} />
+          <span>Facility (zoom in)</span>
+        </div>
       </div>
       <div className="mt-3 pt-2 border-t border-slate-600/50">
         <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Intensity</div>
@@ -143,40 +178,30 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
         {/* Heatmap overlay */}
         <HeatmapLayer hotspots={hotspots} />
 
-        {/* Render Facilities */}
-        {facilities.map((fac, i) => (
-          <Marker 
-            key={`fac-${i}`} 
-            position={[fac.geometry.coordinates[1], fac.geometry.coordinates[0]]}
-            icon={facilityIcon}
-          >
-            <Popup className="custom-popup">
-              <div className="p-2 text-slate-800">
-                <h3 className="font-bold text-sm mb-1">{fac.properties.name}</h3>
-                <p className="text-xs text-slate-500">{fac.properties.facility_type}</p>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
+        {/* Facilities — only from zoom 7 in */}
+        <FacilityLayer facilities={facilities} />
 
-        {/* Render Hotspots as markers */}
+        {/* Render Hotspots as markers (drawn on top, sized by severity) */}
         {hotspots.map((hotspot) => {
           const { properties, geometry } = hotspot;
           const color = getHotspotColor(properties.classification);
           const isSelected = selectedHotspot?.properties?.id === properties.id;
           const isPersistent = properties.is_persistent;
-          const radius = isSelected ? 8 : (properties.frp > 100 ? 6 : 4);
-          
+          const sev = properties.severity;
+          const radius = isSelected
+            ? 11
+            : sev === 'High' ? 8 : sev === 'Medium' ? 6.5 : 5;
+
           return (
             <CircleMarker
               key={`hs-${properties.id}`}
               center={[geometry.coordinates[1], geometry.coordinates[0]]}
               radius={radius}
               pathOptions={{
-                color: isSelected ? '#fff' : color,
-                weight: isSelected ? 2.5 : 1.5,
+                color: isSelected ? '#ffffff' : 'rgba(255,255,255,0.85)',
+                weight: isSelected ? 3 : 1.5,
                 fillColor: color,
-                fillOpacity: 0.85,
+                fillOpacity: 0.95,
                 className: isPersistent ? 'pulse-marker' : ''
               }}
               eventHandlers={{
