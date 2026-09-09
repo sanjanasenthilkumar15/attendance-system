@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 
 # Confidence nudges for unambiguous domain signals (applied on top of the model).
 INDUSTRIAL_DIST_KM = 1.5
+ON_SITE_KM = 1.5       # within this of a mapped facility = "on" that facility
 HIGH_FRP_THRESHOLD = 50.0
 VERY_HIGH_FRP = 150.0  # sustained megafire — override toward Industrial Fire
 AGRI_FRP_CEILING = 120.0  # crop-residue fires do not reach this (literature)
@@ -158,10 +159,21 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
 
     # ── Contextual overrides ──────────────────────────────────────────────
     fac_type = fac["type"]
-    near_facility = dist_km < INDUSTRIAL_DIST_KM          # ~1.5 km
-    close_facility = dist_km < 3.0
+    near_facility = dist_km < ON_SITE_KM                  # ~1.5 km
     is_mining_site = fac_type in ("Mining",)
     override_reason = None
+
+    # What a persistent thermal source ON this kind of facility is:
+    FACILITY_CLASS = {
+        "Oil & Gas": "Gas Flare",          # refineries / LNG / wells flare 24/7
+        "Chemical/Cement": "Gas Flare",    # petrochemical complexes flare
+        "Steel Plant": "Industrial Fire",
+        "Aluminium Smelter": "Industrial Fire",
+        "Power Plant": "Industrial Fire",
+        "Industrial Works": "Industrial Fire",
+        "Industrial Zone": "Industrial Fire",
+        "Mining": "Mining Thermal Activity",
+    }
 
     # 1. Very intense sources the model under-flags because the site isn't in
     #    our DB (IOC Jaipur depot 2009, ~190 MW).
@@ -174,27 +186,17 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     ):
         classification, override_reason = "Industrial Fire", "very-high-frp"
 
-    # 2. "Mining Thermal Activity" is only credible near an actual mine /
-    #    quarry / coalfield. Next to a steel plant, refinery or power station
-    #    it's the plant's own thermal signature, not mining.
-    elif classification == "Mining Thermal Activity" and close_facility and not is_mining_site:
-        if recurring or frp >= 12.0:
-            classification, override_reason = "Industrial Fire", "mining-near-plant"
-        else:
-            classification, override_reason = "Unclassified Thermal Anomaly", "weak-near-plant"
-
-    # 3. Crops / forest do not burn on top of a hazardous facility. A
-    #    detection within ~1.5 km of a mapped refinery / steel plant / power
-    #    station / smelter is not an agricultural or wildland fire.
-    elif classification in ("Agricultural Burn", "Wildfire") and near_facility and not is_mining_site:
-        if recurring or frp >= 10.0:
-            classification, override_reason = "Industrial Fire", "burn-on-site"
-        else:
-            classification, override_reason = "Unclassified Thermal Anomaly", "weak-on-site"
+    # 2. A thermal source sitting ON a mapped facility is that facility's
+    #    thermal signature (flare / furnace / process heat / coal-seam) — not
+    #    a crop fire, wildfire, or "mining" at a steel plant. Class it by the
+    #    facility; the risk score keeps routine (low-FRP) ones at Low severity.
+    elif near_facility and fac_type in FACILITY_CLASS:
+        target = FACILITY_CLASS[fac_type]
+        if classification != target:
+            classification, override_reason = target, "on-facility"
+            confidence = max(confidence, 60.0)
 
     expl_override = override_reason is not None
-    if expl_override:
-        confidence = max(confidence, 55.0)
 
     try:
         expl = explain_local(feat, bundle)
@@ -204,25 +206,21 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         explanation, expl_source = "", "none"
 
     _OVR_TEXT = {
-        "frp-ceiling": "reclassified — FRP far exceeds the physical ceiling for crop-residue fires",
-        "very-high-frp": "reclassified — sustained very-high FRP on non-vegetated ground",
-        "mining-near-plant": f"reclassified — {dist_km:.1f} km from {fac['name']} ({fac_type}), not a mine",
-        "weak-near-plant": f"faint thermal {dist_km:.1f} km from {fac['name']}; too weak to classify",
-        "burn-on-site": f"reclassified — on {fac['name']} ({fac_type}); not an agricultural/wildland fire",
-        "weak-on-site": f"faint thermal on {fac['name']}; too weak to classify",
+        "frp-ceiling": "FRP far exceeds the physical ceiling for crop-residue fires",
+        "very-high-frp": "sustained very-high FRP on non-vegetated ground",
+        "on-facility": (
+            f"thermal source at {fac['name']} ({fac_type}), {dist_km:.1f} km — "
+            f"{'flare / process heat' if fac_type in ('Oil & Gas', 'Chemical/Cement') else 'furnace / process heat'}"
+            f"{'' if (recurring or frp >= 20) else '; faint, likely routine'}"
+        ),
     }
     if expl_override:
-        explanation = (
-            f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}. "
-            f"(Model first suggested a different class from FRP {frp:.1f} MW / "
-            f"land cover {land_cover}.)"
-        )
+        explanation = f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}."
         expl_source = "override"
 
     tentative = bool(
         confidence < 50.0
-        or (frp < 5.0 and not recurring)
-        or override_reason in ("weak-near-plant", "weak-on-site")
+        or (frp < 3.0 and not recurring)
     )
 
     return {
