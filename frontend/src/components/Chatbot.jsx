@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageCircle, X, Send, Sparkles, Bot } from 'lucide-react';
+import { X, Send, MessageSquare } from 'lucide-react';
 import { API_ORIGIN } from './ui';
 
 const SUGGESTIONS = [
@@ -46,36 +46,33 @@ export default function Chatbot() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="self-end flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-2xl transition-transform hover:scale-105"
+        className="self-end flex items-center gap-2 border border-amber-2 bg-panel px-3 py-2 text-[12px] font-medium text-amber hover:bg-panel-2"
       >
-        <MessageCircle className="h-4 w-4" /> Ask Pyro
+        <MessageSquare className="h-3.5 w-3.5" /> Ask Pyro
       </button>
     );
   }
 
   return (
-    <div className="flex h-[460px] w-[330px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl glass-panel shadow-2xl">
-      <div className="flex items-center justify-between border-b border-slate-600/40 px-3 py-2.5">
-        <span className="flex items-center gap-2 text-sm font-bold text-white">
-          <Bot className="h-4 w-4 text-blue-400" /> Pyro
-          <span className="text-[10px] font-normal text-slate-400">data-grounded</span>
+    <div className="flex h-[440px] w-[320px] max-w-[calc(100vw-2rem)] flex-col border border-line bg-panel">
+      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+        <span className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+          Pyro <span className="tele text-[9.5px] text-ink-3 font-normal">data-grounded assistant</span>
         </span>
-        <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-white">
-          <X className="h-4 w-4" />
+        <button onClick={() => setOpen(false)} className="text-ink-3 hover:text-ink">
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-2.5 overflow-y-auto p-3 custom-scrollbar">
         {messages.length === 0 && (
-          <div className="space-y-2">
-            <p className="text-xs text-slate-400">
-              Ask about current detections, risk levels, trends, or data sources.
-            </p>
+          <div className="space-y-1.5">
+            <p className="text-[11px] text-ink-3">Ask about current detections, risk, trends or data sources.</p>
             {SUGGESTIONS.map((s) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="block w-full rounded-lg border border-slate-600/40 bg-slate-900/40 px-2.5 py-1.5 text-left text-xs text-slate-300 hover:border-blue-500/50 hover:bg-slate-800/60"
+                className="block w-full border border-line bg-panel-2 px-2.5 py-1.5 text-left text-[11px] text-ink-2 hover:border-amber-2 hover:text-ink"
               >
                 {s}
               </button>
@@ -85,29 +82,28 @@ export default function Chatbot() {
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-snug ${
+              className={`max-w-[86%] px-2.5 py-1.5 text-[11.5px] leading-snug border ${
                 m.role === 'user'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-800 text-slate-200 border border-slate-700'
+                  ? 'border-amber-2 bg-amber/10 text-ink'
+                  : 'border-line bg-panel-2 text-ink-2'
               }`}
             >
               {m.text}
               {m.role === 'assistant' && m.source && (
-                <span className="mt-1 flex items-center gap-1 text-[9px] text-slate-500">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  {m.source === 'gemini' ? 'Gemini' : m.source === 'rules' ? 'rule-based (LLM offline)' : m.source}
-                </span>
+                <div className="mt-1 tele text-[9px] text-ink-3">
+                  {m.source === 'gemini' ? 'gemini' : m.source === 'rules' ? 'rule-based (LLM offline)' : m.source}
+                </div>
               )}
             </div>
           </div>
         ))}
         {busy && (
           <div className="flex justify-start">
-            <div className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-400">
+            <div className="border border-line bg-panel-2 px-2.5 py-1.5">
               <span className="inline-flex gap-1">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.3s]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.15s]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500" />
+                <span className="h-1 w-1 rounded-full bg-ink-3 animate-bounce [animation-delay:-0.3s]" />
+                <span className="h-1 w-1 rounded-full bg-ink-3 animate-bounce [animation-delay:-0.15s]" />
+                <span className="h-1 w-1 rounded-full bg-ink-3 animate-bounce" />
               </span>
             </div>
           </div>
@@ -116,20 +112,20 @@ export default function Chatbot() {
 
       <form
         onSubmit={(e) => { e.preventDefault(); send(); }}
-        className="flex items-center gap-2 border-t border-slate-600/40 p-2.5"
+        className="flex items-center gap-2 border-t border-line p-2"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about the monitoring picture…"
-          className="flex-1 rounded-lg bg-slate-900/60 px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-500 focus:ring-1 focus:ring-blue-500"
+          placeholder="Ask about the monitoring picture"
+          className="flex-1 bg-panel-2 border border-line px-2.5 py-1.5 text-[11.5px] text-ink outline-none placeholder:text-ink-3 focus:border-amber-2"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="rounded-lg bg-blue-600 p-2 text-white disabled:opacity-40"
+          className="border border-amber-2 bg-amber text-bg p-1.5 disabled:opacity-40"
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5" />
         </button>
       </form>
     </div>

@@ -1,70 +1,108 @@
 @import "tailwindcss";
 
+/* ── Design tokens: thermal / control-room ─────────────────────────────────
+   Base is deep charcoal-blue, never pure black. Panels sit one step lighter.
+   Single functional accent is a phosphor amber (thermal imaging). Severity is
+   a real amber → orange → red progression. */
+@theme {
+  --color-bg:       #12161C;
+  --color-bg-map:   #0C1116;
+  --color-panel:    #1A212B;
+  --color-panel-2:  #212B37;
+  --color-raise:    #283441;
+  --color-line:     #2B3644;
+  --color-line-2:   #202834;
+
+  --color-ink:      #E6EBF0;
+  --color-ink-2:    #9AA7B4;
+  --color-ink-3:    #66727E;
+
+  --color-amber:    #E8A33D;
+  --color-amber-2:  #C6832A;
+
+  --color-sev-low:  #E8A33D;
+  --color-sev-med:  #E8712D;
+  --color-sev-high: #E5484D;
+
+  --color-ok:       #62B98C;
+  --color-warn:     #E8A33D;
+  --color-bad:      #E5484D;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
 @layer base {
+  html, body, #root { height: 100%; }
   body {
-    @apply bg-slate-900 text-slate-100 overflow-hidden;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
+  /* Telemetry — coordinates, timestamps, MW/FRP, percentages */
+  .tele { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 }
 
-/* Custom scrollbar for dark theme */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* ── Scrollbars ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-line-2); }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-raise); }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: var(--color-line) var(--color-line-2); }
 
-::-webkit-scrollbar-track {
-  @apply bg-slate-800;
+/* ── Leaflet ────────────────────────────────────────────────────────────── */
+.leaflet-container { background: var(--color-bg-map) !important; font-family: var(--font-sans); }
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-panel) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-line);
+  border-radius: 4px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45) !important;
 }
-
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-600 rounded;
+.leaflet-popup-content { margin: 10px 12px !important; }
+.leaflet-popup-close-button { color: var(--color-ink-3) !important; }
+.leaflet-bar, .leaflet-control-attribution {
+  background: var(--color-panel) !important;
+  color: var(--color-ink-3) !important;
+  border-color: var(--color-line) !important;
 }
+.leaflet-control-attribution a { color: var(--color-ink-2) !important; }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-500;
+/* ── The ONE deliberate motion: persistent-source ring ──────────────────── */
+@keyframes thermalRing {
+  0%   { box-shadow: 0 0 0 0 rgba(232,163,61,0.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(232,163,61,0); }
+  100% { box-shadow: 0 0 0 0 rgba(232,163,61,0); }
 }
-
-/* Map specific styles */
-.leaflet-container {
-  background: #0f172a !important; /* slate-900 to match theme */
-}
-
-/* Custom pulse animation for persistent sources */
-@keyframes customPulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-}
-
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes iconPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
 .pulse-marker {
-  animation: customPulse 2s infinite;
   border-radius: 50%;
-  background-color: #ef4444; /* red-500 */
+  animation: thermalRing 2.6s ease-out infinite;
+}
+.persist-ring {
+  position: relative;
+}
+.persist-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-amber);
+  animation: thermalRing 2.6s ease-out infinite;
 }
 
-.animate-slide-in {
-  animation: slideInRight 0.3s ease-out forwards;
+/* Reticle mark for the wordmark */
+.reticle {
+  width: 22px; height: 22px; position: relative; flex: none;
 }
-
-.animate-icon-pulse {
-  animation: iconPulse 2s infinite ease-in-out;
+.reticle::before, .reticle::after {
+  content: ""; position: absolute; background: var(--color-amber);
 }
-
-/* Glassmorphism utilities */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.reticle::before { left: 50%; top: 2px; bottom: 2px; width: 1.5px; transform: translateX(-50%); }
+.reticle::after  { top: 50%; left: 2px; right: 2px; height: 1.5px; transform: translateY(-50%); }
+.reticle span {
+  position: absolute; inset: 4px; border: 1.5px solid var(--color-amber);
+  border-radius: 9999px;
 }
-

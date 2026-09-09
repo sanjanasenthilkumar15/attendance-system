@@ -1,73 +1,63 @@
 import React, { useState } from 'react';
 import { useHotspots } from './hooks/useHotspots';
 import { useFacilities } from './hooks/useFacilities';
+import { useDesktopAlerts } from './hooks/useDesktopAlerts';
 import Map from './components/Map';
 import Sidebar from './components/Sidebar';
 import StatsBar from './components/StatsBar';
 import SourceStatus from './components/SourceStatus';
 import Chatbot from './components/Chatbot';
 import AlertToast from './components/AlertToast';
-import { Activity } from 'lucide-react';
 
-function App() {
-  const [source, setSource] = useState('live'); // 'live' or 'demo'
+export default function App() {
+  const [source, setSource] = useState('live');
   const [selectedHotspot, setSelectedHotspot] = useState(null);
-  
-  const { data: hotspotsData, loading: hotspotsLoading, error: hotspotsError, refetch } = useHotspots(source);
-  const { data: facilitiesData } = useFacilities();
+  const alerts = useDesktopAlerts();
 
-  // Basic stats
-  const totalHotspots = hotspotsData?.count || 0;
-  
+  const { data: hotspotsData, loading, error, refetch } = useHotspots(source);
+  const { data: facilitiesData } = useFacilities();
+  const features = hotspotsData?.features || [];
+
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-900 text-slate-100 overflow-hidden font-sans">
-      
-      {/* Header / Stats Bar */}
-      <header className="glass-panel h-16 flex items-center justify-between px-4 z-10 shrink-0">
+    <div className="h-screen w-screen flex flex-col bg-bg text-ink overflow-hidden">
+
+      <header className="h-16 shrink-0 flex items-center justify-between pl-4 pr-3 border-b border-line bg-panel z-20">
         <div className="flex items-center gap-3">
-          <div className="bg-red-500/20 p-2 rounded-lg">
-            <Activity className="w-6 h-6 text-red-500 animate-icon-pulse" />
+          <div className="reticle"><span /></div>
+          <div className="leading-tight">
+            <h1 className="text-[15px] font-semibold text-ink tracking-tight">Industrial Fire Monitor</h1>
+            <p className="text-[10.5px] text-ink-3 tele mt-0.5">Thermal anomaly intelligence — NASA FIRMS / VIIRS + MODIS</p>
           </div>
-          <h1 className="text-xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent drop-shadow-md">
-            Industrial Fire Monitor
-          </h1>
         </div>
-        
         <StatsBar source={source} setSource={setSource} onRefresh={refetch} />
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 flex overflow-hidden">
-        
-        {/* Map Area */}
-        <section className="flex-1 relative z-0">
+        <section className="flex-1 relative bg-bg-map">
           <Map
-            hotspots={hotspotsData?.features || []}
+            hotspots={features}
             facilities={facilitiesData?.features || []}
             selectedHotspot={selectedHotspot}
             setSelectedHotspot={setSelectedHotspot}
+            alerts={alerts}
           />
-          <div className="absolute bottom-6 right-4 z-[1000] flex flex-col items-end gap-3">
+          <AlertToast hotspots={features} enabled={alerts.enabled} />
+          <div className="absolute bottom-8 right-4 z-[1000] flex flex-col items-end gap-3">
             <SourceStatus />
             <Chatbot />
           </div>
-          <AlertToast hotspots={hotspotsData?.features || []} />
         </section>
 
-        {/* Sidebar */}
-        <aside className="glass-panel w-96 flex flex-col z-10 shadow-2xl">
-          <Sidebar 
-            hotspots={hotspotsData?.features || []} 
-            loading={hotspotsLoading}
-            error={hotspotsError}
+        <aside className="w-[380px] shrink-0 flex flex-col border-l border-line bg-panel z-10">
+          <Sidebar
+            hotspots={features}
+            loading={loading}
+            error={error}
             onSelect={setSelectedHotspot}
             selectedId={selectedHotspot?.properties?.id}
           />
         </aside>
-
       </main>
     </div>
   );
 }
-
-export default App;
