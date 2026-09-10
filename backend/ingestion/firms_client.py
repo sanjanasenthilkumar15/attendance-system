@@ -21,13 +21,12 @@ logger = logging.getLogger(__name__)
 
 FIRMS_BASE_URL = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
 
-# Default bounding box: India's industrial belt
-# (Gujarat + Odisha + Jharkhand + Chhattisgarh)
+# Default bounding box: all of mainland India (Kanyakumari to Kashmir).
 DEFAULT_BBOX = {
-    "west": 68.0,
-    "south": 18.0,
-    "east": 88.0,
-    "north": 25.5,
+    "west": 67.0,
+    "south": 6.5,
+    "east": 97.5,
+    "north": 37.5,
 }
 
 # FIRMS sources available
@@ -179,5 +178,16 @@ def fetch_multi_source(bbox: Optional[dict] = None, days: int = 3) -> pd.DataFra
     combined["_lon_r"] = combined["longitude"].round(2)
     combined = combined.drop_duplicates(subset=["_lat_r", "_lon_r", "acq_date"])
     combined = combined.drop(columns=["_lat_r", "_lon_r"])
+
+    # The AOI box also covers Sri Lanka — drop detections that fall there.
+    try:
+        from common.geo import clip_to_india
+
+        before = len(combined)
+        combined = clip_to_india(combined)
+        if len(combined) != before:
+            print(f"[FIRMS] Dropped {before - len(combined)} non-India detections.")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[FIRMS] India clip skipped: {e}")
 
     return combined.reset_index(drop=True)

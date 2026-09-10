@@ -88,10 +88,10 @@ class Settings:
     schedule_hours: int = field(default_factory=lambda: _int("SCHEDULE_HOURS", 6))
 
     # ── Area of interest (WGS84 decimal degrees) ────────────────────────
-    aoi_west: float = field(default_factory=lambda: _float("AOI_WEST", 68.0))
-    aoi_south: float = field(default_factory=lambda: _float("AOI_SOUTH", 18.0))
-    aoi_east: float = field(default_factory=lambda: _float("AOI_EAST", 88.0))
-    aoi_north: float = field(default_factory=lambda: _float("AOI_NORTH", 25.5))
+    aoi_west: float = field(default_factory=lambda: _float("AOI_WEST", 67.0))
+    aoi_south: float = field(default_factory=lambda: _float("AOI_SOUTH", 6.5))
+    aoi_east: float = field(default_factory=lambda: _float("AOI_EAST", 97.5))
+    aoi_north: float = field(default_factory=lambda: _float("AOI_NORTH", 37.5))
 
     # ── Tuning ───────────────────────────────────────────────────────────
     firms_days: int = field(default_factory=lambda: _int("FIRMS_DAYS", 3))

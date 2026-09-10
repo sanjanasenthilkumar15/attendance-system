@@ -75,17 +75,17 @@ def fetch_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
     Fetch industrial facilities from OpenStreetMap via Overpass API.
 
     Args:
-        bbox: dict with west, south, east, north. Defaults to India industrial belt.
+        bbox: dict with west, south, east, north. Defaults to all of mainland India.
 
     Returns:
         pandas DataFrame with facility records.
     """
     if bbox is None:
         bbox = {
-            "west": 68.0,
-            "south": 18.0,
-            "east": 88.0,
-            "north": 25.5,
+            "west": 67.0,
+            "south": 6.5,
+            "east": 97.5,
+            "north": 37.5,
         }
 
     query = build_overpass_query(bbox)
@@ -161,6 +161,17 @@ def fetch_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
     df["_lon_r"] = df["longitude"].round(2)
     df = df.drop_duplicates(subset=["_lat_r", "_lon_r", "facility_type"])
     df = df.drop(columns=["_lat_r", "_lon_r"]).reset_index(drop=True)
+
+    # The AOI box also covers Sri Lanka — drop facilities that fall there.
+    try:
+        from common.geo import clip_to_india
+
+        before = len(df)
+        df = clip_to_india(df)
+        if len(df) != before:
+            print(f"[OSM] Dropped {before - len(df)} non-India facilities.")
+    except Exception as e:  # noqa: BLE001
+        logger.warning("[OSM] India clip skipped: %s", e)
 
     # Always include our known seed facilities (so demo always has anchors)
     seed = _seed_facilities()
