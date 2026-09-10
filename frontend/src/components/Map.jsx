@@ -114,7 +114,7 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
         eventHandlers={{ click: () => setSelectedHotspot(h) }}
       >
         <Popup>
-          <HotspotPopup p={p} color={cls.color} />
+          <HotspotPopup p={p} coordinates={h.geometry.coordinates} color={cls.color} />
         </Popup>
       </CircleMarker>
     );
@@ -130,7 +130,26 @@ function Row({ k, v }) {
   );
 }
 
-function HotspotPopup({ p, color }) {
+function HotspotPopup({ p, coordinates, color }) {
+  const [place, setPlace] = useState(null);
+  const [longitude, latitude] = coordinates || [];
+  const hasLocation = Number.isFinite(latitude) && Number.isFinite(longitude);
+  const mapsUrl = hasLocation
+    ? `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+    : null;
+
+  useEffect(() => {
+    let alive = true;
+    if (!hasLocation) return undefined;
+    fetch(`${API_ORIGIN}/api/geocode/reverse?lat=${latitude}&lon=${longitude}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result) => {
+        if (alive && result?.label) setPlace(result.label);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [hasLocation, latitude, longitude]);
+
   return (
     <div className="min-w-[248px] max-w-[292px] text-[12px]">
       <div className="flex items-center gap-2 pb-2 mb-2 border-b border-line">
@@ -150,6 +169,26 @@ function HotspotPopup({ p, color }) {
           <div className="tele text-[10px] text-ink-3">
             {p.nearest_facility_type || 'facility'} · {p.nearest_facility_dist_km} km
           </div>
+        </div>
+      )}
+
+      {hasLocation && (
+        <div className="mb-2 pb-2 border-b border-line">
+          <div className="text-[11px] text-ink">Detected near</div>
+          <div className="text-[11px] text-amber leading-snug">
+            {place || 'Finding nearby place...'}
+          </div>
+          <div className="tele text-[10px] text-ink-3">
+            {latitude.toFixed(5)}, {longitude.toFixed(5)}
+          </div>
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block mt-1 text-[10px] text-amber hover:underline"
+          >
+            Open in Google Maps
+          </a>
         </div>
       )}
 

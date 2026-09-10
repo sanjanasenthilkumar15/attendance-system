@@ -14,9 +14,12 @@ import logging
 import os
 from typing import Optional
 
+import requests
 from fastapi import APIRouter, Body, HTTPException, Query, BackgroundTasks
 from fastapi.responses import JSONResponse
 
+from common.cache import JsonCache
+from config import settings
 from db.database import (
     get_hotspots, get_facilities, get_stats,
     insert_hotspots, insert_facilities, clear_hotspots,
@@ -25,6 +28,7 @@ from db.database import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+_GEOCODE_CACHE = JsonCache(settings.cache_dir / "geocode.json", default_ttl=30 * 24 * 3600)
 
 
 # ── Health ────────────────────────────────────────────────────────────────────
@@ -47,6 +51,40 @@ def source_health():
 
     rows = get_source_status()
     return {"sources": rows, "count": len(rows)}
+
+
+@router.get("/geocode/reverse")
+def reverse_geocode(lat: float = Query(..., ge=-90, le=90), lon: float = Query(..., ge=-180, le=180)):
+    """Return a human-readable place for a selected detection point."""
+    key = f"{lat:.3f},{lon:.3f}"
+    cached = _GEOCODE_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    try:
+        response = requests.get(
+            "https://nominatim.openstreetmap.org/reverse",
+            params={"lat": lat, "lon": lon, "format": "jsonv2", "zoom": 14},
+            headers={"User-Agent": "IndustrialFireMonitor/1.0"},
+            timeout=settings.external_timeout,
+        )
+        response.raise_for_status()
+        address = response.json().get("address", {})
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("[geocode] reverse lookup failed (%.5f,%.5f): %s", lat, lon, exc)
+        return {"label": None, "address": None}
+
+    locality = (
+        address.get("village") or address.get("town") or address.get("city")
+        or address.get("municipality") or address.get("county")
+    )
+    district = address.get("state_district") or address.get("district")
+    state = address.get("state")
+    parts = [part for part in (locality, district, state) if part and part not in (locality,)]
+    label = ", ".join([part for part in (locality, *parts) if part]) or response.json().get("display_name")
+    result = {"label": label, "address": address}
+    _GEOCODE_CACHE.set(key, result)
+    return result
 
 
 # ── Hotspots ──────────────────────────────────────────────────────────────────
