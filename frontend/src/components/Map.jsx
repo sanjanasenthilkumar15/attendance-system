@@ -94,7 +94,9 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
     const cls = classOf(p.classification);
     const isSel = selectedHotspot?.properties?.id === p.id;
     const isHigh = p.severity === 'High';
-    const r = sevRadius(p.severity);
+    // Uncharacterised anomalies recede so the classified fires read first.
+    const uc = p.classification === 'Unclassified Thermal Anomaly';
+    const r = sevRadius(p.severity) * (uc && !isSel ? 0.7 : 1);
     return (
       <CircleMarker
         key={p.id}
@@ -106,7 +108,7 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
           color: isSel || isHigh ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
           weight: isSel ? 3 : isHigh ? 2.5 : 1,
           fillColor: cls.color,
-          fillOpacity: 1,
+          fillOpacity: uc && !isSel ? 0.6 : 1,
           className: p.is_persistent ? 'pulse-marker' : '',
         }}
         eventHandlers={{ click: () => setSelectedHotspot(h) }}

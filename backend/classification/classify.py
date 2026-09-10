@@ -196,18 +196,14 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
             classification, override_reason = target, "on-facility"
             confidence = max(confidence, 60.0)
 
-    # 3. The model bins genuinely context-free faint detections as
-    #    "Unclassified". When it's well away from industry AND a *reliable*
-    #    (STAC, not the coarse fallback) land-cover reading is available, use
-    #    that context rather than leaving it Unclassified.
-    elif (
-        classification == "Unclassified Thermal Anomaly"
-        and dist_km > 2.0
-        and lc["source"] == "stac"
-    ):
+    # 3. The model bins faint, context-light detections as "Unclassified".
+    #    When it is well away from any mapped industry (> 10 km) the land
+    #    cover is a strong prior on its own — a 2-4 MW hit on cropland in
+    #    India is crop-residue burning, not a mystery.
+    elif classification == "Unclassified Thermal Anomaly" and dist_km > 10.0:
         if land_cover == "Cropland":
             classification, override_reason = "Agricultural Burn", "context-cropland"
-        elif land_cover in ("Forest", "Mixed Forest", "Shrubland", "Grassland") and frp >= 5.0:
+        elif land_cover in ("Forest", "Mixed Forest", "Shrubland", "Grassland") and frp >= 4.0:
             classification, override_reason = "Wildfire", "context-vegetation"
 
     expl_override = override_reason is not None
@@ -234,8 +230,24 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         explanation = f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}."
         expl_source = "override"
 
+    # For anything still Unclassified, surface the model's leading real guess
+    # so it isn't a dead end.
+    if classification == "Unclassified Thermal Anomaly":
+        order = np.argsort(proba)[::-1]
+        for idx in order:
+            alt = le_target.inverse_transform([int(idx)])[0]
+            if alt != "Unclassified Thermal Anomaly":
+                explanation = (
+                    f"Uncharacterised thermal anomaly — FRP {frp:.1f} MW, "
+                    f"{dist_km:.0f} km from {fac['name']}. Leading guess: "
+                    f"{alt} ({proba[idx] * 100:.0f}%)."
+                )
+                expl_source = "model"
+                break
+
     tentative = bool(
-        confidence < 50.0
+        classification == "Unclassified Thermal Anomaly"
+        or confidence < 50.0
         or (frp < 3.0 and not recurring)
     )
 
