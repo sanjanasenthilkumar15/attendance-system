@@ -137,6 +137,7 @@ def get_hotspots_geojson(
                 "source": r["source"],
                 "land_cover": r["land_cover"],
                 "wind_speed_ms": r["wind_speed_ms"],
+                "wind_direction_deg": r.get("wind_direction_deg"),
                 "frp_trend": r["frp_trend"],
                 "cluster_id": r["cluster_id"],
                 "explanation": r["explanation"],

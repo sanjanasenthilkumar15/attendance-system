@@ -41,7 +41,7 @@ HOTSPOT_COLUMNS: list[str] = [
     "nearest_facility_dist_km",
     "is_persistent", "source", "land_cover",
     # ── production additions ──
-    "wind_speed_ms", "wind_score",
+    "wind_speed_ms", "wind_direction_deg", "wind_score",
     "explanation", "explanation_source",
     "frp_trend", "cluster_id",
     "image_path", "vision_agrees", "vision_suggested_class", "vision_note",
@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS hotspots (
     source TEXT DEFAULT 'live',
     land_cover TEXT,
     wind_speed_ms REAL,
+    wind_direction_deg REAL,
     wind_score REAL,
     explanation TEXT,
     explanation_source TEXT,
@@ -145,6 +146,7 @@ CREATE TABLE IF NOT EXISTS wind_cache (
     lon_r REAL NOT NULL,
     day TEXT NOT NULL,
     speed_ms REAL,
+    direction_deg REAL,
     score REAL,
     source TEXT,
     updated_at TEXT,
@@ -184,7 +186,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """Add any columns introduced after a DB was first created."""
     existing = {row["name"] for row in conn.execute("PRAGMA table_info(hotspots)")}
     wanted = {
-        "wind_speed_ms": "REAL", "wind_score": "REAL",
+        "wind_speed_ms": "REAL", "wind_direction_deg": "REAL", "wind_score": "REAL",
         "explanation": "TEXT", "explanation_source": "TEXT",
         "frp_trend": "TEXT", "cluster_id": "INTEGER",
         "image_path": "TEXT", "vision_agrees": "INTEGER",
@@ -197,6 +199,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
         if col not in existing:
             conn.execute(f"ALTER TABLE hotspots ADD COLUMN {col} {decl}")
             logger.info("[DB] migrated: added hotspots.%s", col)
+    wind_existing = {row["name"] for row in conn.execute("PRAGMA table_info(wind_cache)")}
+    if "direction_deg" not in wind_existing:
+        conn.execute("ALTER TABLE wind_cache ADD COLUMN direction_deg REAL")
+        logger.info("[DB] migrated: added wind_cache.direction_deg")
 
 
 def init_db() -> None:
@@ -516,17 +522,19 @@ def wind_cache_get(lat_r: float, lon_r: float, day: str) -> dict | None:
 
 def wind_cache_set(
     lat_r: float, lon_r: float, day: str,
-    speed_ms: float | None, score: float | None, source: str = "open-meteo",
+    speed_ms: float | None, score: float | None,
+    direction_deg: float | None = None, source: str = "open-meteo",
 ) -> None:
     conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO wind_cache (lat_r, lon_r, day, speed_ms, score, source, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "INSERT INTO wind_cache (lat_r, lon_r, day, speed_ms, score, direction_deg, source, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(lat_r, lon_r, day) DO UPDATE SET "
             "speed_ms=excluded.speed_ms, score=excluded.score, "
-            "source=excluded.source, updated_at=excluded.updated_at",
-            (lat_r, lon_r, day, speed_ms, score, source, _utcnow()),
+            "direction_deg=excluded.direction_deg, source=excluded.source, "
+            "updated_at=excluded.updated_at",
+            (lat_r, lon_r, day, speed_ms, score, direction_deg, source, _utcnow()),
         )
         conn.commit()
     finally:

@@ -96,6 +96,7 @@ def compute_risk_scores(hotspots_df: pd.DataFrame) -> pd.DataFrame:
 
     wind_norm = np.full(n, 0.5)
     wind_ms = np.full(n, np.nan)
+    wind_direction = np.full(n, np.nan)
     if settings.enable_live_wind:
         seen: dict = {}
         for i in range(n):
@@ -110,8 +111,11 @@ def compute_risk_scores(hotspots_df: pd.DataFrame) -> pd.DataFrame:
             wind_norm[i] = w["score"]
             if w["speed_ms"] is not None:
                 wind_ms[i] = w["speed_ms"]
+            if w.get("direction_deg") is not None:
+                wind_direction[i] = w["direction_deg"]
 
     df["wind_speed_ms"] = wind_ms
+    df["wind_direction_deg"] = wind_direction
     df["wind_score"] = (wind_norm * 100).round(1)
 
     # ── Weighted base ──────────────────────────────────────────────────

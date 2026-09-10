@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Polygon, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
-import { Thermometer, Satellite, Crosshair, Bell, BellOff } from 'lucide-react';
+import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind } from 'lucide-react';
 import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
@@ -24,6 +24,23 @@ const CODE = Object.fromEntries(Object.entries(CLASS).map(([k, v]) => [k, v.code
 
 const SEV_R = { High: 9, Medium: 7, Low: 5.5 };
 const sevRadius = (s) => SEV_R[s] || SEV_R.Low;
+
+function destination([latitude, longitude], bearingDeg, distanceKm) {
+  const radiusKm = 6371;
+  const bearing = (bearingDeg * Math.PI) / 180;
+  const lat = (latitude * Math.PI) / 180;
+  const lon = (longitude * Math.PI) / 180;
+  const angular = distanceKm / radiusKm;
+  const targetLat = Math.asin(
+    Math.sin(lat) * Math.cos(angular)
+      + Math.cos(lat) * Math.sin(angular) * Math.cos(bearing),
+  );
+  const targetLon = lon + Math.atan2(
+    Math.sin(bearing) * Math.sin(angular) * Math.cos(lat),
+    Math.cos(angular) - Math.sin(lat) * Math.sin(targetLat),
+  );
+  return [(targetLat * 180) / Math.PI, (targetLon * 180) / Math.PI];
+}
 
 const BASEMAPS = {
   heatmap: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
@@ -121,6 +138,38 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
   });
 }
 
+function HazardProjection({ hotspot, visible }) {
+  if (!visible || !hotspot?.geometry?.coordinates) return null;
+  const directionFrom = Number(hotspot.properties?.wind_direction_deg);
+  const speed = Number(hotspot.properties?.wind_speed_ms);
+  if (!Number.isFinite(directionFrom) || !Number.isFinite(speed)) return null;
+
+  const [longitude, latitude] = hotspot.geometry.coordinates;
+  const frp = Number(hotspot.properties?.frp) || 0;
+  const downwindBearing = (directionFrom + 180) % 360;
+  const lengthKm = Math.min(25, Math.max(4, 3 + speed * 1.8 + Math.sqrt(Math.max(frp, 0))));
+  const halfAngle = 17.5;
+  const arc = Array.from({ length: 13 }, (_, index) => (
+    downwindBearing - halfAngle + (index * halfAngle * 2) / 12
+  ));
+  const origin = [latitude, longitude];
+  const points = [origin, ...arc.map((bearing) => destination(origin, bearing, lengthKm)), origin];
+
+  return (
+    <Polygon
+      positions={points}
+      pathOptions={{
+        color: '#E8A33D',
+        weight: 2,
+        opacity: 0.9,
+        fillColor: '#E8A33D',
+        fillOpacity: 0.2,
+        className: 'hazard-projection',
+      }}
+    />
+  );
+}
+
 function Row({ k, v }) {
   return (
     <div className="flex justify-between gap-4">
@@ -198,7 +247,12 @@ function HotspotPopup({ p, coordinates, color }) {
         <Row k="Confidence" v={`${p.confidence_score}%${p.tentative ? '  (low)' : ''}`} />
         <Row k="Acquired" v={`${p.acq_date} ${p.acq_time}Z`} />
         <Row k="Land cover" v={p.land_cover || '—'} />
-        {p.wind_speed_ms != null && <Row k="Wind" v={`${p.wind_speed_ms} m/s`} />}
+        {p.wind_speed_ms != null && (
+          <Row
+            k="Wind"
+            v={`${p.wind_speed_ms} m/s${p.wind_direction_deg != null ? ` · from ${p.wind_direction_deg}°` : ''}`}
+          />
+        )}
         {p.cluster_id != null && p.cluster_id >= 0 && <Row k="Cluster" v={`#${p.cluster_id}`} />}
       </div>
 
@@ -252,7 +306,7 @@ function FlyToSelected({ selected }) {
 }
 
 // ── single bounded control cluster (fixes the top-right overlap) ──────────
-function MapControls({ view, setView, map, alerts }) {
+function MapControls({ view, setView, map, alerts, showHazard, setShowHazard }) {
   const seg = (mode, Icon, label) => (
     <button
       onClick={() => setView(mode)}
@@ -287,6 +341,16 @@ function MapControls({ view, setView, map, alerts }) {
       >
         {alerts.enabled ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
         Alerts
+      </button>
+      <div className="w-px self-stretch bg-line" />
+      <button
+        onClick={() => setShowHazard((current) => !current)}
+        title="Toggle selected fire's projected downwind hazard zone"
+        className={`flex items-center gap-1.5 px-2.5 h-7 text-[11px] font-medium rounded-sm ${
+          showHazard ? 'text-amber' : 'text-ink-3 hover:text-ink-2'
+        }`}
+      >
+        <Wind className="w-3.5 h-3.5" />Hazard
       </button>
     </div>
   );
@@ -330,12 +394,16 @@ function Legend({ view }) {
         <span className="inline-block w-2 h-2 rotate-45 border border-ink-3" />
         Facility (zoom in)
       </div>
+      <div className="mt-2 pt-2 border-t border-line text-[9.5px] text-ink-3 leading-snug">
+        Amber cone = selected fire's projected downwind screening zone.
+      </div>
     </div>
   );
 }
 
 export default function Map({ hotspots = [], facilities = [], selectedHotspot, setSelectedHotspot, alerts }) {
   const [view, setView] = useState('heatmap');
+  const [showHazard, setShowHazard] = useState(true);
   const [map, setMap] = useState(null);
 
   return (
@@ -343,6 +411,7 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
       <MapContainer center={[22, 79]} zoom={5} zoomControl={false} className="h-full w-full" ref={setMap}>
         <TileLayer key={view} url={BASEMAPS[view]} attribution="Tiles &copy; Esri" />
         <HeatmapLayer hotspots={hotspots} active={view === 'heatmap'} />
+        <HazardProjection hotspot={selectedHotspot} visible={showHazard} />
         <FacilityLayer facilities={facilities} />
         <HotspotLayer
           hotspots={hotspots}
@@ -353,7 +422,14 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
         {selectedHotspot && <FlyToSelected selected={selectedHotspot} />}
       </MapContainer>
 
-      <MapControls view={view} setView={setView} map={map} alerts={alerts} />
+      <MapControls
+        view={view}
+        setView={setView}
+        map={map}
+        alerts={alerts}
+        showHazard={showHazard}
+        setShowHazard={setShowHazard}
+      />
       <Legend view={view} />
     </div>
   );

@@ -1,7 +1,7 @@
 """
 Wind enrichment — Open-Meteo (no API key)
 ----------------------------------------
-`get_wind(lat, lon, day)` returns {speed_ms, score, source}, where `score` is
+`get_wind(lat, lon, day)` returns {speed_ms, direction_deg, score, source}, where `score` is
 the daily-max 10 m wind speed normalised to 0..1 (>= 10 m/s -> 1.0).
 
 Resolution order:  wind_cache table  ->  Open-Meteo  ->  0.5 fallback.
@@ -27,7 +27,7 @@ _WIND_FULL_SCALE_MS = 10.0
 
 _breaker = CircuitBreaker("open-meteo", fail_threshold=2, reset_after=120.0)
 
-FALLBACK = {"speed_ms": None, "score": 0.5, "source": "fallback"}
+FALLBACK = {"speed_ms": None, "direction_deg": None, "score": 0.5, "source": "fallback"}
 
 
 def _norm_day(day) -> str | None:
@@ -69,9 +69,10 @@ def get_wind(lat, lon, day=None) -> dict:
     lat_r, lon_r = round(lat, 2), round(lon, 2)
 
     cached = wind_cache_get(lat_r, lon_r, cache_day)
-    if cached and cached.get("score") is not None:
+    if cached and cached.get("score") is not None and cached.get("direction_deg") is not None:
         return {
             "speed_ms": cached.get("speed_ms"),
+            "direction_deg": cached.get("direction_deg"),
             "score": cached["score"],
             "source": "cache",
         }
@@ -79,24 +80,29 @@ def get_wind(lat, lon, day=None) -> dict:
     if not settings.enable_live_wind or settings.offline_mode:
         return dict(FALLBACK)
 
-    speed = _fetch(lat, lon, day_norm)
-    if speed is None:
+    wind = _fetch(lat, lon, day_norm)
+    if wind is None:
         return dict(FALLBACK)
+    speed, direction = wind
 
     result = {
         "speed_ms": round(speed, 2),
+        "direction_deg": round(direction, 1) if direction is not None else None,
         "score": round(_score(speed), 3),
         "source": "open-meteo",
     }
-    wind_cache_set(lat_r, lon_r, cache_day, result["speed_ms"], result["score"])
+    wind_cache_set(
+        lat_r, lon_r, cache_day, result["speed_ms"], result["score"],
+        result["direction_deg"],
+    )
     return result
 
 
-def _fetch(lat: float, lon: float, day: str | None) -> float | None:
+def _fetch(lat: float, lon: float, day: str | None) -> tuple[float, float | None] | None:
     common = {
         "latitude": lat,
         "longitude": lon,
-        "daily": "wind_speed_10m_max",
+        "daily": "wind_speed_10m_max,wind_direction_10m_dominant",
         "wind_speed_unit": "ms",
         "timezone": "UTC",
     }
@@ -115,15 +121,20 @@ def _fetch(lat: float, lon: float, day: str | None) -> float | None:
     daily = data.get("daily") or {}
     times = daily.get("time") or []
     vals = daily.get("wind_speed_10m_max") or []
+    directions = daily.get("wind_direction_10m_dominant") or []
     if not vals:
         return None
     if day and day in times:
-        v = vals[times.index(day)]
+        index = times.index(day)
+        v = vals[index]
         if v is not None:
-            return float(v)
-    for v in reversed(vals):
+            direction = directions[index] if index < len(directions) else None
+            return float(v), float(direction) if direction is not None else None
+    for index in range(len(vals) - 1, -1, -1):
+        v = vals[index]
         if v is not None:
-            return float(v)
+            direction = directions[index] if index < len(directions) else None
+            return float(v), float(direction) if direction is not None else None
     return None
 
 
