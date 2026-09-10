@@ -12,11 +12,15 @@ import AlertToast from './components/AlertToast';
 export default function App() {
   const [source, setSource] = useState('live');
   const [selectedHotspot, setSelectedHotspot] = useState(null);
+  const [classFilter, setClassFilter] = useState(() => new Set());
   const alerts = useDesktopAlerts();
 
   const { data: hotspotsData, loading, error, refetch } = useHotspots(source);
   const { data: facilitiesData } = useFacilities();
   const features = hotspotsData?.features || [];
+  const shown = classFilter.size
+    ? features.filter((f) => classFilter.has(f.properties.classification))
+    : features;
 
   return (
     <div className="h-screen w-screen flex flex-col bg-bg text-ink overflow-hidden">
@@ -35,7 +39,7 @@ export default function App() {
       <main className="flex-1 flex overflow-hidden">
         <section className="flex-1 relative bg-bg-map">
           <Map
-            hotspots={features}
+            hotspots={shown}
             facilities={facilitiesData?.features || []}
             selectedHotspot={selectedHotspot}
             setSelectedHotspot={setSelectedHotspot}
@@ -55,6 +59,8 @@ export default function App() {
             error={error}
             onSelect={setSelectedHotspot}
             selectedId={selectedHotspot?.properties?.id}
+            classFilter={classFilter}
+            setClassFilter={setClassFilter}
           />
         </aside>
       </main>

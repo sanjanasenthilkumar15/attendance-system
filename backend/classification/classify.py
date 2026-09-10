@@ -196,6 +196,20 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
             classification, override_reason = target, "on-facility"
             confidence = max(confidence, 60.0)
 
+    # 3. The model bins genuinely context-free faint detections as
+    #    "Unclassified". When it's well away from industry AND a *reliable*
+    #    (STAC, not the coarse fallback) land-cover reading is available, use
+    #    that context rather than leaving it Unclassified.
+    elif (
+        classification == "Unclassified Thermal Anomaly"
+        and dist_km > 2.0
+        and lc["source"] == "stac"
+    ):
+        if land_cover == "Cropland":
+            classification, override_reason = "Agricultural Burn", "context-cropland"
+        elif land_cover in ("Forest", "Mixed Forest", "Shrubland", "Grassland") and frp >= 5.0:
+            classification, override_reason = "Wildfire", "context-vegetation"
+
     expl_override = override_reason is not None
 
     try:
@@ -213,6 +227,8 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
             f"{'flare / process heat' if fac_type in ('Oil & Gas', 'Chemical/Cement') else 'furnace / process heat'}"
             f"{'' if (recurring or frp >= 20) else '; faint, likely routine'}"
         ),
+        "context-cropland": f"{dist_km:.0f} km from industry on cropland (ESA WorldCover) — crop-residue burning",
+        "context-vegetation": f"{dist_km:.0f} km from industry on {land_cover.lower()} — vegetation fire",
     }
     if expl_override:
         explanation = f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}."

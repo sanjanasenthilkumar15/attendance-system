@@ -84,13 +84,33 @@ function EventCard({ hotspot, selected, onSelect }) {
   );
 }
 
-export default function Sidebar({ hotspots = [], loading, error, onSelect, selectedId }) {
+export default function Sidebar({
+  hotspots = [], loading, error, onSelect, selectedId,
+  classFilter = new Set(), setClassFilter = () => {},
+}) {
   const [tab, setTab] = useState('alerts');
 
-  const high = hotspots.filter((h) => h.properties.severity === 'High');
-  const med = hotspots.filter((h) => h.properties.severity === 'Medium');
+  const counts = {};
+  for (const h of hotspots) {
+    const k = h.properties.classification;
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  const filtered = classFilter.size
+    ? hotspots.filter((h) => classFilter.has(h.properties.classification))
+    : hotspots;
+
+  const high = filtered.filter((h) => h.properties.severity === 'High');
+  const med = filtered.filter((h) => h.properties.severity === 'Medium');
   const alertList = [...high, ...med].sort((a, b) => b.properties.risk_score - a.properties.risk_score);
-  const list = tab === 'alerts' ? alertList : [...hotspots].sort((a, b) => b.properties.risk_score - a.properties.risk_score);
+  const list = tab === 'alerts'
+    ? alertList
+    : [...filtered].sort((a, b) => b.properties.risk_score - a.properties.risk_score);
+
+  const toggleClass = (name) => {
+    const next = new Set(classFilter);
+    next.has(name) ? next.delete(name) : next.add(name);
+    setClassFilter(next);
+  };
 
   const Tab = ({ id, label, count }) => (
     <button
@@ -109,9 +129,46 @@ export default function Sidebar({ hotspots = [], loading, error, onSelect, selec
         <h2 className="text-[13px] font-semibold text-ink">Event feed</h2>
         <div className="flex gap-1 mt-2 p-1 rounded border border-line bg-panel-2">
           <Tab id="alerts" label="Alerts" count={high.length + med.length} />
-          <Tab id="all" label="All" count={hotspots.length} />
+          <Tab id="all" label="All" count={filtered.length} />
           <Tab id="report" label="Report" />
         </div>
+
+        {tab !== 'report' && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {Object.entries(CLASS).map(([name, { code, color }]) => {
+              const n = counts[name] || 0;
+              const on = classFilter.has(name);
+              const off = classFilter.size > 0 && !on;
+              return (
+                <button
+                  key={code}
+                  onClick={() => toggleClass(name)}
+                  disabled={n === 0}
+                  title={name}
+                  className={`tele text-[9.5px] px-1.5 py-0.5 rounded-sm border flex items-center gap-1 ${
+                    off ? 'opacity-35' : ''
+                  } ${n === 0 ? 'opacity-25 cursor-default' : ''}`}
+                  style={{
+                    borderColor: on ? color : 'var(--color-line)',
+                    color: on ? color : 'var(--color-ink-3)',
+                    background: on ? `${color}1a` : 'transparent',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+                  {code}<span className="text-ink-3">{n}</span>
+                </button>
+              );
+            })}
+            {classFilter.size > 0 && (
+              <button
+                onClick={() => setClassFilter(new Set())}
+                className="tele text-[9.5px] px-1.5 py-0.5 text-ink-3 hover:text-ink"
+              >
+                clear
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {tab === 'report' ? (
@@ -127,7 +184,11 @@ export default function Sidebar({ hotspots = [], loading, error, onSelect, selec
         </div>
       ) : list.length === 0 ? (
         <div className="flex-1 grid place-items-center text-ink-3 text-xs">
-          {tab === 'alerts' ? 'No elevated-risk events.' : 'No detections.'}
+          {classFilter.size
+            ? 'No detections match the filter.'
+            : tab === 'alerts'
+            ? 'No elevated-risk events.'
+            : 'No detections.'}
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto custom-scrollbar">
