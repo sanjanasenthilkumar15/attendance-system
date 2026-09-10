@@ -1,4 +1,4 @@
-# Industrial Fire Detection & Monitoring System
+
 
 AI-enabled geospatial system that ingests NASA FIRMS thermal
 anomalies, cross-references them with industrial infrastructure, land cover,
