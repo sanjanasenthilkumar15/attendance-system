@@ -29,21 +29,26 @@ logger = logging.getLogger(__name__)
 
 _POWER_GLOBS = ["*Integrated*Power*", "*Global*Power*Tracker*"]
 _OILGAS_GLOBS = ["*Oil*Gas*Plant*Tracker*", "*Oil*and*Gas*Plant*"]
+_COAL_GLOBS = ["*Coal*Mine*Tracker*"]
+_CEMENT_GLOBS = ["*Plant*level*Cement*", "*Cement*Concrete*Tracker*"]
+_STEEL_GLOBS = ["*Plant*level*Iron*Steel*", "*Iron*Steel*Tracker*Plant*"]
 
 _COL = {
     "country": ["Country/Area", "Country", "Country Area"],
-    "name": ["Plant / Project name", "Plant name", "Project name", "Unit name", "Name"],
+    "name": ["Plant / Project name", "Plant name", "Plant name (English)", "Mine Name", "Project name",
+             "Unit name", "Name"],
+    "coords": ["Coordinates"],   # cement + steel trackers: one "lat, lon" string column
     "capacity": ["Capacity (MW)", "Capacity(MW)", "Capacity MW", "Capacity"],
     "fuel": ["Fuel", "Fuel(s)", "Type", "Fuel type", "Fuel 1", "Fuel Type"],
-    "status": ["Status", "Unit status"],
+    "status": ["Status", "Unit status", "Operating status"],
     "lat": ["Latitude", "Lat"],
     "lon": ["Longitude", "Lon", "Long"],
-    "state": ["Subnational unit (state, province)", "Subnational unit (province, state)", "Subnational unit",
+    "state": ["State, Province", "Subnational unit (state, province)", "Subnational unit (province, state)", "Subnational unit",
               "State/Province", "State", "Province"],
-    "district": ["Major area (prefecture, district)", "Local area (taluk, county)", "Local area (taluk, district)",
+    "district": ["Prefecture, District", "Municipality", "Major area (prefecture, district)", "Local area (taluk, county)", "Local area (taluk, district)",
                  "Local area", "District"],
     # plant-level id first (units of one plant share it), unit-level id as fallback
-    "id": ["GEM location ID", "GEM plant ID", "Plant ID", "GEM unit/phase ID", "GEM unit ID", "Unit ID", "GEM ID"],
+    "id": ["GEM location ID", "GEM plant ID", "GEM Mine ID", "Plant ID", "GEM unit/phase ID", "GEM unit ID", "Unit ID", "GEM ID"],
     "ptype": ["Plant type", "Facility type", "Plant Type", "Technology", "Type of plant", "Facility"],
 }
 
@@ -93,7 +98,7 @@ def _read_data_sheet(path: Path) -> pd.DataFrame:
         header_row = None
         for i in range(len(probe)):
             cells = {re.sub(r"[^a-z]", "", str(v).lower()) for v in probe.iloc[i].tolist()}
-            if "latitude" in cells and "longitude" in cells:
+            if ("latitude" in cells and "longitude" in cells) or "coordinates" in cells:
                 header_row = i
                 break
         if header_row is None:
@@ -152,6 +157,16 @@ def _plant_level(df: pd.DataFrame, cols: dict) -> pd.DataFrame:
     return df.groupby(group, sort=False, dropna=False).agg(agg).reset_index(drop=True)
 
 
+def _ensure_lat_lon(df: pd.DataFrame, cols: dict) -> pd.DataFrame:
+    """Cement/steel trackers ship one 'lat, lon' string column; split it into Latitude/Longitude."""
+    if cols["lat"] and cols["lon"]:
+        return df
+    parts = df[cols["coords"]].astype(str).str.extract(r"^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$")
+    df = df.copy()
+    df["Latitude"], df["Longitude"] = parts[0], parts[1]
+    return df
+
+
 def _india_rows(path: Path, source: str) -> pd.DataFrame:
     """India-only rows of the tracker's data sheet. Parsing the ~30 MB workbook takes ~90 s, so
     the slice is cached (keyed on file size + mtime) under data/cache/gem/ (git-ignored)."""
@@ -162,10 +177,13 @@ def _india_rows(path: Path, source: str) -> pd.DataFrame:
         return pd.read_pickle(cache)
     raw = _read_data_sheet(path)
     cols = _resolve(raw)
-    missing = [k for k in ("name", "lat", "lon", "country") if cols[k] is None]
+    missing = [k for k in ("name", "country") if cols[k] is None]
+    if cols["coords"] is None:
+        missing += [k for k in ("lat", "lon") if cols[k] is None]
     if missing:
         raise ValueError(f"required columns not found: {missing}; file has {list(raw.columns)[:40]}")
     india = raw[raw[cols["country"]].astype(str).str.strip().str.lower() == "india"]
+    india = _ensure_lat_lon(india, cols)
     logger.info("[GEM] %s: %d of %d rows are India", source, len(india), len(raw))
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -245,6 +263,96 @@ def _map_oilgas(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
     })
 
 
+def _num(series) -> pd.Series:
+    return pd.to_numeric(series, errors="coerce")  # GEM writes "unknown" in numeric columns
+
+
+def _map_mines(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
+    df = _active_only(df, cols, source)
+    if df.empty:
+        return df
+    area_col = pick_column(df.columns, ["Mine Size (Km2)"])
+    coal_col = pick_column(df.columns, ["Coal Type"])
+    area = _num(df[area_col]) if area_col else pd.Series(float("nan"), index=df.index)
+    # a mine works a whole footprint, not a point: equivalent-circle radius + margin
+    radius = ((area / 3.14159) ** 0.5 + 0.5).clip(1.5, 3.5)  # capped: faint heat 4+ km out is not the mine
+    return pd.DataFrame({
+        "name": df[cols["name"]], "facility_type": "Coal Mine", "capacity_mw": None,
+        "fuel_type": df[coal_col] if coal_col else "Coal", "status": df[cols["status"]],
+        "state": df[cols["state"]] if cols["state"] else None,
+        "district": df[cols["district"]] if cols["district"] else None,
+        "latitude": df[cols["lat"]], "longitude": df[cols["lon"]], "source": source,
+        "source_id": df[cols["id"]] if cols["id"] else None, "is_flaring_site": False,
+        "site_radius_km": radius,
+    })
+
+
+def _map_cement(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
+    df = _active_only(df, cols, source)
+    ptype = pick_column(df.columns, ["Plant type"])
+    if ptype:  # grinding-only plants have no kiln, hence no process heat
+        grind = df[ptype].astype(str).str.lower().str.contains("grind")
+        logger.info("[GEM] %s: dropped %d grinding-only plants (no kiln)", source, int(grind.sum()))
+        df = df[~grind]
+    return pd.DataFrame({
+        "name": df[cols["name"]], "facility_type": "Cement Plant", "capacity_mw": None,
+        "fuel_type": "kiln", "status": df[cols["status"]] if cols["status"] else None,
+        "state": df[cols["state"]] if cols["state"] else None,
+        "district": df[cols["district"]] if cols["district"] else None,
+        "latitude": df[cols["lat"]], "longitude": df[cols["lon"]], "source": source,
+        "source_id": df[cols["id"]] if cols["id"] else None, "is_flaring_site": False,
+    })
+
+
+def load_gem_mines(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    return _load(_COAL_GLOBS, "GEM_mines", raw_dir, _map_mines)
+
+
+def load_gem_cement(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    return _load(_CEMENT_GLOBS, "GEM_cement", raw_dir, _map_cement)
+
+
+def load_gem_steel(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    """Iron & Steel tracker: coordinates live on 'Plant data', status/capacity on a second sheet."""
+    source = "GEM_steel"
+    path = _find_file(_STEEL_GLOBS, raw_dir)
+    if path is None:
+        logger.error("[GEM] %s: no tracker file in %s (looked for %s) - source SKIPPED.", source, raw_dir, _STEEL_GLOBS)
+        return empty_frame()
+    try:
+        xl = pd.ExcelFile(path)
+        sheet = lambda key: next(s for s in xl.sheet_names if key in s.lower())  # noqa: E731
+        plants = xl.parse(sheet("plant data"))
+        caps = xl.parse(sheet("capacities"))
+        pc, cc = _resolve(plants), _resolve(caps)
+        pid, cid = pick_column(plants.columns, ["GEM plant ID"]), pick_column(caps.columns, ["GEM plant ID"])
+        crude = pick_column(caps.columns, ["Nominal crude steel capacity (ttpa)"])
+        equip = pick_column(plants.columns, ["Main production equipment"])
+        df = plants[plants[pc["country"]].astype(str).str.strip().str.lower() == "india"]
+        df = _ensure_lat_lon(df, pc)
+        keep = [c for c in (cid, cc["status"], crude) if c]
+        df = df.merge(caps[keep].drop_duplicates(cid), left_on=pid, right_on=cid, how="left", suffixes=("", "_cap"))
+        cols = _resolve(df)
+        cols["status"] = cc["status"] if cc["status"] in df.columns else cols["status"]
+        logger.info("[GEM] %s: %d India plants", source, len(df))
+        df = _active_only(df, cols, source)
+        ttpa = _num(df[crude]) if crude and crude in df.columns else pd.Series(float("nan"), index=df.index)
+        radius = (1.0 + 0.6 * (ttpa / 1000.0) ** 0.5).clip(1.5, 4.0)  # 1 Mtpa -> 1.6 km, 10 Mtpa -> 2.9 km
+        out = pd.DataFrame({
+            "name": df[cols["name"]], "facility_type": "Steel Plant", "capacity_mw": None,
+            "fuel_type": df[equip] if equip else None,
+            "status": df[cols["status"]] if cols["status"] else None,
+            "state": df[cols["state"]] if cols["state"] else None,
+            "district": df[cols["district"]] if cols["district"] else None,
+            "latitude": df[cols["lat"]], "longitude": df[cols["lon"]], "source": source,
+            "source_id": df[pid], "is_flaring_site": False, "site_radius_km": radius,
+        })
+        return in_india_bbox(finalize(out))
+    except Exception as exc:  # noqa: BLE001 - isolate this source from the others
+        logger.error("[GEM] %s: failed to load %s: %s - source SKIPPED", source, path.name, exc)
+        return empty_frame()
+
+
 def load_gem_power(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     return _load(_POWER_GLOBS, "GEM_power", raw_dir, _map_power)
 
@@ -254,7 +362,8 @@ def load_gem_oilgas(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
 
 
 def load_gem_facilities(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Both GEM trackers, India only, in the unified schema."""
-    parts = [load_gem_power(raw_dir), load_gem_oilgas(raw_dir)]
+    """All GEM trackers found in raw_dir (power, oil/gas, steel, cement, coal mines), India only."""
+    parts = [load_gem_power(raw_dir), load_gem_oilgas(raw_dir), load_gem_steel(raw_dir),
+             load_gem_cement(raw_dir), load_gem_mines(raw_dir)]
     parts = [p for p in parts if not p.empty]
     return pd.concat(parts, ignore_index=True) if parts else empty_frame()

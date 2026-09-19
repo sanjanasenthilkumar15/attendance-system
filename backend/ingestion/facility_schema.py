@@ -27,11 +27,14 @@ INDIA_BBOX = {"west": 67.0, "south": 6.5, "east": 97.5, "north": 37.5}
 UNIFIED_COLUMNS = [
     "name", "facility_type", "capacity_mw", "fuel_type", "status",
     "state", "district", "latitude", "longitude",
-    "source", "source_id", "is_flaring_site",
+    "source", "source_id", "is_flaring_site", "site_radius_km",
 ]
 
 # Source priority for picking the canonical record (lower wins).
-SOURCE_PRIORITY = {"GEM_power": 0, "GEM_oilgas": 0, "OGIM": 1, "OSM": 2}
+SOURCE_PRIORITY = {
+    "GEM_power": 0, "GEM_oilgas": 0, "GEM_steel": 0, "GEM_cement": 0, "GEM_mines": 0,
+    "OGIM": 1, "OSM": 2,
+}
 
 # classify.py's on-facility rule was written against the OSM-era type strings.
 # Map every unified facility_type onto one of them so the richer GEM/OGIM types
@@ -43,6 +46,7 @@ _LEGACY_GROUPS = [
     ("gas plant", "Oil & Gas"),
     ("compressor", "Oil & Gas"),
     ("petroleum", "Oil & Gas"),
+    ("mine", "Mining"),
     ("power", "Power Plant"),
 ]
 
@@ -62,12 +66,19 @@ def classifier_group(facility_type: str | None) -> str:
 NON_MATCHING_TYPES = {"Biomass Power Plant"}
 
 
-def on_site_radius_km(capacity_mw, base: float = 1.5, max_km: float = 4.0) -> float:
+def on_site_radius_km(capacity_mw, base: float = 1.5, max_km: float = 4.0, site_radius_km=None) -> float:
     """How far from a facility's point a detection still counts as "on" the site.
 
     A single lat/lon stands in for a whole complex, and big plants span several km, so the
     radius grows with known capacity: 100 MW -> 1.5 km, 500 MW -> 2.1, 1 GW -> 2.6, capped at 4 km.
-    Unknown capacity keeps the original fixed 1.5 km."""
+    Unknown capacity keeps the original fixed 1.5 km. A per-facility `site_radius_km` (derived at
+    load time from mine area / steel capacity) takes precedence, capped at 5 km."""
+    try:
+        sr = float(site_radius_km)
+        if sr > 0:
+            return min(5.0, max(base, sr))
+    except (TypeError, ValueError):
+        pass
     try:
         cap = float(capacity_mw)
     except (TypeError, ValueError):
@@ -92,6 +103,7 @@ def finalize(df: pd.DataFrame) -> pd.DataFrame:
     out["latitude"] = pd.to_numeric(out["latitude"], errors="coerce")
     out["longitude"] = pd.to_numeric(out["longitude"], errors="coerce")
     out["capacity_mw"] = pd.to_numeric(out["capacity_mw"], errors="coerce")
+    out["site_radius_km"] = pd.to_numeric(out["site_radius_km"], errors="coerce")
     out = out.dropna(subset=["latitude", "longitude"])
     out = out[out["latitude"].between(-90, 90) & out["longitude"].between(-180, 180)]
     out["is_flaring_site"] = out["is_flaring_site"].fillna(False).astype(bool)

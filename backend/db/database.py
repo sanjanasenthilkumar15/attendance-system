@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS industrial_facilities_v2 (
     source_id TEXT,
     sources TEXT,                    -- every source that reported this facility (post-dedupe provenance)
     is_flaring_site INTEGER DEFAULT 0,
+    site_radius_km REAL,             -- how far from the point a detection still counts as "on site"
     last_updated TEXT DEFAULT (datetime('now'))
 );
 
@@ -220,6 +221,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
         if col not in existing:
             conn.execute(f"ALTER TABLE hotspots ADD COLUMN {col} {decl}")
             logger.info("[DB] migrated: added hotspots.%s", col)
+    v2_existing = {row["name"] for row in conn.execute("PRAGMA table_info(industrial_facilities_v2)")}
+    if v2_existing and "site_radius_km" not in v2_existing:
+        conn.execute("ALTER TABLE industrial_facilities_v2 ADD COLUMN site_radius_km REAL")
+        logger.info("[DB] migrated: added industrial_facilities_v2.site_radius_km")
     wind_existing = {row["name"] for row in conn.execute("PRAGMA table_info(wind_cache)")}
     if "direction_deg" not in wind_existing:
         conn.execute("ALTER TABLE wind_cache ADD COLUMN direction_deg REAL")
@@ -329,6 +334,7 @@ def replace_facilities_v2(records: list[dict]) -> int:
             "source_id": None if _clean(r.get("source_id")) is None else str(r["source_id"]),
             "sources": r.get("sources") or r["source"],
             "is_flaring_site": int(bool(r.get("is_flaring_site"))), "last_updated": _utcnow(),
+            "site_radius_km": _clean(r.get("site_radius_km")),
         })
     conn = get_connection()
     try:
@@ -339,11 +345,11 @@ def replace_facilities_v2(records: list[dict]) -> int:
                 INSERT INTO industrial_facilities_v2
                     (name, facility_type, capacity_mw, fuel_type, status, state, district,
                      latitude, longitude, geom_wkt, source, source_id, sources,
-                     is_flaring_site, last_updated)
+                     is_flaring_site, last_updated, site_radius_km)
                 VALUES
                     (:name, :facility_type, :capacity_mw, :fuel_type, :status, :state, :district,
                      :latitude, :longitude, :geom_wkt, :source, :source_id, :sources,
-                     :is_flaring_site, :last_updated)
+                     :is_flaring_site, :last_updated, :site_radius_km)
                 """,
                 rows,
             )

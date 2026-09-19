@@ -263,9 +263,90 @@ def test_operator_aliases_merge_renamed_refinery():
 def test_osm_extra_classification_and_flare_flag():
     from ingestion.osm_client import _classify_extra, standardize_osm
 
-    assert _classify_extra({"man_made": "works", "product": "cement"}) == "Chemical/Cement"
+    assert _classify_extra({"man_made": "works", "product": "cement"}) == "Cement Plant"
+    assert _classify_extra({"man_made": "works", "product": "urea"}) == "Chemical/Cement"
     assert _classify_extra({"man_made": "works", "product": "sponge_iron"}) == "Steel Plant"
     assert _classify_extra({"man_made": "storage_tank", "content": "oil"}) == "Oil & Gas"
     out = standardize_osm(pd.DataFrame([{"name": "Flare", "facility_type": "Gas Flare Site", "latitude": 22.0,
                                           "longitude": 70.0, "osm_id": "node/1", "tags": "{}"}]))
     assert bool(out.iloc[0]["is_flaring_site"]) is True
+
+
+# ── steel / cement / coal-mine trackers (synthetic fixtures shaped like the real files) ──
+def _write_sheets(path, sheets):
+    with pd.ExcelWriter(path) as xw:
+        for name, rows in sheets.items():
+            pd.DataFrame(rows).to_excel(xw, sheet_name=name, index=False)
+
+
+def test_gem_cement_splits_coordinates_and_drops_grinding_plants(tmp_path):
+    from ingestion.gem_client import load_gem_cement
+
+    _write_sheets(tmp_path / "Plant-level data - Global Cement and Concrete Tracker - X.xlsx", {"Final data": [
+        {"GEM plant ID": "P1", "Plant name (English)": "Satna Cement Plant", "Country/area": "India",
+         "Subnational unit": "Madhya Pradesh", "Municipality": "Satna", "Coordinates": "24.595585, 80.858324",
+         "Operating status": "operating", "Plant type": "integrated"},
+        {"GEM plant ID": "P2", "Plant name (English)": "Grinder", "Country/area": "India", "Subnational unit": "Bihar",
+         "Municipality": "X", "Coordinates": "25.0, 85.0", "Operating status": "operating", "Plant type": "grinding"},
+        {"GEM plant ID": "P3", "Plant name (English)": "Old Kiln", "Country/area": "India", "Subnational unit": "Bihar",
+         "Municipality": "Y", "Coordinates": "25.1, 85.1", "Operating status": "cancelled", "Plant type": "integrated"},
+        {"GEM plant ID": "P4", "Plant name (English)": "Foreign", "Country/area": "Russia", "Subnational unit": "Z",
+         "Municipality": "Z", "Coordinates": "56.8, 62.0", "Operating status": "operating", "Plant type": "integrated"},
+    ]})
+    out = load_gem_cement(tmp_path)
+    assert list(out["name"]) == ["Satna Cement Plant"]
+    r = out.iloc[0]
+    assert (r["facility_type"], r["source"], r["state"], r["source_id"]) == ("Cement Plant", "GEM_cement", "Madhya Pradesh", "P1")
+    assert abs(r["latitude"] - 24.595585) < 1e-6 and abs(r["longitude"] - 80.858324) < 1e-6
+
+
+def test_gem_steel_joins_status_sheet_and_scales_radius(tmp_path):
+    from ingestion.gem_client import load_gem_steel
+
+    _write_sheets(tmp_path / "Plant-level_data_Global_Iron_and_Steel_Tracker_X.xlsx", {
+        "Plant data": [
+            {"GEM plant ID": "S1", "Plant name (English)": "Bhilai steel plant", "Country/area": "India",
+             "Subnational unit": "Chhattisgarh", "Municipality": "Bhilai", "Coordinates": "21.2, 81.38",
+             "Main production equipment": "BOF"},
+            {"GEM plant ID": "S2", "Plant name (English)": "Dead steel plant", "Country/area": "India",
+             "Subnational unit": "Bihar", "Municipality": "Q", "Coordinates": "25.0, 85.0", "Main production equipment": "EAF"},
+        ],
+        "Plant capacities and status": [
+            {"GEM plant ID": "S1", "Country/area": "India", "Status": "operating",
+             "Nominal crude steel capacity (ttpa)": 5000},
+            {"GEM plant ID": "S2", "Country/area": "India", "Status": "retired",
+             "Nominal crude steel capacity (ttpa)": "unknown"},
+        ],
+    })
+    out = load_gem_steel(tmp_path)
+    assert list(out["name"]) == ["Bhilai steel plant"]
+    r = out.iloc[0]
+    assert r["facility_type"] == "Steel Plant" and r["source"] == "GEM_steel" and r["fuel_type"] == "BOF"
+    assert 2.2 < r["site_radius_km"] < 2.4  # 5 Mtpa
+
+
+def test_gem_coal_mines_keep_operating_only_and_scale_radius(tmp_path):
+    from ingestion.gem_client import load_gem_mines
+
+    _write_sheets(tmp_path / "Global Coal Mine Tracker, X.xlsx", {"Non-closed mines": [
+        {"GEM Mine ID": "M1", "Country / Area": "India", "Mine Name": "Gevra Coal Mine", "Status": "Operating",
+         "Coal Type": "Subbituminous", "Mine Size (Km2)": 50.0, "Prefecture, District": "Korba",
+         "State, Province": "Chhattisgarh", "Latitude": 22.33, "Longitude": 82.54},
+        {"GEM Mine ID": "M2", "Country / Area": "India", "Mine Name": "Future Mine", "Status": "Proposed",
+         "Coal Type": "Lignite", "Mine Size (Km2)": 3.0, "Prefecture, District": "X",
+         "State, Province": "Odisha", "Latitude": 21.0, "Longitude": 84.0},
+    ]})
+    out = load_gem_mines(tmp_path)
+    assert list(out["name"]) == ["Gevra Coal Mine"]
+    r = out.iloc[0]
+    assert r["facility_type"] == "Coal Mine" and r["source"] == "GEM_mines" and r["site_radius_km"] == 3.5
+
+
+def test_site_radius_overrides_capacity_and_mines_map_to_mining_group():
+    from ingestion.facility_schema import on_site_radius_km
+
+    assert on_site_radius_km(None, site_radius_km=3.2) == 3.2
+    assert on_site_radius_km(None, site_radius_km=99) == 5.0      # capped
+    assert on_site_radius_km(500, site_radius_km=None) > 2.0      # falls back to the capacity rule
+    assert classifier_group("Coal Mine") == "Mining"
+    assert classifier_group("Cement Plant") == "Cement Plant"

@@ -57,7 +57,7 @@ _DESCRIPTORS = {
 # points sit further apart, so name-confirmed pairs may be this far apart (see below).
 LARGE_SITE_KM = 3.0
 LARGE_SITE_SET_SCORE = 90
-_FILL_COLS = ["capacity_mw", "fuel_type", "status", "state", "district", "source_id"]
+_FILL_COLS = ["capacity_mw", "fuel_type", "status", "state", "district", "source_id", "site_radius_km"]
 
 
 def normalize_name(name) -> str:

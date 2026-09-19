@@ -131,6 +131,7 @@ def _nearest_facility(tree, meta, lat: float, lon: float) -> dict:
         "type": str(fac.get("facility_type") or "Unknown"),
         "dist_km": float(dist[0][0]) * _EARTH_RADIUS_KM,
         "capacity_mw": fac.get("capacity_mw"),
+        "site_radius_km": fac.get("site_radius_km"),
     }
 
 
@@ -194,7 +195,8 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     # GEM/OGIM types ("Coal Power Plant", "Refinery", ...) are richer than the
     # OSM-era strings the rules below were written for — rule on the group.
     fac_group = classifier_group(fac_type)
-    near_facility = dist_km < on_site_radius_km(fac.get("capacity_mw"), ON_SITE_KM)  # 1.5 km, larger for big plants
+    near_facility = dist_km < on_site_radius_km(          # 1.5 km, larger for big plants/mines
+        fac.get("capacity_mw"), ON_SITE_KM, site_radius_km=fac.get("site_radius_km"))
     is_mining_site = fac_group in ("Mining",)
     override_reason = None
 
@@ -203,6 +205,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         "Oil & Gas": "Gas Flare",          # refineries / LNG / wells flare 24/7
         "Chemical/Cement": "Gas Flare",    # petrochemical complexes flare
         "Steel Plant": "Industrial Fire",
+        "Cement Plant": "Industrial Fire",   # kilns: process heat, not flaring
         "Aluminium Smelter": "Industrial Fire",
         "Power Plant": "Industrial Fire",
         "Industrial Works": "Industrial Fire",

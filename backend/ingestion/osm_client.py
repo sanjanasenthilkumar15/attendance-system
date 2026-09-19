@@ -211,14 +211,17 @@ def _classify_facility(tags: dict) -> str:
     return "Industrial Zone"
 
 
+# Coordinates audited against GEM / OGIM / OSM records of the same named plant (Sep 2026): ten seeds
+# that were 3-18 km off were corrected (Mathura, Bina, Barauni, Durgapur, Bokaro, Bhilai,
+# Kalinganagar, Sipat, Chandrapur, Angul; Nayara/Vadinar earlier). The rest agreed within 3 km.
 _SEED_FACILITIES: list[tuple[str, str, float, float]] = [
     # ── Refineries & oil/gas ────────────────────────────────────────────────
     ("Reliance Jamnagar Refinery", "Oil & Gas", 22.3400, 69.8500),
     ("Nayara (Vadinar) Refinery", "Oil & Gas", 22.3822, 69.7189),  # was 22.47,69.71 (~10 km off); OSM way centre
     ("IOCL Koyali Refinery (Gujarat)", "Oil & Gas", 22.3600, 73.1500),
-    ("IOCL Mathura Refinery", "Oil & Gas", 27.4700, 77.6000),
+    ("IOCL Mathura Refinery", "Oil & Gas", 27.3792, 77.6866),
     ("IOCL Panipat Refinery & Petrochem", "Oil & Gas", 29.3600, 76.9800),
-    ("IOCL Barauni Refinery", "Oil & Gas", 25.4800, 85.9700),
+    ("IOCL Barauni Refinery", "Oil & Gas", 25.4305, 86.0618),
     ("IOCL Haldia Refinery", "Oil & Gas", 22.0500, 88.1000),
     ("IOCL Paradip Refinery", "Oil & Gas", 20.2700, 86.6200),
     ("IOCL Digboi Refinery", "Oil & Gas", 27.3900, 95.6200),
@@ -226,7 +229,7 @@ _SEED_FACILITIES: list[tuple[str, str, float, float]] = [
     ("IOCL Gujarat Refinery depot Vadodara", "Oil & Gas", 22.3500, 73.1500),
     ("BPCL Mumbai (Mahul) Refinery", "Oil & Gas", 19.0119, 72.8700),
     ("BPCL Kochi Refinery", "Oil & Gas", 9.9800, 76.2900),
-    ("BORL Bina Refinery (BPCL)", "Oil & Gas", 24.1500, 78.2000),
+    ("BORL Bina Refinery (BPCL)", "Oil & Gas", 24.2517, 78.1618),
     ("HPCL Mumbai Refinery", "Oil & Gas", 19.0000, 72.9000),
     ("HPCL Visakhapatnam Refinery", "Oil & Gas", 17.6868, 83.2185),
     ("HMEL Bathinda Refinery", "Oil & Gas", 30.0200, 74.8300),
@@ -244,17 +247,17 @@ _SEED_FACILITIES: list[tuple[str, str, float, float]] = [
     ("Oil India Baghjan Oilfield", "Oil & Gas", 27.6040, 95.4050),
     ("IOC Jaipur Sitapura Oil Depot", "Oil & Gas", 26.9260, 75.8235),
     # ── Steel ──────────────────────────────────────────────────────────────
-    ("SAIL Bhilai Steel Plant", "Steel Plant", 21.2100, 81.3800),
-    ("SAIL Bokaro Steel Plant", "Steel Plant", 23.6700, 86.1500),
+    ("SAIL Bhilai Steel Plant", "Steel Plant", 21.1852, 81.3942),
+    ("SAIL Bokaro Steel Plant", "Steel Plant", 23.6717, 86.1069),
     ("SAIL Rourkela Steel Plant", "Steel Plant", 22.2200, 84.8700),
-    ("SAIL Durgapur Steel Plant", "Steel Plant", 23.5300, 87.2900),
+    ("SAIL Durgapur Steel Plant", "Steel Plant", 23.5484, 87.2452),
     ("SAIL IISCO Burnpur Steel Plant", "Steel Plant", 23.6600, 86.9500),
     ("Tata Steel Jamshedpur", "Steel Plant", 22.8000, 86.2000),
-    ("Tata Steel Kalinganagar", "Steel Plant", 20.9800, 86.0500),
+    ("Tata Steel Kalinganagar", "Steel Plant", 20.9736, 85.9999),
     ("JSW Steel Vijayanagar (Toranagallu)", "Steel Plant", 15.1700, 76.6800),
     ("JSW Steel Dolvi", "Steel Plant", 18.6800, 73.0500),
     ("RINL Visakhapatnam Steel Plant", "Steel Plant", 17.6128, 83.1919),
-    ("JSPL Angul Steel Plant", "Steel Plant", 20.9500, 85.1000),
+    ("JSPL Angul Steel Plant", "Steel Plant", 20.8747, 84.9441),
     ("JSPL Raigarh Steel Plant", "Steel Plant", 21.9000, 83.4000),
     ("ArcelorMittal Nippon Steel Hazira", "Steel Plant", 21.1000, 72.6600),
     # ── Thermal power ──────────────────────────────────────────────────────
@@ -265,12 +268,12 @@ _SEED_FACILITIES: list[tuple[str, str, float, float]] = [
     ("NTPC Feroze Gandhi Unchahar TPS", "Power Plant", 25.9144, 81.3267),
     ("NTPC Dadri", "Power Plant", 28.5900, 77.6000),
     ("NTPC Talcher Kaniha", "Power Plant", 20.9300, 85.2200),
-    ("NTPC Sipat STPS", "Power Plant", 22.1300, 82.3200),
+    ("NTPC Sipat STPS", "Power Plant", 22.1317, 82.2904),
     ("Adani Mundra TPS", "Power Plant", 22.8200, 69.5300),
     ("Tata CGPL Mundra UMPP", "Power Plant", 22.8200, 69.5500),
     ("Reliance Sasan UMPP", "Power Plant", 23.9800, 82.6300),
     ("NLC Neyveli Thermal Power Station", "Power Plant", 11.5928, 79.4714),
-    ("Mahagenco Chandrapur TPS", "Power Plant", 19.9800, 79.2800),
+    ("Mahagenco Chandrapur TPS", "Power Plant", 20.0063, 79.2900),
     ("Korba Thermal Power Station (CSPGCL)", "Power Plant", 22.3450, 82.7000),
     ("Nagpur / Koradi Thermal Power Station", "Power Plant", 21.2500, 79.1000),
     # ── Petrochem / chemical / fertilizer ─────────────────────────────────
@@ -367,7 +370,9 @@ def _classify_extra(tags: dict) -> str:
         return "Steel Plant"
     if any(k in product for k in ("aluminium", "alumina", "copper", "zinc")):
         return "Aluminium Smelter"
-    if any(k in product for k in ("cement", "clinker", "chemical", "fertili", "urea", "petrochem", "plastic", "pesticide")):
+    if any(k in product for k in ("cement", "clinker")):
+        return "Cement Plant"
+    if any(k in product for k in ("chemical", "fertili", "urea", "petrochem", "plastic", "pesticide")):
         return "Chemical/Cement"
     return "Industrial Works"
 
