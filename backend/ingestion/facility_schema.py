@@ -113,10 +113,12 @@ def normalize_state(value) -> str | None:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
     s = str(value).strip()
-    if not s:
+    if s.lower() in ("", "n/a", "na", "nan", "none", "null", "unknown"):
         return None
-    s = _STATE_RENAMES.get(s, s)
-    return {"Jammu & Kashmir": "Jammu and Kashmir", "Andaman & Nicobar": "Andaman and Nicobar"}.get(s, s)
+    if s.isupper():  # OGIM ships states in capitals
+        s = s.title().replace(" And ", " and ")
+    s = s.replace("&", "and")
+    return _STATE_RENAMES.get(s, s)
 
 
 def assign_states(df: pd.DataFrame) -> pd.DataFrame:

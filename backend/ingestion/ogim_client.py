@@ -55,6 +55,26 @@ _PROPS = {
 }
 
 _PAGE = 2000
+_BLANKS = {"", "n/a", "na", "nan", "none", "null", "unknown"}
+
+
+def _clean(v) -> str:
+    s = str(v if v is not None else "").strip()
+    return "" if s.lower() in _BLANKS else s
+
+
+def _display_name(raw, facility_type: str, flaring: bool) -> str:
+    """OGIM names are bare place/company tags ("JAMNAGAR", "ESSAR", even "GUJARAT"), which
+    fuzzy-match badly against "Reliance Jamnagar Refinery". Title-case them and append the
+    facility kind. Flaring detections are unnamed points and stay blank (matched by location)."""
+    n = _clean(raw)
+    if not n or flaring:
+        return n.title()
+    title = n.title().replace("Lng", "LNG").replace("Fsru", "FSRU")
+    kind = facility_type.lower()
+    if kind in n.lower() or (kind == "lng facility" and any(k in n.lower() for k in ("lng", "terminal", "fsru"))):
+        return title
+    return f"{title} {facility_type}"
 
 
 class OGIMAuthError(RuntimeError):
@@ -75,6 +95,8 @@ def init_earth_engine():
         import ee
     except ImportError as exc:
         raise OGIMAuthError(_AUTH_HELP.format(err=f"earthengine-api not installed ({exc}); pip install earthengine-api")) from exc
+    import config  # noqa: F401 — loads the project .env so EARTHENGINE_PROJECT is visible
+
     project = os.getenv("EARTHENGINE_PROJECT") or os.getenv("GEE_PROJECT")
     try:
         ee.Initialize(project=project) if project else ee.Initialize()
@@ -119,11 +141,11 @@ def _to_frame(features: list[dict], layer: str, facility_type: str, flaring: boo
             continue  # bbox also covers Sri Lanka, Nepal, Bangladesh, Pakistan, ...
         get = lambda k: p.get(cols[k]) if cols[k] else None  # noqa: E731
         rows.append({
-            "name": get("name") or "",
+            "name": _display_name(get("name"), facility_type, flaring),
             "facility_type": facility_type,
             "capacity_mw": None,  # OGIM reports throughput (bbl/d, MMcf/d), not MW
             "fuel_type": "Natural gas" if flaring or layer in ("lng", "compressors") else "Crude oil",
-            "status": get("status"),
+            "status": _clean(get("status")) or None,
             "state": get("state"),
             "district": None,
             "latitude": lat,
