@@ -382,3 +382,44 @@ def test_merged_facilities_for_api_fall_back_to_osm_only(tmpdb, tmp_path, monkey
                                   "sources": "GEM_power"}])
     assert [r["name"] for r in tmpdb.get_facilities_merged()] == ["Merged Plant"]
     assert tmpdb.get_stats()["facilities_indexed"] == 1
+
+
+# ── false-alarm validation ────────────────────────────────────────────────────
+def test_false_alarm_stats_splits_on_facility_and_open_country():
+    from scripts.validate_false_alarms import false_alarm_stats
+
+    out = pd.DataFrame({
+        "classification": ["Agricultural Burn", "Industrial Fire", "Gas Flare", "Agricultural Burn",
+                           "Mining Thermal Activity", "Unclassified Thermal Anomaly"],
+        "nearest_facility_dist_km": [30, 0.4, 20, 15, 1.0, 40],
+        "on_facility": [False, True, False, False, True, False],
+    })
+    s = false_alarm_stats(out, "crop_residue")
+    assert s["n"] == 6 and s["false_alarms"] == 2
+    assert s["false_alarms_on_facility"] == 1 and s["false_alarms_open_country"] == 1
+    assert s["detections_on_facility"] == 2
+    assert s["open_country_false_alarm_rate_pct"] == 25.0      # 1 of the 4 open-country detections
+    assert s["expected_class_pct"] == round(100 * 2 / 6, 2)
+    assert false_alarm_stats(out.iloc[0:0], "forest_fire") == {"n": 0}
+
+
+def test_osm_power_plants_refined_by_fuel_tag():
+    from ingestion.osm_client import standardize_osm
+
+    def row(name, src, i):
+        import json
+        tags = {"power": "plant"}
+        if src:
+            tags["plant:source"] = src
+        return {"name": name, "facility_type": "Power Plant", "latitude": 20.0 + i * 0.5, "longitude": 75.0,
+                "osm_id": f"way/{i}", "tags": json.dumps(tags)}
+
+    out = standardize_osm(pd.DataFrame([
+        row("Kudankulam", "nuclear", 1), row("BESS", "battery", 2), row("Husk plant", "biomass", 3),
+        row("Coal TPS", "coal", 4), row("Unknown", None, 5), row("Shyala Hydroelectric Plant", None, 6),
+        row("Mixed", "coal;biomass", 7),
+    ]))
+    assert set(out["name"]) == {"Husk plant", "Coal TPS", "Unknown", "Mixed"}
+    types = dict(zip(out["name"], out["facility_type"]))
+    assert types["Husk plant"] == "Biomass Power Plant" and types["Coal TPS"] == "Power Plant"
+    assert types["Mixed"] == "Power Plant"  # any thermal fuel keeps it matchable

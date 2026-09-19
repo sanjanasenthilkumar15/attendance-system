@@ -421,6 +421,26 @@ def fetch_osm_extra(bbox: Optional[dict] = None) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+_NON_THERMAL_SOURCES = {"nuclear", "battery", "solar", "wind", "hydro", "water", "geothermal", "tidal", "wave"}
+_BIOMASS_SOURCES = {"biomass", "biogas", "biofuel", "waste", "bagasse", "straw", "husk"}
+_HYDRO_NAME = ("hydro", "hydel", "hydroelectric")
+
+
+def _power_type(tags: dict, name: str, facility_type: str):
+    """Refine an OSM power plant's type from its fuel tag: None = cannot burn anything (drop),
+    'Biomass Power Plant' = crop-residue/waste fuel (kept, but not used for fire matching)."""
+    if facility_type not in ("Power Plant", "Power Generator"):
+        return facility_type
+    sources = {x.strip().lower() for x in str(tags.get("plant:source") or "").split(";") if x.strip()}
+    if sources and sources <= _NON_THERMAL_SOURCES:
+        return None
+    if sources and sources <= _BIOMASS_SOURCES:
+        return "Biomass Power Plant"
+    if any(k in (name or "").lower() for k in _HYDRO_NAME):
+        return None
+    return facility_type
+
+
 def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
     """Reshape fetch_osm_facilities()/bundle output to the unified facility schema."""
     from ingestion.facility_schema import empty_frame, finalize
@@ -433,9 +453,12 @@ def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
             tags = json.loads(r.get("tags") or "{}")
         except (TypeError, ValueError):
             tags = {}
+        ftype = _power_type(tags, r.get("name"), r.get("facility_type"))
+        if ftype is None:
+            continue  # nuclear / battery / hydro: no thermal signature
         rows.append({
             "name": r.get("name"),
-            "facility_type": r.get("facility_type"),
+            "facility_type": ftype,
             "capacity_mw": _parse_mw(tags.get("plant:output:electricity")),
             "fuel_type": tags.get("plant:source") or tags.get("product") or None,
             "status": None,
@@ -445,7 +468,7 @@ def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
             "longitude": r.get("longitude"),
             "source": "OSM",
             "source_id": r.get("osm_id"),
-            "is_flaring_site": r.get("facility_type") == "Gas Flare Site",
+            "is_flaring_site": ftype == "Gas Flare Site",
         })
     return finalize(pd.DataFrame(rows))
 
