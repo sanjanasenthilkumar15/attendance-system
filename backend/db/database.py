@@ -404,6 +404,34 @@ def ensure_facilities_v2(path: Path | None = None) -> int:
         return 0
 
 
+def merged_facility_source_counts() -> dict:
+    """How many merged facilities each source reported (a facility seen by two sources counts for both),
+    plus the total. Drives the dashboard's data-source status and the chatbot's answers."""
+    rows = get_facilities_v2()
+    out = {"GEM": 0, "OGIM": 0, "OSM": 0, "total": len(rows)}
+    for r in rows:
+        seen = {s.strip() for s in str(r.get("sources") or r.get("source") or "").split(",")}
+        out["GEM"] += any(s.startswith("GEM") for s in seen)
+        out["OGIM"] += "OGIM" in seen
+        out["OSM"] += "OSM" in seen
+    return out
+
+
+def report_merged_facility_sources() -> dict:
+    """Register GEM and OGIM in the source-status panel and describe OSM's role in the merged table,
+    so /health/sources (and Pyro) reflect where the facilities really come from."""
+    c = merged_facility_source_counts()
+    if not c["total"]:
+        return c
+    set_source_status("GEM trackers", "offline",
+                      f"{c['GEM']} plants and mines (power, oil & gas, steel, cement, coal) — merged snapshot",
+                      records=c["GEM"])
+    set_source_status("OGIM", "offline",
+                      f"{c['OGIM']} refineries, LNG terminals and flaring sites — merged snapshot",
+                      records=c["OGIM"])
+    return c
+
+
 def get_facilities_merged() -> list[dict]:
     """Rows for the map/API: the merged multi-source table when available, else the OSM-only table
     (normalised to the same keys)."""

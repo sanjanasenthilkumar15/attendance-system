@@ -423,3 +423,16 @@ def test_osm_power_plants_refined_by_fuel_tag():
     types = dict(zip(out["name"], out["facility_type"]))
     assert types["Husk plant"] == "Biomass Power Plant" and types["Coal TPS"] == "Power Plant"
     assert types["Mixed"] == "Power Plant"  # any thermal fuel keeps it matchable
+
+
+def test_merged_sources_reported_in_source_status(tmpdb):
+    tmpdb.replace_facilities_v2([
+        {**_row("Mundra TPS", "Coal Power Plant", 22.8, 69.5, "GEM_power"), "sources": "GEM_power,OSM"},
+        {**_row("Digboi Refinery", "Refinery", 27.39, 95.62, "OGIM"), "sources": "OGIM"},
+        {**_row("Gevra Coal Mine", "Coal Mine", 22.33, 82.54, "GEM_mines"), "sources": "GEM_mines"},
+        {**_row("Local Works", "Industrial Works", 20.0, 75.0, "OSM"), "sources": "OSM"},
+    ])
+    assert tmpdb.merged_facility_source_counts() == {"GEM": 2, "OGIM": 1, "OSM": 2, "total": 4}
+    tmpdb.report_merged_facility_sources()
+    st = {r["source"]: r for r in tmpdb.get_source_status()}
+    assert st["GEM trackers"]["records"] == 2 and st["OGIM"]["records"] == 1

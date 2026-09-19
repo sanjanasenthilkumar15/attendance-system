@@ -106,7 +106,14 @@ def _fetch_facilities(offline: bool) -> int:
         )
     if not df.empty:
         insert_facilities(df.to_dict("records"))
-    return len(df)
+
+    from db.database import report_merged_facility_sources
+
+    merged = report_merged_facility_sources()
+    if merged["total"]:
+        print(f"[Pipeline] Merged facility table: {merged['total']} facilities "
+              f"(GEM {merged['GEM']}, OGIM {merged['OGIM']}, OSM {merged['OSM']})")
+    return merged["total"] or len(df)
 
 
 def _fetch_hotspots(days: int, demo: bool, offline: bool) -> tuple[pd.DataFrame, str]:
