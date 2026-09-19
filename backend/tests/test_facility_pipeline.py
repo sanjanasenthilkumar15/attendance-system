@@ -211,3 +211,20 @@ def test_v2_roundtrip_and_classify_prefers_merged_with_fallback(tmpdb):
     merged = _resolve_facilities(fallback, True)
     assert merged.iloc[0]["name"] == "Mundra TPS" and "id" in merged.columns
     assert _resolve_facilities(fallback, False) is fallback         # opt-out keeps old path
+
+
+def test_identical_capacity_merges_despite_different_names():
+    df = _df(
+        _row("Hazira Power Plant", "Power Plant", 21.1600, 72.6800, "OSM", capacity_mw=515.0),
+        _row("Hazira (Essar) power station", "Gas Power Plant", 21.1650, 72.6850, "GEM_power", capacity_mw=515.0),
+    )
+    out = deduplicate_facilities(df)
+    assert len(out) == 1 and out.iloc[0]["source"] == "GEM_power"
+
+
+def test_same_capacity_but_clashing_names_not_merged():
+    df = _df(
+        _row("Kasaipalli Power Station", "Power Plant", 22.0, 82.0, "OSM", capacity_mw=500.0),
+        _row("Chakabura Power Station", "Power Plant", 22.01, 82.0, "GEM_power", capacity_mw=500.0),
+    )
+    assert len(deduplicate_facilities(df)) == 2

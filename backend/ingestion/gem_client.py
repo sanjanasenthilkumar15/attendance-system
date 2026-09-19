@@ -27,19 +27,21 @@ from ingestion.facility_schema import RAW_DIR, empty_frame, finalize, in_india_b
 
 logger = logging.getLogger(__name__)
 
-_POWER_GLOBS = ["*Integrated*Power*Tracker*", "*Global*Power*Tracker*"]
+_POWER_GLOBS = ["*Integrated*Power*", "*Global*Power*Tracker*"]
 _OILGAS_GLOBS = ["*Oil*Gas*Plant*Tracker*", "*Oil*and*Gas*Plant*"]
 
 _COL = {
     "country": ["Country/Area", "Country", "Country Area"],
-    "name": ["Plant name", "Project name", "Plant / Project name", "Unit name", "Name"],
+    "name": ["Plant / Project name", "Plant name", "Project name", "Unit name", "Name"],
     "capacity": ["Capacity (MW)", "Capacity(MW)", "Capacity MW", "Capacity"],
     "fuel": ["Fuel", "Fuel(s)", "Type", "Fuel type", "Fuel 1", "Fuel Type"],
     "status": ["Status", "Unit status"],
     "lat": ["Latitude", "Lat"],
     "lon": ["Longitude", "Lon", "Long"],
-    "state": ["Subnational unit (province, state)", "Subnational unit", "State/Province", "State", "Province"],
-    "district": ["Local area (taluk, district)", "Local area", "District"],
+    "state": ["Subnational unit (state, province)", "Subnational unit (province, state)", "Subnational unit",
+              "State/Province", "State", "Province"],
+    "district": ["Major area (prefecture, district)", "Local area (taluk, county)", "Local area (taluk, district)",
+                 "Local area", "District"],
     # plant-level id first (units of one plant share it), unit-level id as fallback
     "id": ["GEM location ID", "GEM plant ID", "Plant ID", "GEM unit/phase ID", "GEM unit ID", "Unit ID", "GEM ID"],
     "ptype": ["Plant type", "Facility type", "Plant Type", "Technology", "Type of plant", "Facility"],
@@ -55,6 +57,21 @@ _THERMAL_FUELS = {
     "oil": "Oil", "diesel": "Oil", "fuel oil": "Oil", "heavy fuel oil": "Oil", "naphtha": "Oil",
     "biomass": "Biomass", "bioenergy": "Biomass", "biogas": "Biomass", "waste": "Biomass",
 }
+
+
+# Statuses that describe a real, physical facility. Cancelled / shelved / announced /
+# pre-construction / retired plants don't exist (or no longer burn anything), and
+# would create phantom "on-facility" matches for the classifier.
+_KEEP_STATUS = ("operating", "construction", "mothballed")
+
+
+def _active_only(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
+    if not cols["status"]:
+        return df
+    st = df[cols["status"]].astype(str).str.strip().str.lower()
+    keep = st.str.startswith(_KEEP_STATUS)
+    logger.info("[GEM] %s: dropped %d cancelled/shelved/announced/retired rows", source, int((~keep).sum()))
+    return df[keep]
 
 
 def _find_file(globs: list[str], raw_dir: Path) -> Path | None:
@@ -135,6 +152,29 @@ def _plant_level(df: pd.DataFrame, cols: dict) -> pd.DataFrame:
     return df.groupby(group, sort=False, dropna=False).agg(agg).reset_index(drop=True)
 
 
+def _india_rows(path: Path, source: str) -> pd.DataFrame:
+    """India-only rows of the tracker's data sheet. Parsing the ~30 MB workbook takes ~90 s, so
+    the slice is cached (keyed on file size + mtime) under data/cache/gem/ (git-ignored)."""
+    st = path.stat()
+    cache = RAW_DIR.parent / "cache" / "gem" / f"{source}_{st.st_size}_{int(st.st_mtime)}.pkl"
+    if cache.exists():
+        logger.info("[GEM] %s: India slice from cache %s", source, cache.name)
+        return pd.read_pickle(cache)
+    raw = _read_data_sheet(path)
+    cols = _resolve(raw)
+    missing = [k for k in ("name", "lat", "lon", "country") if cols[k] is None]
+    if missing:
+        raise ValueError(f"required columns not found: {missing}; file has {list(raw.columns)[:40]}")
+    india = raw[raw[cols["country"]].astype(str).str.strip().str.lower() == "india"]
+    logger.info("[GEM] %s: %d of %d rows are India", source, len(india), len(raw))
+    try:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        india.to_pickle(cache)
+    except OSError as exc:  # cache is an optimisation only
+        logger.warning("[GEM] could not write cache: %s", exc)
+    return india
+
+
 def _load(globs, source: str, raw_dir: Path, map_rows) -> pd.DataFrame:
     path = _find_file(globs, raw_dir)
     if path is None:
@@ -145,13 +185,8 @@ def _load(globs, source: str, raw_dir: Path, map_rows) -> pd.DataFrame:
         )
         return empty_frame()
     try:
-        raw = _read_data_sheet(path)
-        cols = _resolve(raw)
-        missing = [k for k in ("name", "lat", "lon", "country") if cols[k] is None]
-        if missing:
-            raise ValueError(f"required columns not found: {missing}; file has {list(raw.columns)[:40]}")
-        india = raw[raw[cols["country"]].astype(str).str.strip().str.lower() == "india"]
-        logger.info("[GEM] %s: %d of %d rows are India", source, len(india), len(raw))
+        india = _india_rows(path, source)
+        cols = _resolve(india)
         if india.empty:
             return empty_frame()
         return in_india_bbox(finalize(map_rows(india, cols, source)))
@@ -162,6 +197,7 @@ def _load(globs, source: str, raw_dir: Path, map_rows) -> pd.DataFrame:
 
 def _map_power(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
     fuel_col = cols["fuel"]
+    df = _active_only(df, cols, source)
     df = df.assign(_fuel=df[fuel_col].map(_thermal_fuel) if fuel_col else None)
     dropped = int(df["_fuel"].isna().sum())
     df = df[df["_fuel"].notna()]
@@ -187,6 +223,9 @@ def _map_power(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
 
 
 def _map_oilgas(df: pd.DataFrame, cols: dict, source: str) -> pd.DataFrame:
+    df = _active_only(df, cols, source)
+    if df.empty:
+        return df
     df = _plant_level(df, cols)
     g = lambda k: df[cols[k]] if cols[k] else pd.Series([None] * len(df), index=df.index)  # noqa: E731
     types = [_oilgas_type(p, n, f) for p, n, f in zip(g("ptype"), g("name"), g("fuel"))]

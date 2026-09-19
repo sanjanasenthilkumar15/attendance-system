@@ -31,7 +31,8 @@ logger = logging.getLogger(__name__)
 
 _EARTH_R_KM = 6371.0
 _STOPWORDS = {"ltd", "limited", "pvt", "private", "the", "of", "and", "co", "corp", "corporation"}
-_ABBREV = {"tps": "thermal power station", "stps": "super thermal power station"}
+_ABBREV = {"tps": "thermal power station", "stps": "super thermal power station",
+           "powerplant": "power plant", "powerstation": "power station"}
 # Names that say nothing about identity (OSM falls back to the facility type as the name).
 _GENERIC_NAMES = {
     "", "nan", "none", "unnamed", "industrial zone", "industrial works", "works factory",
@@ -66,6 +67,10 @@ def normalize_name(name) -> str:
 
 def _is_generic(norm_name: str, facility_type) -> bool:
     return norm_name in _GENERIC_NAMES or norm_name == normalize_name(facility_type)
+
+
+def _same_capacity(a: float, b: float) -> bool:
+    return a > 0 and b > 0 and abs(a - b) / max(a, b) <= 0.02
 
 
 def _distinctive(norm_name: str) -> str:
@@ -122,6 +127,7 @@ def deduplicate_facilities(
     tree = cKDTree(xy)
 
     norms, generic, group = d["_norm"].tolist(), d["_generic"].tolist(), d["_group"].tolist()
+    caps = d["_cap"].tolist()
     reach = max(distance_threshold_km, LARGE_SITE_KM)
     keep = np.ones(len(d), dtype=bool)
     absorbed: dict[int, list[int]] = {}
@@ -146,7 +152,14 @@ def deduplicate_facilities(
                 and fuzz.token_set_ratio(norms[i], norms[j]) >= LARGE_SITE_SET_SCORE
                 and _names_match(norms[i], norms[j], 0)[0]
             )
-            if (near and same_name) or generic_match or large_match:
+            # Identical capacity (both known, within 2%) on the same kind of facility within reach is
+            # strong evidence of one plant even when the names differ ("Hazira Power Plant" 515 MW vs
+            # "Hazira (Essar) power station" 515 MW). The distinctive name parts must still not clash.
+            capacity_match = (
+                group[i] == group[j] and not generic[i] and not generic[j]
+                and _same_capacity(caps[i], caps[j]) and _names_match(norms[i], norms[j], 0)[0]
+            )
+            if (near and same_name) or generic_match or large_match or capacity_match:
                 keep[j] = False
                 absorbed.setdefault(i, []).append(j)
                 if return_matches:
