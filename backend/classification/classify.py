@@ -26,6 +26,7 @@ import pandas as pd
 from enrichment.landcover import get_land_cover
 from classification.model_store import load_bundle
 from classification.explain import explain_local
+from ingestion.facility_schema import classifier_group
 
 logger = logging.getLogger(__name__)
 
@@ -44,14 +45,20 @@ def classify_hotspots(
     hotspots_df: pd.DataFrame,
     facilities_df: pd.DataFrame,
     history_df: Optional[pd.DataFrame] = None,
+    use_merged: bool = True,
 ) -> pd.DataFrame:
-    """Classify a batch of hotspots; returns the frame with prediction columns added."""
+    """Classify a batch of hotspots; returns the frame with prediction columns added.
+
+    Nearest-facility lookups use the merged GEM+OGIM+OSM table
+    (industrial_facilities_v2) when it is populated; `facilities_df` (the
+    OSM-only list) is the fallback when it is empty or unavailable.
+    """
     if hotspots_df is None or hotspots_df.empty:
         logger.warning("[classify] no hotspots to classify")
         return hotspots_df
 
     bundle = load_bundle()
-    fac_tree, fac_meta = _build_facility_index(facilities_df)
+    fac_tree, fac_meta = _build_facility_index(_resolve_facilities(facilities_df, use_merged))
 
     rows = hotspots_df.reset_index(drop=True)
     results = [
@@ -69,6 +76,23 @@ def classify_hotspots(
         out["classification"].value_counts().to_dict(),
     )
     return out
+
+
+def _resolve_facilities(fallback_df: Optional[pd.DataFrame], use_merged: bool) -> Optional[pd.DataFrame]:
+    """Merged facility table if usable, else the OSM-only fallback."""
+    if use_merged:
+        try:
+            from db.database import get_facilities_v2
+
+            rows = get_facilities_v2()
+            if rows:
+                merged = pd.DataFrame(rows).rename(columns={"facility_id": "id"})
+                logger.info("[classify] nearest-facility source: merged v2 table (%d facilities)", len(merged))
+                return merged
+            logger.info("[classify] merged facility table empty — using OSM-only fallback")
+        except Exception as e:  # noqa: BLE001
+            logger.warning("[classify] merged facility table unavailable (%s) — using OSM-only fallback", e)
+    return fallback_df
 
 
 def _build_facility_index(facilities_df: Optional[pd.DataFrame]):
@@ -159,8 +183,11 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
 
     # ── Contextual overrides ──────────────────────────────────────────────
     fac_type = fac["type"]
+    # GEM/OGIM types ("Coal Power Plant", "Refinery", ...) are richer than the
+    # OSM-era strings the rules below were written for — rule on the group.
+    fac_group = classifier_group(fac_type)
     near_facility = dist_km < ON_SITE_KM                  # ~1.5 km
-    is_mining_site = fac_type in ("Mining",)
+    is_mining_site = fac_group in ("Mining",)
     override_reason = None
 
     # What a persistent thermal source ON this kind of facility is:
@@ -190,8 +217,8 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     #    thermal signature (flare / furnace / process heat / coal-seam) — not
     #    a crop fire, wildfire, or "mining" at a steel plant. Class it by the
     #    facility; the risk score keeps routine (low-FRP) ones at Low severity.
-    elif near_facility and fac_type in FACILITY_CLASS:
-        target = FACILITY_CLASS[fac_type]
+    elif near_facility and fac_group in FACILITY_CLASS:
+        target = FACILITY_CLASS[fac_group]
         if classification != target:
             classification, override_reason = target, "on-facility"
             confidence = max(confidence, 60.0)
@@ -220,7 +247,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         "very-high-frp": "sustained very-high FRP on non-vegetated ground",
         "on-facility": (
             f"thermal source at {fac['name']} ({fac_type}), {dist_km:.1f} km — "
-            f"{'flare / process heat' if fac_type in ('Oil & Gas', 'Chemical/Cement') else 'furnace / process heat'}"
+            f"{'flare / process heat' if fac_group in ('Oil & Gas', 'Chemical/Cement') else 'furnace / process heat'}"
             f"{'' if (recurring or frp >= 20) else '; faint, likely routine'}"
         ),
         "context-cropland": f"{dist_km:.0f} km from industry on cropland (ESA WorldCover) — crop-residue burning",

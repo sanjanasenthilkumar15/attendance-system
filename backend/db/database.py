@@ -115,6 +115,25 @@ CREATE TABLE IF NOT EXISTS industrial_facilities (
     created_at TEXT DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS industrial_facilities_v2 (
+    facility_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    facility_type TEXT NOT NULL,
+    capacity_mw REAL,
+    fuel_type TEXT,
+    status TEXT,
+    state TEXT,
+    district TEXT,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    geom_wkt TEXT NOT NULL,          -- SQLite has no GEOMETRY type; WKT until a PostGIS migration
+    source TEXT NOT NULL,            -- canonical record's source: GEM_power | GEM_oilgas | OGIM | OSM
+    source_id TEXT,
+    sources TEXT,                    -- every source that reported this facility (post-dedupe provenance)
+    is_flaring_site INTEGER DEFAULT 0,
+    last_updated TEXT DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS clusters (
     cluster_id INTEGER PRIMARY KEY,
     center_lat REAL,
@@ -179,6 +198,8 @@ _INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_hotspots_cluster ON hotspots(cluster_id)",
     "CREATE INDEX IF NOT EXISTS idx_hotspots_severity ON hotspots(severity)",
     "CREATE INDEX IF NOT EXISTS idx_facilities_ll ON industrial_facilities(latitude, longitude)",
+    "CREATE INDEX IF NOT EXISTS idx_facilities_v2_ll ON industrial_facilities_v2(latitude, longitude)",
+    "CREATE INDEX IF NOT EXISTS idx_facilities_v2_state ON industrial_facilities_v2(state)",
 ]
 
 
@@ -284,6 +305,63 @@ def get_facilities(limit: int = 5000) -> list[dict]:
             "SELECT * FROM industrial_facilities LIMIT ?", (limit,)
         ).fetchall()
         return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def replace_facilities_v2(records: list[dict]) -> int:
+    """Atomically replace industrial_facilities_v2 with a freshly merged set."""
+    import math
+
+    def _clean(v):
+        return None if isinstance(v, float) and math.isnan(v) else v
+
+    rows = []
+    for r in records:
+        lat, lon = float(r["latitude"]), float(r["longitude"])
+        name = (r.get("name") or "").strip() or f"{r['facility_type']} ({r['source']}:{r.get('source_id') or '?'})"
+        rows.append({
+            "name": name, "facility_type": r["facility_type"],
+            "capacity_mw": _clean(r.get("capacity_mw")), "fuel_type": _clean(r.get("fuel_type")),
+            "status": _clean(r.get("status")), "state": _clean(r.get("state")),
+            "district": _clean(r.get("district")), "latitude": lat, "longitude": lon,
+            "geom_wkt": f"POINT({lon} {lat})", "source": r["source"],
+            "source_id": None if _clean(r.get("source_id")) is None else str(r["source_id"]),
+            "sources": r.get("sources") or r["source"],
+            "is_flaring_site": int(bool(r.get("is_flaring_site"))), "last_updated": _utcnow(),
+        })
+    conn = get_connection()
+    try:
+        with conn:  # one transaction: readers never see an empty/half-written table
+            conn.execute("DELETE FROM industrial_facilities_v2")
+            conn.executemany(
+                """
+                INSERT INTO industrial_facilities_v2
+                    (name, facility_type, capacity_mw, fuel_type, status, state, district,
+                     latitude, longitude, geom_wkt, source, source_id, sources,
+                     is_flaring_site, last_updated)
+                VALUES
+                    (:name, :facility_type, :capacity_mw, :fuel_type, :status, :state, :district,
+                     :latitude, :longitude, :geom_wkt, :source, :source_id, :sources,
+                     :is_flaring_site, :last_updated)
+                """,
+                rows,
+            )
+        return len(rows)
+    finally:
+        conn.close()
+
+
+def get_facilities_v2(limit: int = 50000) -> list[dict]:
+    """Merged facilities; [] if the table is missing or empty (caller falls back to OSM-only)."""
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM industrial_facilities_v2 LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    except sqlite3.OperationalError:
+        return []
     finally:
         conn.close()
 

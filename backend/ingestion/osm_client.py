@@ -318,3 +318,55 @@ def _seed_facilities() -> pd.DataFrame:
         f["tags"] = json.dumps({"name": f["name"], "facility_type": f["facility_type"]})
         f["geom_wkt"] = f"POINT({f['longitude']} {f['latitude']})"
     return pd.DataFrame(facilities)
+
+
+# ── Unified-schema wrapper ───────────────────────────────────────────────────
+# Existing query logic above is untouched; this only reshapes its output to the
+# columns shared with the GEM / OGIM sources (see ingestion/facility_schema.py).
+
+def _parse_mw(value) -> Optional[float]:
+    """'1320 MW' / '2.4 GW' / '600' -> MW as float (None if unparseable)."""
+    import re
+
+    m = re.match(r"\s*([\d.,]+)\s*(kw|mw|gw)?", str(value or ""), re.I)
+    if not m:
+        return None
+    try:
+        num = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    return num * {"kw": 0.001, "gw": 1000.0}.get((m.group(2) or "mw").lower(), 1.0)
+
+
+def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
+    """Reshape fetch_osm_facilities()/bundle output to the unified facility schema."""
+    from ingestion.facility_schema import empty_frame, finalize
+
+    if df is None or df.empty:
+        return empty_frame()
+    rows = []
+    for r in df.to_dict("records"):
+        try:
+            tags = json.loads(r.get("tags") or "{}")
+        except (TypeError, ValueError):
+            tags = {}
+        rows.append({
+            "name": r.get("name"),
+            "facility_type": r.get("facility_type"),
+            "capacity_mw": _parse_mw(tags.get("plant:output:electricity")),
+            "fuel_type": tags.get("plant:source") or tags.get("product") or None,
+            "status": None,
+            "state": tags.get("addr:state") or tags.get("is_in:state"),
+            "district": tags.get("addr:district") or tags.get("is_in:district"),
+            "latitude": r.get("latitude"),
+            "longitude": r.get("longitude"),
+            "source": "OSM",
+            "source_id": r.get("osm_id"),
+            "is_flaring_site": False,
+        })
+    return finalize(pd.DataFrame(rows))
+
+
+def load_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
+    """Live OSM (falls back to the curated seed list on Overpass failure) in the unified schema."""
+    return standardize_osm(fetch_osm_facilities(bbox))

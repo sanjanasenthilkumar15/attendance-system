@@ -27,6 +27,12 @@ pystac-client==0.7.7
 planetary-computer==1.0.0
 rasterio==1.3.10
 
+# ═════════ Multi-source facility merge (GEM + OGIM + OSM) ═════════
+rapidfuzz>=3.9.0          # fuzzy name matching (thefuzz-compatible API, faster)
+xlrd>=2.0.1               # GEM .xls trackers
+openpyxl>=3.1.2           # GEM .xlsx trackers (newer releases)
+earthengine-api>=0.1.400  # OGIM via Google Earth Engine (needs `earthengine authenticate`)
+
 # ═══════════════════ Gemini LLM layer ════════════════════
 google-genai>=1.0.0
 

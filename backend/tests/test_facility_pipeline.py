@@ -1,0 +1,213 @@
+"""Tests for the GEM + OGIM + OSM facility merge. GEM/OGIM inputs are SYNTHETIC fixtures
+shaped like the real files (real downloads/auth aren't available in CI)."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from ingestion.facility_merge import deduplicate_facilities  # noqa: E402
+from ingestion.facility_schema import UNIFIED_COLUMNS, classifier_group  # noqa: E402
+
+
+def _row(name, ftype, lat, lon, source, **kw):
+    r = dict(name=name, facility_type=ftype, capacity_mw=None, fuel_type=None, status=None, state=None,
+             district=None, latitude=lat, longitude=lon, source=source, source_id=f"{source}-{name}",
+             is_flaring_site=False)
+    r.update(kw)
+    return r
+
+
+def _df(*rows):
+    return pd.DataFrame(rows, columns=UNIFIED_COLUMNS)
+
+
+# ── dedupe ───────────────────────────────────────────────────────────────────
+def test_cross_source_duplicate_keeps_gem_and_provenance():
+    df = _df(
+        _row("Reliance Jamnagar Refinery", "Oil & Gas", 22.3400, 69.8500, "OSM"),
+        _row("Jamnagar Refinery (Reliance)", "Refinery", 22.3450, 69.8520, "GEM_oilgas", capacity_mw=1240.0),
+    )
+    out = deduplicate_facilities(df)
+    assert len(out) == 1
+    r = out.iloc[0]
+    assert r["source"] == "GEM_oilgas" and r["sources"] == "GEM_oilgas,OSM" and r["n_merged"] == 2
+
+
+def test_result_independent_of_input_order():
+    rows = [
+        _row("Vadinar Refinery Nayara", "Oil & Gas", 22.47, 69.71, "OSM"),
+        _row("Nayara Vadinar Refinery", "Refinery", 22.47, 69.712, "GEM_oilgas"),
+        _row("Nayara Vadinar Refinery", "Refinery", 22.471, 69.711, "OGIM"),
+    ]
+    a = deduplicate_facilities(_df(*rows))
+    b = deduplicate_facilities(_df(*rows[::-1]))
+    assert len(a) == len(b) == 1 and a.iloc[0]["source"] == b.iloc[0]["source"] == "GEM_oilgas"
+
+
+def test_distinct_neighbouring_plants_not_merged():
+    # shares only "power station"; ~0.8 km apart
+    df = _df(
+        _row("Kasaipalli Power Station", "Power Plant", 22.0000, 82.0000, "OSM"),
+        _row("Chakabura Power Station", "Power Plant", 22.0070, 82.0000, "OSM"),
+    )
+    assert len(deduplicate_facilities(df)) == 2
+
+
+def test_same_name_far_apart_not_merged():
+    df = _df(
+        _row("Tata Power Plant", "Power Plant", 19.0, 72.8, "OSM"),
+        _row("Tata Power Plant", "Power Plant", 22.8, 86.2, "GEM_power"),
+    )
+    assert len(deduplicate_facilities(df)) == 2
+
+
+def test_flaring_flag_survives_merge():
+    df = _df(
+        _row("Hazira Gas Plant", "Gas Plant", 21.11, 72.63, "GEM_oilgas"),
+        _row("Hazira Gas Plant", "Gas Flare Site", 21.112, 72.631, "OGIM", is_flaring_site=True),
+    )
+    out = deduplicate_facilities(df)
+    assert len(out) == 1 and bool(out.iloc[0]["is_flaring_site"]) is True
+
+
+def test_unnamed_flare_merges_only_with_same_group_neighbour():
+    df = _df(
+        _row("Digboi Refinery", "Refinery", 27.39, 95.62, "GEM_oilgas"),
+        _row("", "Gas Flare Site", 27.392, 95.621, "OGIM", is_flaring_site=True),
+        _row("Some Coal Plant", "Coal Power Plant", 27.391, 95.622, "GEM_power"),
+    )
+    out = deduplicate_facilities(df)
+    assert set(out["name"]) == {"Digboi Refinery", "Some Coal Plant"}
+    assert bool(out.set_index("name").loc["Digboi Refinery", "is_flaring_site"]) is True
+
+
+def test_non_latin_names_are_not_treated_as_blank():
+    df = _df(
+        _row("ရေနံတွင်း", "Oil & Gas", 20.0, 95.0, "OSM"),
+        _row("Refinery Alpha", "Oil & Gas", 20.001, 95.0, "OSM"),
+    )
+    assert len(deduplicate_facilities(df)) == 2
+
+
+def test_classifier_group_maps_new_types():
+    assert classifier_group("Coal Power Plant") == "Power Plant"
+    assert classifier_group("Refinery") == "Oil & Gas"
+    assert classifier_group("Gas Flare Site") == "Oil & Gas"
+    assert classifier_group("Steel Plant") == "Steel Plant"
+
+
+# ── GEM ──────────────────────────────────────────────────────────────────────
+def _write_gem(path, rows, header_row=2, sheet="Power facilities"):
+    with pd.ExcelWriter(path) as xw:
+        pd.DataFrame({"a": ["About"]}).to_excel(xw, sheet_name="About", index=False)
+        body = pd.DataFrame(rows)
+        pad = pd.DataFrame([[None] * len(body.columns)] * header_row)
+        pd.concat([pad, pd.DataFrame([body.columns], columns=body.columns), body]).to_excel(
+            xw, sheet_name=sheet, index=False, header=False)
+
+
+def test_gem_power_column_detection_filters_and_aggregates(tmp_path):
+    from ingestion.gem_client import load_gem_power
+
+    _write_gem(tmp_path / "Global-Integrated-Power-Tracker-2026.xlsx", [
+        {"Country/Area": "India", "Plant name": "Mundra", "Capacity (MW)": 800, "Type": "coal", "Status": "operating",
+         "Latitude": 22.82, "Longitude": 69.53, "GEM location ID": "L1", "GEM unit/phase ID": "U1",
+         "Subnational unit (province, state)": "Gujarat"},
+        {"Country/Area": "India", "Plant name": "Mundra", "Capacity (MW)": 800, "Type": "coal", "Status": "operating",
+         "Latitude": 22.82, "Longitude": 69.53, "GEM location ID": "L1", "GEM unit/phase ID": "U2",
+         "Subnational unit (province, state)": "Gujarat"},
+        {"Country/Area": "India", "Plant name": "Charanka", "Capacity (MW)": 600, "Type": "solar", "Status": "operating",
+         "Latitude": 23.9, "Longitude": 71.2, "GEM location ID": "L2", "GEM unit/phase ID": "U3"},
+        {"Country/Area": "Pakistan", "Plant name": "Guddu", "Capacity (MW)": 900, "Type": "oil/gas", "Status": "operating",
+         "Latitude": 28.4, "Longitude": 69.7, "GEM location ID": "L3", "GEM unit/phase ID": "U4"},
+    ])
+    out = load_gem_power(tmp_path)
+    assert len(out) == 1  # solar dropped, Pakistan dropped, 2 units -> 1 plant
+    r = out.iloc[0]
+    assert (r["name"], r["facility_type"], r["capacity_mw"], r["source"], r["source_id"], r["state"]) == \
+           ("Mundra", "Coal Power Plant", 1600.0, "GEM_power", "L1", "Gujarat")
+    assert list(out.columns) == UNIFIED_COLUMNS
+
+
+def test_gem_missing_file_returns_empty_and_logs_error(tmp_path, caplog):
+    from ingestion.gem_client import load_gem_facilities
+
+    with caplog.at_level("ERROR"):
+        out = load_gem_facilities(tmp_path)
+    assert out.empty and list(out.columns) == UNIFIED_COLUMNS
+    assert "SKIPPED" in caplog.text
+
+
+def test_gem_oilgas_refinery_type_from_plant_type_column(tmp_path):
+    from ingestion.gem_client import load_gem_oilgas
+
+    _write_gem(tmp_path / "Global-Oil-and-Gas-Plant-Tracker-2026.xlsx", [
+        {"Country": "India", "Plant name": "Jamnagar", "Plant type": "Refinery", "Capacity (MW)": None, "Fuel": "oil",
+         "Status": "operating", "Latitude": 22.34, "Longitude": 69.85, "GEM location ID": "G1"},
+    ])
+    out = load_gem_oilgas(tmp_path)
+    assert out.iloc[0]["facility_type"] == "Refinery" and out.iloc[0]["source"] == "GEM_oilgas"
+
+
+# ── OGIM ─────────────────────────────────────────────────────────────────────
+def test_ogim_maps_flaring_layer_and_drops_foreign():
+    from ingestion.ogim_client import _to_frame
+
+    feats = [
+        {"geometry": {"type": "Point", "coordinates": [69.8, 22.3]},
+         "properties": {"OGIM_ID": 1, "COUNTRY": "India", "STATE_PROV": "GUJARAT", "FAC_NAME": ""}},
+        {"geometry": {"type": "Point", "coordinates": [90.4, 23.8]},
+         "properties": {"OGIM_ID": 2, "COUNTRY": "Bangladesh"}},
+    ]
+    out = _to_frame(feats, "flaring", "Gas Flare Site", True)
+    assert len(out) == 1
+    r = out.iloc[0]
+    assert r["facility_type"] == "Gas Flare Site" and bool(r["is_flaring_site"]) and r["source"] == "OGIM"
+
+
+def test_ogim_auth_failure_is_loud_and_isolated(monkeypatch, caplog):
+    import ingestion.ogim_client as og
+
+    def boom():
+        raise og.OGIMAuthError("earthengine authenticate needed")
+
+    monkeypatch.setattr(og, "init_earth_engine", boom)
+    with caplog.at_level("ERROR"):
+        assert og.load_ogim_facilities().empty
+    assert "SKIPPED" in caplog.text
+    with pytest.raises(og.OGIMAuthError):
+        og.load_ogim_facilities(strict=True)
+
+
+# ── OSM wrapper ──────────────────────────────────────────────────────────────
+def test_osm_standardize_shape():
+    from ingestion.osm_client import _seed_facilities, standardize_osm
+
+    out = standardize_osm(_seed_facilities())
+    assert list(out.columns) == UNIFIED_COLUMNS and (out["source"] == "OSM").all() and len(out) > 50
+
+
+# ── DB + classify wiring ─────────────────────────────────────────────────────
+@pytest.fixture
+def tmpdb(tmp_path, monkeypatch):
+    from db import database
+
+    monkeypatch.setattr(database, "DB_PATH", tmp_path / "t.db")
+    database.init_db()
+    return database
+
+
+def test_v2_roundtrip_and_classify_prefers_merged_with_fallback(tmpdb):
+    from classification.classify import _resolve_facilities
+
+    fallback = pd.DataFrame([{"id": 1, "name": "legacy", "facility_type": "Oil & Gas", "latitude": 1.0, "longitude": 1.0}])
+    assert _resolve_facilities(fallback, True) is fallback          # v2 empty -> OSM-only fallback
+    n = tmpdb.replace_facilities_v2([{**_row("Mundra TPS", "Coal Power Plant", 22.8, 69.5, "GEM_power"),
+                                      "state": "Gujarat", "sources": "GEM_power"}])
+    assert n == 1
+    merged = _resolve_facilities(fallback, True)
+    assert merged.iloc[0]["name"] == "Mundra TPS" and "id" in merged.columns
+    assert _resolve_facilities(fallback, False) is fallback         # opt-out keeps old path

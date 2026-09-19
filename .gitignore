@@ -21,6 +21,9 @@ ENV/
 *.db-wal
 *.db-shm
 
+# GEM tracker downloads (licensed, form-gated) - place manually in backend/data/raw/
+backend/data/raw/
+
 # ─── Runtime caches / logs / models ───────────────────────
 backend/data/cache/
 backend/models/*.pkl
