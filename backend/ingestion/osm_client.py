@@ -214,7 +214,7 @@ def _classify_facility(tags: dict) -> str:
 _SEED_FACILITIES: list[tuple[str, str, float, float]] = [
     # ── Refineries & oil/gas ────────────────────────────────────────────────
     ("Reliance Jamnagar Refinery", "Oil & Gas", 22.3400, 69.8500),
-    ("Nayara (Vadinar) Refinery", "Oil & Gas", 22.4700, 69.7100),
+    ("Nayara (Vadinar) Refinery", "Oil & Gas", 22.3822, 69.7189),  # was 22.47,69.71 (~10 km off); OSM way centre
     ("IOCL Koyali Refinery (Gujarat)", "Oil & Gas", 22.3600, 73.1500),
     ("IOCL Mathura Refinery", "Oil & Gas", 27.4700, 77.6000),
     ("IOCL Panipat Refinery & Petrochem", "Oil & Gas", 29.3600, 76.9800),
@@ -338,6 +338,84 @@ def _parse_mw(value) -> Optional[float]:
     return num * {"kw": 0.001, "gw": 1000.0}.get((m.group(2) or "mw").lower(), 1.0)
 
 
+# Extra hazardous-industry coverage (steel/cement/chemical/fertilizer/metal works, flare stacks, oil &
+# gas storage tanks). Kept separate so the original query above is untouched; a failure here never
+# loses the primary OSM results.
+_EXTRA_PRODUCTS = (
+    "cement|clinker|steel|iron|sponge|coke|ferro|chemical|fertili|urea|petrochem|plastic|pesticide|"
+    "paper|pulp|distill|alcohol|aluminium|alumina|copper|zinc"
+)
+
+
+def build_extra_query(bbox: dict, timeout: int = 90) -> str:
+    bb = f"{bbox['south']},{bbox['west']},{bbox['north']},{bbox['east']}"
+    clauses = [
+        f'nwr["man_made"="works"]["product"~"{_EXTRA_PRODUCTS}"]',
+        'nwr["man_made"="flare"]',
+        'nwr["man_made"="storage_tank"]["content"~"oil|gas|petroleum|fuel|lpg|crude"]',
+    ]
+    return f"[out:json][timeout:{timeout}];(" + "".join(f"{c}({bb});" for c in clauses) + ");out center tags;"
+
+
+def _classify_extra(tags: dict) -> str:
+    product = (tags.get("product") or "").lower()
+    if tags.get("man_made") == "flare":
+        return "Gas Flare Site"
+    if tags.get("man_made") == "storage_tank":
+        return "Oil & Gas"
+    if any(k in product for k in ("steel", "iron", "sponge", "coke", "ferro")):
+        return "Steel Plant"
+    if any(k in product for k in ("aluminium", "alumina", "copper", "zinc")):
+        return "Aluminium Smelter"
+    if any(k in product for k in ("cement", "clinker", "chemical", "fertili", "urea", "petrochem", "plastic", "pesticide")):
+        return "Chemical/Cement"
+    return "Industrial Works"
+
+
+def fetch_osm_extra(bbox: Optional[dict] = None) -> pd.DataFrame:
+    """Steel/cement/chemical/metal works, flare stacks and oil-gas storage tanks (raw OSM shape)."""
+    bbox = bbox or {"west": 67.0, "south": 6.5, "east": 97.5, "north": 37.5}
+    query = build_extra_query(bbox)
+    try:
+        from common.http import get_session
+
+        session = get_session()
+    except Exception:  # noqa: BLE001
+        session = requests
+    data = None
+    for attempt in range(2):
+        for endpoint in (OVERPASS_URL, "https://overpass.kumi.systems/api/interpreter"):
+            try:
+                r = session.post(endpoint, data={"data": query}, timeout=OVERPASS_TIMEOUT + 60)
+                r.raise_for_status()
+                data = r.json()
+                break
+            except Exception as e:  # noqa: BLE001
+                logger.warning("[OSM-extra] %s failed: %s", endpoint, e)
+        if data is not None:
+            break
+        time.sleep(8)  # Overpass rate-limits bursts
+    if data is None:
+        logger.error("[OSM-extra] all endpoints failed - extra industries SKIPPED")
+        return pd.DataFrame()
+    records = []
+    for el in data.get("elements", []):
+        tags = el.get("tags", {})
+        c = el if el["type"] == "node" else el.get("center", {})
+        lat, lon = c.get("lat"), c.get("lon")
+        if lat is None or lon is None:
+            continue
+        ftype = _classify_extra(tags)
+        records.append({
+            "name": tags.get("name") or tags.get("operator") or ftype,
+            "facility_type": ftype, "latitude": float(lat), "longitude": float(lon),
+            "osm_id": f"{el['type']}/{el['id']}", "tags": json.dumps(tags),
+            "geom_wkt": f"POINT({lon} {lat})",
+        })
+    print(f"[OSM-extra] {len(records)} extra industrial features")
+    return pd.DataFrame(records)
+
+
 def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
     """Reshape fetch_osm_facilities()/bundle output to the unified facility schema."""
     from ingestion.facility_schema import empty_frame, finalize
@@ -362,11 +440,15 @@ def standardize_osm(df: pd.DataFrame) -> pd.DataFrame:
             "longitude": r.get("longitude"),
             "source": "OSM",
             "source_id": r.get("osm_id"),
-            "is_flaring_site": False,
+            "is_flaring_site": r.get("facility_type") == "Gas Flare Site",
         })
     return finalize(pd.DataFrame(rows))
 
 
 def load_osm_facilities(bbox: Optional[dict] = None) -> pd.DataFrame:
     """Live OSM (falls back to the curated seed list on Overpass failure) in the unified schema."""
-    return standardize_osm(fetch_osm_facilities(bbox))
+    base = fetch_osm_facilities(bbox)
+    extra = fetch_osm_extra(bbox)
+    if not extra.empty:
+        base = pd.concat([base, extra], ignore_index=True).drop_duplicates(subset=["osm_id"])
+    return standardize_osm(base)

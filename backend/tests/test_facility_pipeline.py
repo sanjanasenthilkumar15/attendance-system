@@ -228,3 +228,44 @@ def test_same_capacity_but_clashing_names_not_merged():
         _row("Chakabura Power Station", "Power Plant", 22.01, 82.0, "GEM_power", capacity_mw=500.0),
     )
     assert len(deduplicate_facilities(df)) == 2
+
+
+# ── review-driven improvements ───────────────────────────────────────────────
+def test_on_site_radius_scales_with_capacity():
+    from ingestion.facility_schema import on_site_radius_km
+
+    assert on_site_radius_km(None) == on_site_radius_km(0) == on_site_radius_km("x") == 1.5
+    assert on_site_radius_km(100) == 1.5
+    assert 2.0 < on_site_radius_km(500) < 2.2
+    assert on_site_radius_km(4760) == 4.0  # capped
+
+
+def test_biomass_plants_excluded_from_matching_but_kept_in_table(tmpdb):
+    from classification.classify import _resolve_facilities
+
+    tmpdb.replace_facilities_v2([
+        {**_row("Khajuri Biomass power station", "Biomass Power Plant", 21.7, 82.2, "GEM_power"), "sources": "GEM_power"},
+        {**_row("Korba STPS", "Coal Power Plant", 22.37, 82.68, "GEM_power"), "sources": "GEM_power"},
+    ])
+    assert len(tmpdb.get_facilities_v2()) == 2
+    used = _resolve_facilities(pd.DataFrame(), True)
+    assert list(used["name"]) == ["Korba STPS"]
+
+
+def test_operator_aliases_merge_renamed_refinery():
+    df = _df(
+        _row("Nayara Energy Vadinar Refinery", "Oil & Gas", 22.3822, 69.7189, "OSM"),
+        _row("Essar Vadinar Refinery", "Refinery", 22.3830, 69.7195, "OGIM"),
+    )
+    assert len(deduplicate_facilities(df)) == 1
+
+
+def test_osm_extra_classification_and_flare_flag():
+    from ingestion.osm_client import _classify_extra, standardize_osm
+
+    assert _classify_extra({"man_made": "works", "product": "cement"}) == "Chemical/Cement"
+    assert _classify_extra({"man_made": "works", "product": "sponge_iron"}) == "Steel Plant"
+    assert _classify_extra({"man_made": "storage_tank", "content": "oil"}) == "Oil & Gas"
+    out = standardize_osm(pd.DataFrame([{"name": "Flare", "facility_type": "Gas Flare Site", "latitude": 22.0,
+                                          "longitude": 70.0, "osm_id": "node/1", "tags": "{}"}]))
+    assert bool(out.iloc[0]["is_flaring_site"]) is True

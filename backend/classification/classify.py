@@ -18,6 +18,7 @@ every prediction carries a local, per-detection explanation (classification/expl
 from __future__ import annotations
 
 import logging
+import os
 from typing import Optional
 
 import numpy as np
@@ -26,7 +27,7 @@ import pandas as pd
 from enrichment.landcover import get_land_cover
 from classification.model_store import load_bundle
 from classification.explain import explain_local
-from ingestion.facility_schema import classifier_group
+from ingestion.facility_schema import NON_MATCHING_TYPES, classifier_group, on_site_radius_km
 
 logger = logging.getLogger(__name__)
 
@@ -45,14 +46,17 @@ def classify_hotspots(
     hotspots_df: pd.DataFrame,
     facilities_df: pd.DataFrame,
     history_df: Optional[pd.DataFrame] = None,
-    use_merged: bool = True,
+    use_merged: Optional[bool] = None,
 ) -> pd.DataFrame:
     """Classify a batch of hotspots; returns the frame with prediction columns added.
 
     Nearest-facility lookups use the merged GEM+OGIM+OSM table
     (industrial_facilities_v2) when it is populated; `facilities_df` (the
-    OSM-only list) is the fallback when it is empty or unavailable.
+    OSM-only list) is the fallback when it is empty or unavailable. Set the environment
+    variable USE_MERGED_FACILITIES=0 to force the OSM-only path (e.g. for A/B validation).
     """
+    if use_merged is None:
+        use_merged = os.getenv("USE_MERGED_FACILITIES", "1").strip().lower() not in ("0", "false", "no", "off")
     if hotspots_df is None or hotspots_df.empty:
         logger.warning("[classify] no hotspots to classify")
         return hotspots_df
@@ -87,7 +91,10 @@ def _resolve_facilities(fallback_df: Optional[pd.DataFrame], use_merged: bool) -
             rows = get_facilities_v2()
             if rows:
                 merged = pd.DataFrame(rows).rename(columns={"facility_id": "id"})
-                logger.info("[classify] nearest-facility source: merged v2 table (%d facilities)", len(merged))
+                skip = merged["facility_type"].isin(NON_MATCHING_TYPES)
+                merged = merged[~skip].reset_index(drop=True)
+                logger.info("[classify] nearest-facility source: merged v2 table (%d facilities, %d biomass excluded)",
+                            len(merged), int(skip.sum()))
                 return merged
             logger.info("[classify] merged facility table empty — using OSM-only fallback")
         except Exception as e:  # noqa: BLE001
@@ -123,6 +130,7 @@ def _nearest_facility(tree, meta, lat: float, lon: float) -> dict:
         "name": str(fac.get("name") or "Unknown"),
         "type": str(fac.get("facility_type") or "Unknown"),
         "dist_km": float(dist[0][0]) * _EARTH_RADIUS_KM,
+        "capacity_mw": fac.get("capacity_mw"),
     }
 
 
@@ -186,7 +194,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     # GEM/OGIM types ("Coal Power Plant", "Refinery", ...) are richer than the
     # OSM-era strings the rules below were written for — rule on the group.
     fac_group = classifier_group(fac_type)
-    near_facility = dist_km < ON_SITE_KM                  # ~1.5 km
+    near_facility = dist_km < on_site_radius_km(fac.get("capacity_mw"), ON_SITE_KM)  # 1.5 km, larger for big plants
     is_mining_site = fac_group in ("Mining",)
     override_reason = None
 

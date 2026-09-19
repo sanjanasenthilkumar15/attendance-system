@@ -30,6 +30,11 @@ from ingestion.facility_schema import (
 logger = logging.getLogger(__name__)
 
 _EARTH_R_KM = 6371.0
+# Same company under a different name/acronym (facts, not fuzzy guesses).
+_ALIASES = {
+    "nayara": "essar", "iocl": "indian oil", "ioc": "indian oil", "bpcl": "bharat petroleum",
+    "hpcl": "hindustan petroleum", "cpcl": "chennai petroleum",
+}
 _STOPWORDS = {"ltd", "limited", "pvt", "private", "the", "of", "and", "co", "corp", "corporation"}
 _ABBREV = {"tps": "thermal power station", "stps": "super thermal power station",
            "powerplant": "power plant", "powerstation": "power station"}
@@ -61,7 +66,7 @@ def normalize_name(name) -> str:
     for t in s.split():
         if t in _STOPWORDS:
             continue
-        tokens.extend(_ABBREV.get(t, t).split())
+        tokens.extend((_ALIASES.get(t) or _ABBREV.get(t, t)).split())
     return " ".join(tokens)
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -53,6 +54,27 @@ def classifier_group(facility_type: str | None) -> str:
         if needle in t:
             return group
     return facility_type or "Unknown"
+
+
+# Kept in the table (for the record / dashboards) but NOT used for nearest-facility matching:
+# biomass plants burn crop residue in farmland, so a burn beside one is more likely an
+# agricultural fire than an industrial one and would wrongly trigger the on-facility rule.
+NON_MATCHING_TYPES = {"Biomass Power Plant"}
+
+
+def on_site_radius_km(capacity_mw, base: float = 1.5, max_km: float = 4.0) -> float:
+    """How far from a facility's point a detection still counts as "on" the site.
+
+    A single lat/lon stands in for a whole complex, and big plants span several km, so the
+    radius grows with known capacity: 100 MW -> 1.5 km, 500 MW -> 2.1, 1 GW -> 2.6, capped at 4 km.
+    Unknown capacity keeps the original fixed 1.5 km."""
+    try:
+        cap = float(capacity_mw)
+    except (TypeError, ValueError):
+        return base
+    if not cap > 0:
+        return base
+    return min(max_km, max(base, 1.0 + 0.5 * (cap / 100.0) ** 0.5))
 
 
 def empty_frame() -> pd.DataFrame:
@@ -115,9 +137,10 @@ def normalize_state(value) -> str | None:
     s = str(value).strip()
     if s.lower() in ("", "n/a", "na", "nan", "none", "null", "unknown"):
         return None
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
     if s.isupper():  # OGIM ships states in capitals
         s = s.title().replace(" And ", " and ")
-    s = s.replace("&", "and")
+    s = s.replace("&", "and").replace(" Islands", "")
     return _STATE_RENAMES.get(s, s)
 
 
