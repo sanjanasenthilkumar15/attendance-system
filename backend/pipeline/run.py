@@ -79,7 +79,10 @@ def _load_offline_caches() -> None:
 # ── Stages ──────────────────────────────────────────────────────────────────
 
 def _fetch_facilities(offline: bool) -> int:
+    from db.database import ensure_facilities_v2
     from ingestion.osm_client import _seed_facilities, fetch_osm_facilities
+
+    ensure_facilities_v2()  # fresh clone / container: load the committed merged-facility snapshot
 
     if offline:
         bundle = settings.offline_dir / "facilities.json"

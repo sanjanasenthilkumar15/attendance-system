@@ -358,6 +358,66 @@ def replace_facilities_v2(records: list[dict]) -> int:
         conn.close()
 
 
+FACILITIES_V2_SNAPSHOT = Path(__file__).parent.parent / "data" / "offline" / "facilities_v2.json"
+_SNAPSHOT_ATTRIBUTION = (
+    "Merged from Global Energy Monitor trackers (CC BY 4.0, globalenergymonitor.org), OGIM v2.7 "
+    "(Environmental Defense Fund, CC BY 4.0, via Google Earth Engine community catalog), OpenStreetMap "
+    "(c) OpenStreetMap contributors, ODbL, and geoBoundaries state boundaries (CC BY 4.0)."
+)
+
+
+def export_facilities_v2_snapshot(path: Path | None = None) -> int:
+    """Write industrial_facilities_v2 to a committed JSON snapshot so a fresh clone / container has it."""
+    import json
+
+    path = Path(path or FACILITIES_V2_SNAPSHOT)
+    drop = {"facility_id", "geom_wkt", "last_updated"}
+    rows = [{k: v for k, v in r.items() if k not in drop} for r in get_facilities_v2()]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"attribution": _SNAPSHOT_ATTRIBUTION, "built": _utcnow(), "count": len(rows), "facilities": rows},
+                   ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    return len(rows)
+
+
+def ensure_facilities_v2(path: Path | None = None) -> int:
+    """If industrial_facilities_v2 is empty, load the committed snapshot. Returns rows loaded (0 if
+    the table already had data or no snapshot exists)."""
+    import json
+
+    init_db()  # idempotent; a brand-new database has no tables yet
+    if get_facilities_v2(limit=1):
+        return 0
+    path = Path(path or FACILITIES_V2_SNAPSHOT)
+    if not path.exists():
+        return 0
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        rows = payload["facilities"] if isinstance(payload, dict) else payload
+        n = replace_facilities_v2(rows)
+        logger.info("[DB] loaded %d merged facilities from snapshot %s", n, path.name)
+        return n
+    except Exception as exc:  # noqa: BLE001 - never block startup on a bad snapshot
+        logger.warning("[DB] could not load facilities snapshot %s: %s", path, exc)
+        return 0
+
+
+def get_facilities_merged() -> list[dict]:
+    """Rows for the map/API: the merged multi-source table when available, else the OSM-only table
+    (normalised to the same keys)."""
+    ensure_facilities_v2()
+    rows = get_facilities_v2()
+    if rows:
+        return rows
+    return [
+        {**r, "facility_id": r["id"], "source": "OSM", "sources": "OSM", "source_id": r.get("osm_id"),
+         "is_flaring_site": 0, "capacity_mw": None, "state": None}
+        for r in get_facilities()
+    ]
+
+
 def get_facilities_v2(limit: int = 50000) -> list[dict]:
     """Merged facilities; [] if the table is missing or empty (caller falls back to OSM-only)."""
     conn = get_connection()
@@ -676,7 +736,11 @@ def get_stats() -> dict:
         persistent = c("SELECT COUNT(*) FROM hotspots WHERE is_persistent = 1")
         high_risk = c("SELECT COUNT(*) FROM hotspots WHERE severity = 'High'")
         rising = c("SELECT COUNT(*) FROM hotspots WHERE frp_trend = 'rising'")
-        facilities_count = c("SELECT COUNT(*) FROM industrial_facilities")
+        try:
+            facilities_count = c("SELECT COUNT(*) FROM industrial_facilities_v2") or c(
+                "SELECT COUNT(*) FROM industrial_facilities")
+        except sqlite3.OperationalError:
+            facilities_count = c("SELECT COUNT(*) FROM industrial_facilities")
         clusters_count = c("SELECT COUNT(*) FROM clusters")
     finally:
         conn.close()

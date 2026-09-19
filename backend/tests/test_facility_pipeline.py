@@ -350,3 +350,35 @@ def test_site_radius_overrides_capacity_and_mines_map_to_mining_group():
     assert on_site_radius_km(500, site_radius_km=None) > 2.0      # falls back to the capacity rule
     assert classifier_group("Coal Mine") == "Mining"
     assert classifier_group("Cement Plant") == "Cement Plant"
+
+
+# ── wiring into the existing solution ────────────────────────────────────────
+def test_snapshot_roundtrip_and_auto_load_on_empty_table(tmpdb, tmp_path):
+    rec = {**_row("Mundra TPS", "Coal Power Plant", 22.8, 69.5, "GEM_power", capacity_mw=4620.0),
+           "state": "Gujarat", "sources": "GEM_power,OSM", "is_flaring_site": True, "site_radius_km": 4.0}
+    tmpdb.replace_facilities_v2([rec])
+    snap = tmp_path / "facilities_v2.json"
+    assert tmpdb.export_facilities_v2_snapshot(snap) == 1
+
+    tmpdb.replace_facilities_v2([{**rec, "name": "Other"}])
+    assert tmpdb.ensure_facilities_v2(snap) == 0          # table already populated: untouched
+    assert tmpdb.get_facilities_v2()[0]["name"] == "Other"
+
+    conn = tmpdb.get_connection(); conn.execute("DELETE FROM industrial_facilities_v2"); conn.commit(); conn.close()
+    assert tmpdb.ensure_facilities_v2(snap) == 1          # empty table: restored from snapshot
+    row = tmpdb.get_facilities_v2()[0]
+    assert row["name"] == "Mundra TPS" and row["sources"] == "GEM_power,OSM" and row["is_flaring_site"] == 1
+    assert row["site_radius_km"] == 4.0
+
+
+def test_merged_facilities_for_api_fall_back_to_osm_only(tmpdb, tmp_path, monkeypatch):
+    monkeypatch.setattr(tmpdb, "FACILITIES_V2_SNAPSHOT", tmp_path / "missing.json")
+    tmpdb.insert_facilities([{"name": "Legacy Refinery", "facility_type": "Oil & Gas", "latitude": 20.0,
+                              "longitude": 70.0, "osm_id": "node/1", "tags": "{}", "geom_wkt": "POINT(70 20)"}])
+    rows = tmpdb.get_facilities_merged()
+    assert [r["name"] for r in rows] == ["Legacy Refinery"] and rows[0]["source"] == "OSM"
+    assert rows[0]["facility_id"] and rows[0]["source_id"] == "node/1"
+    tmpdb.replace_facilities_v2([{**_row("Merged Plant", "Coal Power Plant", 22.8, 69.5, "GEM_power"),
+                                  "sources": "GEM_power"}])
+    assert [r["name"] for r in tmpdb.get_facilities_merged()] == ["Merged Plant"]
+    assert tmpdb.get_stats()["facilities_indexed"] == 1

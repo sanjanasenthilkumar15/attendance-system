@@ -248,6 +248,7 @@ def main(argv=None) -> None:
 
     ap = argparse.ArgumentParser(description="Build the unified industrial_facilities_v2 table")
     ap.add_argument("--no-db", action="store_true", help="dry run: don't write to the database")
+    ap.add_argument("--no-snapshot", action="store_true", help="don't refresh data/offline/facilities_v2.json")
     ap.add_argument("--skip", nargs="*", default=[], choices=["gem", "ogim", "osm"])
     ap.add_argument("--distance-km", type=float, default=1.0)
     ap.add_argument("--name-threshold", type=int, default=70)
@@ -265,6 +266,10 @@ def main(argv=None) -> None:
     print(f"\nBefore dedupe: {report['before']}   After: {report['after']}")
     if not df.empty and not args.no_db:
         print(f"Wrote {write_to_db(df)} rows to industrial_facilities_v2")
+        if not args.no_snapshot:
+            from db.database import export_facilities_v2_snapshot
+
+            print(f"Snapshot: {export_facilities_v2_snapshot()} rows -> data/offline/facilities_v2.json")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse
 from common.cache import JsonCache
 from config import settings
 from db.database import (
-    get_hotspots, get_facilities, get_stats,
+    get_hotspots, get_facilities, get_facilities_merged, get_stats,
     insert_hotspots, insert_facilities, clear_hotspots,
     get_connection,
 )
@@ -164,7 +164,7 @@ def get_hotspots_geojson(
 @router.get("/facilities")
 def get_facilities_geojson():
     """Return industrial facility locations as GeoJSON FeatureCollection."""
-    rows = get_facilities()
+    rows = get_facilities_merged()  # merged GEM + OGIM + OSM table; OSM-only if it isn't built
 
     features = []
     for r in rows:
@@ -175,10 +175,15 @@ def get_facilities_geojson():
                 "coordinates": [r["longitude"], r["latitude"]],
             },
             "properties": {
-                "id": r["id"],
+                "id": r["facility_id"],
                 "name": r["name"],
                 "facility_type": r["facility_type"],
-                "osm_id": r["osm_id"],
+                "osm_id": r.get("source_id"),  # kept for older clients
+                "source": r.get("source"),
+                "sources": r.get("sources"),
+                "is_flaring_site": bool(r.get("is_flaring_site")),
+                "capacity_mw": r.get("capacity_mw"),
+                "state": r.get("state"),
             },
         })
 
