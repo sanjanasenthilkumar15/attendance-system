@@ -45,6 +45,7 @@ HOTSPOT_COLUMNS: list[str] = [
     "explanation", "explanation_source",
     "frp_trend", "cluster_id",
     "image_path", "vision_agrees", "vision_suggested_class", "vision_note", "image_source", "image_date",
+    "baseline_status", "baseline_note",
     "dedupe_key", "ingested_at", "model_version",
 ]
 
@@ -99,6 +100,8 @@ CREATE TABLE IF NOT EXISTS hotspots (
     vision_note TEXT,
     image_source TEXT,
     image_date TEXT,
+    baseline_status TEXT,
+    baseline_note TEXT,
     dedupe_key TEXT,
     ingested_at TEXT,
     model_version TEXT,
@@ -217,6 +220,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
         "image_path": "TEXT", "vision_agrees": "INTEGER",
         "vision_suggested_class": "TEXT", "vision_note": "TEXT",
         "image_source": "TEXT", "image_date": "TEXT",
+        "baseline_status": "TEXT", "baseline_note": "TEXT",
         "dedupe_key": "TEXT", "ingested_at": "TEXT", "model_version": "TEXT",
         "land_cover": "TEXT",
         "tentative": "INTEGER", "nearest_facility_type": "TEXT",

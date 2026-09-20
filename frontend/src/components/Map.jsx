@@ -319,6 +319,16 @@ function Recommendation({ id }) {
   );
 }
 
+// Is this heat normal for THIS facility? (2024 baseline). Abnormal = amber/red, normal = green.
+const BASELINE = {
+  'new-heat':   { label: 'NEW HEAT',   color: '#E5484D' },
+  elevated:     { label: 'ABOVE NORMAL', color: '#E5484D' },
+  sporadic:     { label: 'NOT A STEADY SOURCE', color: '#E8712D' },
+  occasional:   { label: 'OCCASIONAL', color: '#98A2B3' },
+  unassessed:   { label: 'TOO FAINT TO JUDGE', color: '#98A2B3' },
+  routine:      { label: 'ROUTINE FOR SITE', color: '#4CC38A' },
+};
+
 const isInsat = (p) => String(p.satellite || '').startsWith('INSAT');
 
 // FRP over time at this spot. INSAT scans every 30 min (line + dots); FIRMS passes are sparser (hollow diamonds).
@@ -442,6 +452,18 @@ function HotspotPopup({ p, coordinates, color }) {
           >
             Open in Google Maps
           </a>
+        </div>
+      )}
+
+      {p.baseline_status && (
+        <div className="mb-2 pb-2 border-b border-line text-[11px] leading-snug">
+          <span
+            className="tele text-[10px] font-semibold px-1.5 py-0.5 rounded-sm border mr-1.5"
+            style={{ color: BASELINE[p.baseline_status]?.color, borderColor: BASELINE[p.baseline_status]?.color }}
+          >
+            {BASELINE[p.baseline_status]?.label || p.baseline_status}
+          </span>
+          <span className="text-ink-2">{p.baseline_note}</span>
         </div>
       )}
 

@@ -337,6 +337,9 @@ def run_pipeline(days: int | None = None, demo: bool = False,
     print(f"[Pipeline] Classified {len(classified)}: "
           f"{classified['classification'].value_counts().to_dict()}")
 
+    from classification.facility_baseline import assess_rows
+
+    classified = assess_rows(classified)        # is this heat normal for THIS facility? (2024 baseline)
     hist = get_hotspot_history()
     tracked, clusters = assign_clusters(classified, pd.DataFrame(hist) if hist else None)
     upsert_clusters(clusters)

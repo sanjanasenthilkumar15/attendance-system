@@ -1,0 +1,25 @@
+{
+  "baseline": "Jan-Jun 2024",
+  "test": "Jul-Dec 2024 detections on a mapped facility",
+  "n_test": 2255,
+  "persistent_source_type2": {
+    "n": 1775,
+    "flagged_anomalous_pct": 5.9,
+    "status_mix_pct": {
+      "routine": 82.5,
+      "occasional": 11.7,
+      "new-heat": 4.5,
+      "elevated": 1.4
+    }
+  },
+  "transient_type0": {
+    "n": 476,
+    "flagged_anomalous_pct": 75.4,
+    "status_mix_pct": {
+      "sporadic": 51.7,
+      "new-heat": 23.7,
+      "routine": 20.6,
+      "occasional": 4.0
+    }
+  }
+}

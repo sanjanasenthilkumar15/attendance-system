@@ -136,6 +136,23 @@ def recommend(e: dict, hazard: dict | None = None) -> dict:
         actions += _hazard_actions(hazard, sensitive=False) if sev == "High" else []
         escalate.append("It recurs on another day, or a facility confirms an incident")
 
+    bstat = e.get("baseline_status")
+    if bstat and cls in ("Industrial Fire", "Gas Flare", "Mining Thermal Activity"):
+        bnote = e.get("baseline_note") or ""
+        if bstat in ("new-heat", "sporadic", "elevated"):
+            basis.append(f"abnormal for this site: {bnote}")
+            actions.insert(0, _a("Duty officer", "Well above this site's usual heat - treat as an abnormal event, not routine furnace / flare activity"
+                                 if bstat == "elevated" else
+                                 "This is not this site's usual heat - treat as a NEW event, not routine furnace / flare activity"))
+            if priority == "Monitor":
+                priority = "Urgent"
+            elif priority == "Urgent" and bstat != "sporadic":
+                priority = "Immediate"
+            escalate.append("Confirm with the plant whether a planned start-up or maintenance explains it")
+        else:
+            basis.append(f"normal for this site: {bnote}")
+            if bstat == "routine":
+                verify.append("Routine heat source - compare intensity with the site's usual level before escalating")
     if override == "persistent-source":
         priority = "Verify" if priority == "Monitor" else priority
         verify.append("Not on any mapped facility yet burns like a persistent source - possible unmapped industry; survey and add to the facility register")
