@@ -609,3 +609,54 @@ def test_industrial_rules_are_untouched_by_land_cover():
     assert _ctx("Industrial Fire", frp=20.0, dist=0.5, near=True, group="Steel Plant") == ("Industrial Fire", None)
     assert _ctx("Wildfire", frp=20.0, dist=5.0, lc="Cropland", crop=1.0) == ("Wildfire", None)         # near industry: rule 4 stays off
     assert _ctx("Unclassified Thermal Anomaly", frp=200.0, lc="Barren/Desert") == ("Industrial Fire", "very-high-frp")
+
+
+# ── VIIRS Nightfire loader + FIRMS matching ───────────────────────────────────
+def _vnf_csv(tmp_path):
+    rows = [  # lat, lon, temp, rh, scan time
+        (22.34, 69.85, 1650, 9.5, "2026/08/26 20:31:10.100"),      # India, hot (Jamnagar flare-like)
+        (23.80, 86.40, 980, 3.1, "2026/08/26 20:31:40.000"),       # India, cool
+        (23.90, 86.50, 999999, 999999, "2026/08/26 20:32:00.000"), # India, temperature not fitted
+        (65.77, 24.19, 957, 4.5, "2026/08/26 00:04:08.605"),       # not India
+    ]
+    df = pd.DataFrame({
+        "Lat_GMTCO": [r[0] for r in rows], "Lon_GMTCO": [r[1] for r in rows], "Temp_BB": [r[2] for r in rows],
+        "RH": [r[3] for r in rows], "Area_BB": [50.0] * 4, "Cloud_Mask": [0] * 4, "Date_Mscan": [r[4] for r in rows],
+    })
+    p = tmp_path / "VNF_npp_d20260826_noaa_v30-ez.csv"
+    df.to_csv(p, index=False)
+    return p
+
+
+def test_vnf_loader_filters_to_india_and_marks_unfitted_temperatures(tmp_path):
+    from ingestion.vnf_client import load_vnf_csv, temperature_group
+
+    v = load_vnf_csv(_vnf_csv(tmp_path))
+    assert len(v) == 3 and set(v["date"]) == {"2026-08-26"}                   # the Finland row is dropped
+    assert list(v["has_temp"]) == [True, True, False] and v["temp_k"].isna().sum() == 1
+    assert temperature_group(1650) == "hot" and temperature_group(1300) == "warm"
+    assert temperature_group(980) == "cool" and temperature_group(None) == "unknown"
+
+
+def test_vnf_matches_only_the_same_pass_and_place():
+    from scripts.validate_vnf import match_to_firms
+
+    vnf = pd.DataFrame({
+        "latitude": [22.3400, 23.8000, 10.0000, 20.0000], "longitude": [69.8500, 86.4000, 77.0000, 75.0000],
+        "scan_time": pd.to_datetime(["2026-08-26 20:31:10", "2026-08-26 20:31:40", "2026-08-26 20:32:00", "2026-08-26 20:33:00"], utc=True),
+    })
+    firms = pd.DataFrame({
+        "latitude": [22.3420, 23.8300, 10.0002, 20.0000], "longitude": [69.8500, 86.4000, 77.0000, 75.0000],   # 0.2 km / 3.3 km / 0.02 km / 0 km
+        "acq_date": ["2026-08-26"] * 4, "acq_time": ["2031", "2031", "0640", "2032"],                           # 3rd is the wrong pass
+    })
+    m = match_to_firms(vnf, firms)
+    assert list(m["firms_idx"].notna()) == [True, False, False, True]         # near+same pass / too far / wrong pass / exact
+    assert m.loc[0, "match_km"] < 0.3 and m.loc[1, "match_km"] > 3
+
+
+def test_vnf_summary_reports_temperature_shares():
+    from scripts.validate_vnf import summarise
+
+    s = summarise(pd.DataFrame({"temp_k": [1700.0, 1500.0, 1300.0, 900.0], "rh_mw": [5.0, 4.0, 3.0, 2.0]}))
+    assert s["n"] == 4 and s["pct_hot_ge_1400k"] == 50.0 and s["pct_warm_1200_1400k"] == 25.0 and s["pct_cool_lt_1200k"] == 25.0
+    assert summarise(pd.DataFrame({"temp_k": [], "rh_mw": []})) == {"n": 0}
