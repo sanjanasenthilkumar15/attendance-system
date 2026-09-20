@@ -28,6 +28,8 @@ backend/data/raw/
 backend/data/cache/
 backend/models/*.pkl
 backend/models/*.joblib
+# real-data persistent-source model: kept in git
+!backend/models/static_source_v1.joblib
 *.log
 backend/situational_report.pdf
 

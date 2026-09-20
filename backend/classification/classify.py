@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from enrichment.landcover import get_land_cover
+from classification import static_model
 from classification.model_store import load_bundle
 from classification.explain import explain_local
 from ingestion.facility_schema import NON_MATCHING_TYPES, classifier_group, on_site_radius_km
@@ -55,6 +56,8 @@ FACILITY_CLASS = {
     "Industrial Zone": "Industrial Fire",
     "Mining": "Mining Thermal Activity",
 }
+ALWAYS_PERSISTENT_TYPES = ("Gas Flare Site", "Refinery", "LNG Facility")  # burn continuously by design
+PERSISTENT_CLASSES = ("Gas Flare", "Industrial Fire", "Mining Thermal Activity")
 FAR_FROM_INDUSTRY_KM = 10.0   # beyond this, land cover is a strong prior on its own
 FOREST_WILDFIRE_MIN = 0.6     # share of the 375 m footprint that is forest -> vegetation fire at ANY FRP
 VEGETATION = ("Forest", "Mixed Forest", "Shrubland", "Grassland")
@@ -63,6 +66,8 @@ VEGETATION = ("Forest", "Mixed Forest", "Shrubland", "Grassland")
 def context_override(
     classification: str, frp: float, dist_km: float, near_facility: bool, fac_group: str,
     land_cover: str, forest_frac: float, shrub_frac: float, crop_frac: float,
+    p_static: Optional[float] = None, fac_type: str = "",
+    on_site_min_p: float = 0.25, persistent_min_p: float = 0.80,
 ) -> tuple[str, Optional[str]]:
     """Contextual rules applied on top of the model's class. Returns (class, reason or None).
 
@@ -88,8 +93,23 @@ def context_override(
     # 2
     if near_facility and fac_group in FACILITY_CLASS:
         target = FACILITY_CLASS[fac_group]
-        return (target, "on-facility") if classification != target else (classification, None)
+        persistent = p_static is None or p_static >= on_site_min_p or fac_type in ALWAYS_PERSISTENT_TYPES
+        if persistent:
+            return (target, "on-facility") if classification != target else (classification, None)
+        # the real-data model (FIRMS static-source labels) says this spot is not a persistent heat source:
+        # a vegetation fire that happens to lie inside the plant's boundary
+        if forest_frac >= FOREST_WILDFIRE_MIN:
+            return "Wildfire", "transient-at-facility"
+        if crop_frac >= 0.5 or land_cover == "Cropland":
+            return "Agricultural Burn", "transient-at-facility"
+        if classification in PERSISTENT_CLASSES:
+            return "Unclassified Thermal Anomaly", "transient-at-facility"
+        return classification, None
     far = dist_km > FAR_FROM_INDUSTRY_KM
+    # 2b unmapped persistent source: not near any mapped facility yet the model is confident it is static
+    if (not near_facility and p_static is not None and p_static >= persistent_min_p
+            and classification not in PERSISTENT_CLASSES):
+        return "Industrial Fire", "persistent-source"
     # 3
     if classification == "Unclassified Thermal Anomaly" and far:
         if crop_frac >= 0.5 or land_cover == "Cropland":
@@ -130,8 +150,19 @@ def classify_hotspots(
     fac_tree, fac_meta = _build_facility_index(_resolve_facilities(facilities_df, use_merged))
 
     rows = hotspots_df.reset_index(drop=True)
+    lcs = [get_land_cover(float(r.latitude), float(r.longitude)) for r in rows.itertuples()]
+    sm = static_model.load()
+    p_static = [None] * len(rows)
+    if sm is not None:
+        try:
+            fac_all = _resolve_facilities(facilities_df, use_merged)
+            fac_all = fac_all[~fac_all["facility_type"].isin(NON_MATCHING_TYPES)] if fac_all is not None and len(fac_all) else fac_all
+            if fac_all is not None and len(fac_all):
+                p_static = list(sm.predict(rows[["latitude", "longitude", "acq_date"]], [lc.get("mix") for lc in lcs], fac_all))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[classify] static model failed (%s) - persistence gating off", exc)
     results = [
-        _classify_single(rows.iloc[i], bundle, fac_tree, fac_meta, history_df)
+        _classify_single(rows.iloc[i], bundle, fac_tree, fac_meta, history_df, lcs[i], p_static[i], sm)
         for i in range(len(rows))
     ]
 
@@ -210,7 +241,7 @@ def _is_recurring(history_df: Optional[pd.DataFrame], lat: float, lon: float) ->
     return int(nearby["acq_date"].nunique()) >= _RECURRENCE_MIN_DAYS
 
 
-def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
+def _classify_single(row, bundle, fac_tree, fac_meta, history_df, lc=None, p_static=None, sm=None) -> dict:
     model = bundle["model"]
     le_target = bundle["le_target"]
     le_lc = bundle["le_lc"]
@@ -224,7 +255,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     dist_km = fac["dist_km"]
     recurring = _is_recurring(history_df, lat, lon)
 
-    lc = get_land_cover(lat, lon)
+    lc = lc or get_land_cover(lat, lon)
     land_cover = lc["land_cover"]
     # A detection within ~2 km of a mapped industrial facility is on built-up
     # ground, whatever the coarse fallback heuristic guessed (it returns
@@ -276,7 +307,9 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         crop_frac = 1.0 if land_cover == "Cropland" else 0.0
 
     classification, override_reason = context_override(
-        classification, frp, dist_km, near_facility, fac_group, land_cover, forest_frac, shrub_frac, crop_frac
+        classification, frp, dist_km, near_facility, fac_group, land_cover, forest_frac, shrub_frac, crop_frac,
+        p_static=p_static, fac_type=fac_type,
+        **({"on_site_min_p": sm.on_site_min_p, "persistent_min_p": sm.persistent_min_p} if sm else {}),
     )
     if override_reason == "on-facility":
         confidence = max(confidence, 60.0)
@@ -301,6 +334,8 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         "context-cropland": f"{dist_km:.0f} km from industry on cropland (ESA WorldCover) — crop-residue burning",
         "context-vegetation": f"{dist_km:.0f} km from industry on {land_cover.lower()} — vegetation fire",
         "context-forest": f"{dist_km:.0f} km from industry, {forest_frac:.0%} forest within the 375 m footprint — vegetation fire",
+        "transient-at-facility": f"inside {fac['name']}'s boundary but the location shows no persistent heat history (static-source model {p_static if p_static is not None else 0:.0%}) — a transient fire",
+        "persistent-source": f"{dist_km:.0f} km from any mapped facility, yet the location repeatedly burns like a static heat source ({p_static if p_static is not None else 0:.0%}) — probable unmapped industrial source",
         "fuel-cropland": f"{crop_frac:.0%} cropland footprint and no forest fuel — crop-residue burning, not a wildfire",
         "fuel-forest": f"{forest_frac:.0%} forest footprint — vegetation fire, not crop burning",
     }
@@ -325,6 +360,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
 
     tentative = bool(
         classification == "Unclassified Thermal Anomaly"
+        or override_reason == "persistent-source"
         or confidence < 50.0
         or (frp < 3.0 and not recurring)
     )
@@ -341,6 +377,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         "land_cover_source": lc["source"],
         "land_cover_mix": json.dumps(lc.get("mix")) if lc.get("mix") else None,
         "override_reason": override_reason,
+        "p_static": round(float(p_static), 3) if p_static is not None else None,
         "model_class": model_class,
         "is_persistent": 1 if recurring else 0,
         "explanation": explanation,

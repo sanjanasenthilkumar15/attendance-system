@@ -1,0 +1,88 @@
+{
+  "version": "static-v1",
+  "label": "FIRMS MODIS type==2 (static land source) vs type==0 (vegetation fire)",
+  "data": {
+    "rows": 73981,
+    "static_rows": 5134,
+    "year": 2024
+  },
+  "spatial_cv": {
+    "auc": 0.9757,
+    "pr_auc": 0.9209,
+    "best_f1": 0.899,
+    "precision_at_best_f1": 0.952,
+    "recall_at_best_f1": 0.851,
+    "baseline_rule_on_facility": {
+      "precision": 0.827,
+      "recall": 0.759
+    }
+  },
+  "on_facility_gate": {
+    "0.1": {
+      "keeps_pct_of_static": 99.4,
+      "precision_pct": 94.6,
+      "rows_set_aside": 612
+    },
+    "0.25": {
+      "keeps_pct_of_static": 99.1,
+      "precision_pct": 95.9,
+      "rows_set_aside": 682
+    },
+    "0.5": {
+      "keeps_pct_of_static": 98.5,
+      "precision_pct": 96.9,
+      "rows_set_aside": 747
+    }
+  },
+  "unmapped_persistent_sources": {
+    "0.5": {
+      "flagged": 605,
+      "precision_pct": 85.8,
+      "catches_pct_of_unmapped_static": 41.9
+    },
+    "0.8": {
+      "flagged": 404,
+      "precision_pct": 96.0,
+      "catches_pct_of_unmapped_static": 31.3
+    },
+    "0.9": {
+      "flagged": 340,
+      "precision_pct": 98.5,
+      "catches_pct_of_unmapped_static": 27.0
+    }
+  },
+  "calibration": {
+    "(-0.001, 0.05]": {
+      "n": 67697,
+      "actual_static_share": 0.008
+    },
+    "(0.05, 0.15]": {
+      "n": 1116,
+      "actual_static_share": 0.089
+    },
+    "(0.15, 0.3]": {
+      "n": 336,
+      "actual_static_share": 0.202
+    },
+    "(0.3, 0.5]": {
+      "n": 267,
+      "actual_static_share": 0.36
+    },
+    "(0.5, 0.7]": {
+      "n": 201,
+      "actual_static_share": 0.632
+    },
+    "(0.7, 0.85]": {
+      "n": 220,
+      "actual_static_share": 0.709
+    },
+    "(0.85, 1.0]": {
+      "n": 4144,
+      "actual_static_share": 0.983
+    }
+  },
+  "thresholds": {
+    "on_site_min_p": 0.25,
+    "persistent_min_p": 0.8
+  }
+}

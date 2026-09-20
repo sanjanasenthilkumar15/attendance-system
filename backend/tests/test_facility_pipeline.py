@@ -3,6 +3,7 @@ shaped like the real files (real downloads/auth aren't available in CI)."""
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -660,3 +661,83 @@ def test_vnf_summary_reports_temperature_shares():
     s = summarise(pd.DataFrame({"temp_k": [1700.0, 1500.0, 1300.0, 900.0], "rh_mw": [5.0, 4.0, 3.0, 2.0]}))
     assert s["n"] == 4 and s["pct_hot_ge_1400k"] == 50.0 and s["pct_warm_1200_1400k"] == 25.0 and s["pct_cool_lt_1200k"] == 25.0
     assert summarise(pd.DataFrame({"temp_k": [], "rh_mw": []})) == {"n": 0}
+
+
+# ── persistent-source model features ─────────────────────────────────────────
+def test_static_features_context_and_history():
+    from classification import static_features as SF
+
+    fac = pd.DataFrame([
+        {"latitude": 23.80, "longitude": 86.40, "facility_type": "Coal Mine", "capacity_mw": None, "site_radius_km": 3.0, "is_flaring_site": False},
+        {"latitude": 21.11, "longitude": 72.63, "facility_type": "Gas Flare Site", "capacity_mw": None, "site_radius_km": None, "is_flaring_site": True},
+    ])
+    det = pd.DataFrame({"latitude": [23.801, 10.0], "longitude": [86.401, 77.0], "month": [1, 7]})
+    ctx = SF.build_context(det, [{"Built-up": 0.3, "Barren/Desert": 0.6, "Mixed Forest": 0.1}, None], fac)
+    assert list(ctx.columns) == SF.CONTEXT
+    r0, r1 = ctx.iloc[0], ctx.iloc[1]
+    assert r0.fac_on_site == 1.0 and r0.fac_dist_km < 0.5 and r0.fac_radius_km == 3.0
+    assert r0.lc_forest == 0.1 and abs(r0.lc_other) < 1e-9                    # Mixed Forest counts as forest; mix sums to 1
+    assert r1.fac_on_site == 0.0 and r1.fac_dist_km == 100.0 and np.isnan(r1.lc_crop)   # far away; no land cover known
+    assert ctx.iloc[0][[c for c in SF.CONTEXT if c.startswith("fac_grp_")]].sum() == 1.0   # exactly one facility group
+
+
+def test_history_features_never_see_the_rows_own_month():
+    from classification import static_features as SF
+
+    lat = np.array([20.0, 20.0, 20.0, 20.0, 25.0]); lon = np.array([80.0, 80.0, 80.0, 80.0, 85.0])
+    month = np.array([1, 2, 2, 3, 1]); static = np.array([1.0, 0.0, 1.0, 1.0, 0.0])
+    h = SF.history_features(lat, lon, lat, lon, static, layer_month=month, month=month)
+    # row 0 (month 1): sees months 2,2,3 -> 3 neighbours, 2 static; row 1 (month 2): sees months 1,3 -> 2, 2 static
+    assert list(h.hist_nearby[:2]) == [3, 2] and list(h.hist_static_nearby[:2]) == [2, 2]
+    assert h.hist_nearby[4] == 0                                                # isolated cell
+    inf = SF.history_features(np.array([20.0]), np.array([80.0]), lat, lon, static)   # inference: past-year layer, all months
+    assert inf.hist_nearby[0] == 4 and inf.hist_static_nearby[0] == 3
+
+
+def test_static_sensor_features():
+    from classification import static_features as SF
+
+    s = SF.build_sensor(pd.DataFrame({"frp": [12.0], "brightness": [330.0], "bright_t31": [300.0], "confidence": [70],
+                                      "scan": [2.0], "track": [1.5], "daynight": ["N"]}))
+    assert list(s.columns) == SF.SENSOR
+    r = s.iloc[0]
+    assert r.t21_minus_t31 == 30.0 and r.pixel_km2 == 3.0 and r.frp_density == 4.0 and r.is_night == 1.0
+
+
+# ── persistent-source gating (classify.context_override + static_model) ───────────────────────────
+def _ovr(cls="Industrial Fire", **kw):
+    from classification.classify import context_override
+    a = dict(frp=5.0, dist_km=0.5, near_facility=True, fac_group="Steel Plant", land_cover="Built-up",
+             forest_frac=0.0, shrub_frac=0.0, crop_frac=0.0)
+    a.update(kw)
+    return context_override(cls, a.pop("frp"), a.pop("dist_km"), a.pop("near_facility"), a.pop("fac_group"),
+                            a.pop("land_cover"), a.pop("forest_frac"), a.pop("shrub_frac"), a.pop("crop_frac"), **a)
+
+
+def test_on_facility_unchanged_without_static_model():
+    assert _ovr("Wildfire") == ("Industrial Fire", "on-facility")
+
+
+def test_on_facility_transient_when_no_persistent_history():
+    assert _ovr("Industrial Fire", p_static=0.05, forest_frac=0.8, land_cover="Forest") == ("Wildfire", "transient-at-facility")
+    assert _ovr("Industrial Fire", p_static=0.05, crop_frac=0.9, land_cover="Cropland") == ("Agricultural Burn", "transient-at-facility")
+    assert _ovr("Industrial Fire", p_static=0.05)[0] == "Unclassified Thermal Anomaly"
+
+
+def test_on_facility_persistent_kept_and_flares_always_persistent():
+    assert _ovr("Wildfire", p_static=0.6) == ("Industrial Fire", "on-facility")
+    assert _ovr("Wildfire", p_static=0.01, fac_group="Oil & Gas", fac_type="Gas Flare Site")[1] == "on-facility"
+
+
+def test_unmapped_persistent_source_flagged():
+    got = _ovr("Agricultural Burn", near_facility=False, dist_km=30.0, fac_group="", p_static=0.95)
+    assert got == ("Industrial Fire", "persistent-source")
+    assert _ovr("Agricultural Burn", near_facility=False, dist_km=30.0, fac_group="", p_static=0.4)[1] != "persistent-source"
+
+
+def test_static_model_predict_shape_and_missing_files(tmp_path, monkeypatch):
+    from classification import static_model
+    monkeypatch.setattr(static_model, "MODEL_PATH", tmp_path / "nope.joblib")
+    static_model.reset()
+    assert static_model.load() is None
+    static_model.reset()

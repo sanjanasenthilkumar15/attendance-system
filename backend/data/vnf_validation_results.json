@@ -88,12 +88,12 @@
   "matched_total": 2006,
   "by_class": {
     "Agricultural Burn": {
-      "n": 674,
-      "median_temp_k": 1112.0,
+      "n": 665,
+      "median_temp_k": 1115.0,
       "median_rh_mw": 1.7,
       "pct_hot_ge_1400k": 4.2,
-      "pct_warm_1200_1400k": 21.1,
-      "pct_cool_lt_1200k": 74.8
+      "pct_warm_1200_1400k": 21.5,
+      "pct_cool_lt_1200k": 74.3
     },
     "Gas Flare": {
       "n": 66,
@@ -104,36 +104,36 @@
       "pct_cool_lt_1200k": 18.2
     },
     "Industrial Fire": {
-      "n": 222,
-      "median_temp_k": 935.0,
-      "median_rh_mw": 2.59,
+      "n": 199,
+      "median_temp_k": 971.0,
+      "median_rh_mw": 2.64,
       "pct_hot_ge_1400k": 9.5,
-      "pct_warm_1200_1400k": 10.8,
-      "pct_cool_lt_1200k": 79.7
+      "pct_warm_1200_1400k": 10.1,
+      "pct_cool_lt_1200k": 80.4
     },
     "Mining Thermal Activity": {
-      "n": 217,
-      "median_temp_k": 919.0,
-      "median_rh_mw": 2.43,
-      "pct_hot_ge_1400k": 0.9,
-      "pct_warm_1200_1400k": 2.3,
-      "pct_cool_lt_1200k": 96.8
+      "n": 187,
+      "median_temp_k": 914.0,
+      "median_rh_mw": 2.53,
+      "pct_hot_ge_1400k": 0.5,
+      "pct_warm_1200_1400k": 1.6,
+      "pct_cool_lt_1200k": 97.9
     },
     "Unclassified Thermal Anomaly": {
-      "n": 184,
-      "median_temp_k": 1080.0,
-      "median_rh_mw": 1.42,
-      "pct_hot_ge_1400k": 7.6,
-      "pct_warm_1200_1400k": 13.0,
-      "pct_cool_lt_1200k": 79.3
+      "n": 240,
+      "median_temp_k": 1054.0,
+      "median_rh_mw": 1.54,
+      "pct_hot_ge_1400k": 7.1,
+      "pct_warm_1200_1400k": 12.1,
+      "pct_cool_lt_1200k": 80.8
     },
     "Wildfire": {
-      "n": 643,
-      "median_temp_k": 1049.0,
+      "n": 649,
+      "median_temp_k": 1048.0,
       "median_rh_mw": 1.99,
       "pct_hot_ge_1400k": 2.2,
-      "pct_warm_1200_1400k": 10.9,
-      "pct_cool_lt_1200k": 86.9
+      "pct_warm_1200_1400k": 10.8,
+      "pct_cool_lt_1200k": 87.1
     }
   },
   "by_category": {
@@ -148,12 +148,12 @@
       },
       "by_class": {
         "Agricultural Burn": {
-          "n": 16,
-          "median_temp_k": 1166.0,
-          "median_rh_mw": 1.34,
-          "pct_hot_ge_1400k": 12.5,
-          "pct_warm_1200_1400k": 31.2,
-          "pct_cool_lt_1200k": 56.2
+          "n": 15,
+          "median_temp_k": 1180.0,
+          "median_rh_mw": 1.12,
+          "pct_hot_ge_1400k": 13.3,
+          "pct_warm_1200_1400k": 33.3,
+          "pct_cool_lt_1200k": 53.3
         },
         "Gas Flare": {
           "n": 20,
@@ -164,33 +164,33 @@
           "pct_cool_lt_1200k": 10.0
         },
         "Industrial Fire": {
-          "n": 55,
-          "median_temp_k": 1001.0,
-          "median_rh_mw": 2.56,
-          "pct_hot_ge_1400k": 12.7,
-          "pct_warm_1200_1400k": 16.4,
-          "pct_cool_lt_1200k": 70.9
+          "n": 54,
+          "median_temp_k": 998.0,
+          "median_rh_mw": 2.51,
+          "pct_hot_ge_1400k": 13.0,
+          "pct_warm_1200_1400k": 14.8,
+          "pct_cool_lt_1200k": 72.2
         },
         "Mining Thermal Activity": {
-          "n": 65,
-          "median_temp_k": 913.0,
-          "median_rh_mw": 1.78,
+          "n": 56,
+          "median_temp_k": 909.0,
+          "median_rh_mw": 1.77,
           "pct_hot_ge_1400k": 0.0,
           "pct_warm_1200_1400k": 0.0,
           "pct_cool_lt_1200k": 100.0
         },
         "Unclassified Thermal Anomaly": {
-          "n": 9,
+          "n": 19,
           "median_temp_k": 867.0,
-          "median_rh_mw": 1.99,
-          "pct_hot_ge_1400k": 11.1,
-          "pct_warm_1200_1400k": 0.0,
-          "pct_cool_lt_1200k": 88.9
+          "median_rh_mw": 1.8,
+          "pct_hot_ge_1400k": 5.3,
+          "pct_warm_1200_1400k": 5.3,
+          "pct_cool_lt_1200k": 89.5
         },
         "Wildfire": {
-          "n": 2,
-          "median_temp_k": 1074.0,
-          "median_rh_mw": 10.13,
+          "n": 3,
+          "median_temp_k": 1067.0,
+          "median_rh_mw": 3.34,
           "pct_hot_ge_1400k": 0.0,
           "pct_warm_1200_1400k": 0.0,
           "pct_cool_lt_1200k": 100.0
@@ -208,12 +208,12 @@
       },
       "by_class": {
         "Agricultural Burn": {
-          "n": 641,
-          "median_temp_k": 1111.0,
-          "median_rh_mw": 1.74,
+          "n": 631,
+          "median_temp_k": 1113.0,
+          "median_rh_mw": 1.72,
           "pct_hot_ge_1400k": 4.1,
-          "pct_warm_1200_1400k": 20.4,
-          "pct_cool_lt_1200k": 75.5
+          "pct_warm_1200_1400k": 20.8,
+          "pct_cool_lt_1200k": 75.1
         },
         "Gas Flare": {
           "n": 31,
@@ -224,35 +224,35 @@
           "pct_cool_lt_1200k": 19.4
         },
         "Industrial Fire": {
-          "n": 118,
-          "median_temp_k": 906.0,
-          "median_rh_mw": 2.63,
+          "n": 105,
+          "median_temp_k": 949.0,
+          "median_rh_mw": 2.71,
           "pct_hot_ge_1400k": 7.6,
-          "pct_warm_1200_1400k": 3.4,
-          "pct_cool_lt_1200k": 89.0
+          "pct_warm_1200_1400k": 2.9,
+          "pct_cool_lt_1200k": 89.5
         },
         "Mining Thermal Activity": {
-          "n": 104,
-          "median_temp_k": 924.0,
-          "median_rh_mw": 2.55,
-          "pct_hot_ge_1400k": 1.0,
-          "pct_warm_1200_1400k": 1.9,
-          "pct_cool_lt_1200k": 97.1
+          "n": 87,
+          "median_temp_k": 916.0,
+          "median_rh_mw": 2.71,
+          "pct_hot_ge_1400k": 0.0,
+          "pct_warm_1200_1400k": 0.0,
+          "pct_cool_lt_1200k": 100.0
         },
         "Unclassified Thermal Anomaly": {
-          "n": 162,
-          "median_temp_k": 1086.0,
-          "median_rh_mw": 1.38,
-          "pct_hot_ge_1400k": 7.4,
-          "pct_warm_1200_1400k": 13.6,
-          "pct_cool_lt_1200k": 79.0
+          "n": 198,
+          "median_temp_k": 1076.0,
+          "median_rh_mw": 1.46,
+          "pct_hot_ge_1400k": 7.1,
+          "pct_warm_1200_1400k": 12.6,
+          "pct_cool_lt_1200k": 80.3
         },
         "Wildfire": {
-          "n": 639,
+          "n": 643,
           "median_temp_k": 1048.0,
           "median_rh_mw": 1.99,
           "pct_hot_ge_1400k": 2.2,
-          "pct_warm_1200_1400k": 11.0,
+          "pct_warm_1200_1400k": 10.9,
           "pct_cool_lt_1200k": 86.9
         }
       }
@@ -268,12 +268,12 @@
       },
       "by_class": {
         "Agricultural Burn": {
-          "n": 12,
-          "median_temp_k": 1179.0,
-          "median_rh_mw": 0.94,
+          "n": 13,
+          "median_temp_k": 1162.0,
+          "median_rh_mw": 1.04,
           "pct_hot_ge_1400k": 0.0,
-          "pct_warm_1200_1400k": 41.7,
-          "pct_cool_lt_1200k": 58.3
+          "pct_warm_1200_1400k": 38.5,
+          "pct_cool_lt_1200k": 61.5
         },
         "Gas Flare": {
           "n": 12,
@@ -284,33 +284,33 @@
           "pct_cool_lt_1200k": 25.0
         },
         "Industrial Fire": {
-          "n": 34,
-          "median_temp_k": 940.0,
-          "median_rh_mw": 2.51,
-          "pct_hot_ge_1400k": 11.8,
-          "pct_warm_1200_1400k": 17.6,
-          "pct_cool_lt_1200k": 70.6
+          "n": 31,
+          "median_temp_k": 955.0,
+          "median_rh_mw": 2.83,
+          "pct_hot_ge_1400k": 12.9,
+          "pct_warm_1200_1400k": 16.1,
+          "pct_cool_lt_1200k": 71.0
         },
         "Mining Thermal Activity": {
-          "n": 43,
-          "median_temp_k": 916.0,
-          "median_rh_mw": 3.19,
-          "pct_hot_ge_1400k": 2.3,
-          "pct_warm_1200_1400k": 4.7,
-          "pct_cool_lt_1200k": 93.0
+          "n": 40,
+          "median_temp_k": 924.0,
+          "median_rh_mw": 3.21,
+          "pct_hot_ge_1400k": 2.5,
+          "pct_warm_1200_1400k": 5.0,
+          "pct_cool_lt_1200k": 92.5
         },
         "Unclassified Thermal Anomaly": {
-          "n": 10,
-          "median_temp_k": 923.0,
-          "median_rh_mw": 2.44,
+          "n": 14,
+          "median_temp_k": 948.0,
+          "median_rh_mw": 2.16,
           "pct_hot_ge_1400k": 0.0,
-          "pct_warm_1200_1400k": 20.0,
-          "pct_cool_lt_1200k": 80.0
+          "pct_warm_1200_1400k": 21.4,
+          "pct_cool_lt_1200k": 78.6
         },
         "Wildfire": {
-          "n": 2,
-          "median_temp_k": 1008.0,
-          "median_rh_mw": 1.99,
+          "n": 3,
+          "median_temp_k": 890.0,
+          "median_rh_mw": 2.12,
           "pct_hot_ge_1400k": 0.0,
           "pct_warm_1200_1400k": 0.0,
           "pct_cool_lt_1200k": 100.0
@@ -328,12 +328,12 @@
       },
       "by_class": {
         "Agricultural Burn": {
-          "n": 5,
-          "median_temp_k": 945.0,
+          "n": 6,
+          "median_temp_k": 970.0,
           "median_rh_mw": 2.16,
           "pct_hot_ge_1400k": 0.0,
-          "pct_warm_1200_1400k": 20.0,
-          "pct_cool_lt_1200k": 80.0
+          "pct_warm_1200_1400k": 33.3,
+          "pct_cool_lt_1200k": 66.7
         },
         "Gas Flare": {
           "n": 3,
@@ -344,39 +344,39 @@
           "pct_cool_lt_1200k": 33.3
         },
         "Industrial Fire": {
-          "n": 15,
-          "median_temp_k": 1124.0,
-          "median_rh_mw": 2.32,
-          "pct_hot_ge_1400k": 6.7,
-          "pct_warm_1200_1400k": 33.3,
-          "pct_cool_lt_1200k": 60.0
+          "n": 9,
+          "median_temp_k": 1162.0,
+          "median_rh_mw": 2.04,
+          "pct_hot_ge_1400k": 0.0,
+          "pct_warm_1200_1400k": 44.4,
+          "pct_cool_lt_1200k": 55.6
         },
         "Mining Thermal Activity": {
-          "n": 5,
-          "median_temp_k": 803.0,
-          "median_rh_mw": 3.58,
+          "n": 4,
+          "median_temp_k": 778.0,
+          "median_rh_mw": 3.23,
           "pct_hot_ge_1400k": 0.0,
-          "pct_warm_1200_1400k": 20.0,
-          "pct_cool_lt_1200k": 80.0
+          "pct_warm_1200_1400k": 25.0,
+          "pct_cool_lt_1200k": 75.0
         },
         "Unclassified Thermal Anomaly": {
-          "n": 3,
-          "median_temp_k": 1047.0,
-          "median_rh_mw": 2.12,
-          "pct_hot_ge_1400k": 33.3,
+          "n": 9,
+          "median_temp_k": 991.0,
+          "median_rh_mw": 3.06,
+          "pct_hot_ge_1400k": 22.2,
           "pct_warm_1200_1400k": 0.0,
-          "pct_cool_lt_1200k": 66.7
+          "pct_cool_lt_1200k": 77.8
         }
       }
     }
   },
   "agreement": {
-    "industrial_or_flare_n": 288,
-    "industrial_or_flare_hot_pct": 23.6,
-    "industrial_or_flare_cool_lt_1100k_pct": 55.2,
-    "agri_or_wildfire_n": 1317,
+    "industrial_or_flare_n": 265,
+    "industrial_or_flare_hot_pct": 24.9,
+    "industrial_or_flare_cool_lt_1100k_pct": 53.6,
+    "agri_or_wildfire_n": 1314,
     "agri_or_wildfire_hot_pct": 3.2,
-    "agri_or_wildfire_cool_lt_1200k_pct": 80.7
+    "agri_or_wildfire_cool_lt_1200k_pct": 80.6
   },
   "hot_source_coverage": {
     "hot_sources_ge_1400k": 461,
