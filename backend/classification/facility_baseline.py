@@ -111,6 +111,8 @@ def assess_rows(df: pd.DataFrame) -> pd.DataFrame:
     from ingestion.facility_schema import on_site_radius_km
 
     for i, r in out.iterrows():
+        if str(r.get("source") or "live") in ("demo", "offline"):
+            continue                                  # replayed 2024 events would be judged against their own year
         fid, dist = r.get("nearest_facility_id"), r.get("nearest_facility_dist_km")
         if fid is None or pd.isna(fid) or dist is None or pd.isna(dist):
             continue

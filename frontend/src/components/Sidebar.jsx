@@ -10,6 +10,11 @@ const CLASS = {
   'Wildfire':                     { code: 'WF', color: '#BF5AF2' },
   'Unclassified Thermal Anomaly': { code: 'UC', color: '#98A2B3' },
 };
+const NAME = {
+  'Industrial Fire': 'Industrial fire', 'Gas Flare': 'Gas flare', 'Mining Thermal Activity': 'Mining thermal',
+  'Agricultural Burn': 'Agricultural burn', 'Wildfire': 'Wildfire', 'Unclassified Thermal Anomaly': 'Unclassified',
+};
+const LEVEL = { critical: { label: 'CRITICAL', color: '#E5484D' }, warning: { label: 'WARNING', color: '#E8A33D' } };
 const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
 const fmtTime = (t) => { const s = String(t ?? '').padStart(4, '0'); return `${s.slice(0, 2)}:${s.slice(2)}Z`; };
 const SEV_COLOR = { High: '#E5484D', Medium: '#E8712D', Low: '#E8A33D' };
@@ -47,6 +52,9 @@ function EventCard({ hotspot, selected, onSelect }) {
           {p.tentative && (
             <span className="tele text-[8.5px] px-1 rounded-sm border border-ink-3 text-ink-3 shrink-0">?</span>
           )}
+          {p.source === 'demo' && (
+            <span className="tele text-[8.5px] px-1 rounded-sm border border-ink-3 text-ink-2 shrink-0" title="Replayed demo event, not a live detection">DEMO</span>
+          )}
         </div>
         <div className="flex items-baseline gap-1 shrink-0">
           <span className={`tele font-semibold ${high ? 'text-[16px]' : 'text-[13px]'}`} style={{ color: c }}>
@@ -55,6 +63,16 @@ function EventCard({ hotspot, selected, onSelect }) {
           <span className="text-[10px] text-ink-3">{sev.toLowerCase()}</span>
         </div>
       </div>
+
+      {p.alert_level && (
+        <div className="mt-1 flex items-start gap-1.5 text-[11px] leading-snug">
+          <span className="tele text-[9px] font-semibold px-1 py-px rounded-sm border shrink-0"
+            style={{ color: LEVEL[p.alert_level].color, borderColor: LEVEL[p.alert_level].color }}>
+            {LEVEL[p.alert_level].label}
+          </span>
+          <span className="text-ink-2">{p.alert_reason}</span>
+        </div>
+      )}
 
       {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
         <div className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-3 min-w-0">
@@ -127,9 +145,13 @@ export default function Sidebar({
     ? hotspots.filter((h) => classFilter.has(h.properties.classification))
     : hotspots;
 
-  const high = filtered.filter((h) => h.properties.severity === 'High');
-  const med = filtered.filter((h) => h.properties.severity === 'Medium');
-  const alertList = [...high, ...med].sort((a, b) => b.properties.risk_score - a.properties.risk_score);
+  const alertList = filtered
+    .filter((h) => h.properties.alert_level)
+    .sort((a, b) => (a.properties.alert_level === 'critical' ? 0 : 1) - (b.properties.alert_level === 'critical' ? 0 : 1)
+      || b.properties.risk_score - a.properties.risk_score);
+  const critical = alertList.filter((h) => h.properties.alert_level === 'critical').length;
+  // Medium/High detections the rules chose NOT to alert on (routine plant heat) - said out loud, not hidden
+  const quiet = filtered.filter((h) => !h.properties.alert_level && ['High', 'Medium'].includes(h.properties.severity)).length;
   const list = tab === 'alerts'
     ? alertList
     : [...filtered].sort((a, b) => b.properties.risk_score - a.properties.risk_score);
@@ -146,46 +168,55 @@ export default function Sidebar({
       <div className="px-3 pt-3 pb-2 border-b border-line shrink-0">
         <h2 className="text-[13px] font-semibold text-ink">Event feed</h2>
         <div className="flex gap-1 mt-2 p-1 rounded border border-line bg-panel-2">
-          <Tab id="alerts" label="Alerts" count={high.length + med.length} tab={tab} setTab={setTab} />
+          <Tab id="alerts" label="Alerts" count={alertList.length} tab={tab} setTab={setTab} />
           <Tab id="all" label="All" count={filtered.length} tab={tab} setTab={setTab} />
           <Tab id="report" label="Report" tab={tab} setTab={setTab} />
         </div>
 
         {tab !== 'report' && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {Object.entries(CLASS).map(([name, { code, color }]) => {
-              const n = counts[name] || 0;
-              const on = classFilter.has(name);
-              const off = classFilter.size > 0 && !on;
-              return (
+          <div className="mt-2.5">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] font-medium text-ink-2">
+                Filter by class{classFilter.size > 0 && <span className="text-ink-3"> · {classFilter.size} selected</span>}
+              </span>
+              {classFilter.size > 0 && (
                 <button
-                  key={code}
-                  onClick={() => toggleClass(name)}
-                  disabled={n === 0}
-                  title={`${name}${n ? ` (${n})` : ''}`}
-                  aria-pressed={on}
-                  className={`tele text-[10.5px] px-1 py-0.5 rounded-sm border flex items-center gap-1 ${
-                    off ? 'opacity-35' : ''
-                  } ${n === 0 ? 'opacity-25 cursor-default' : ''}`}
-                  style={{
-                    borderColor: on ? color : 'var(--color-line)',
-                    color: on ? color : 'var(--color-ink-3)',
-                    background: on ? `${color}1a` : 'transparent',
-                  }}
+                  onClick={() => setClassFilter(new Set())}
+                  className="text-[11px] font-medium text-amber hover:text-ink border border-amber/60 rounded px-2 py-0.5"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-                  {code}<span className="text-ink-3">{n}</span>
+                  Clear filter
                 </button>
-              );
-            })}
-            {classFilter.size > 0 && (
-              <button
-                onClick={() => setClassFilter(new Set())}
-                className="tele text-[9.5px] px-1.5 py-0.5 text-ink-3 hover:text-ink"
-              >
-                clear
-              </button>
-            )}
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {Object.entries(CLASS).map(([name, { color }]) => {
+                const n = counts[name] || 0;
+                const on = classFilter.has(name);
+                const off = classFilter.size > 0 && !on;
+                return (
+                  <button
+                    key={name}
+                    onClick={() => toggleClass(name)}
+                    disabled={n === 0}
+                    title={`${NAME[name]}: ${n}`}
+                    aria-pressed={on}
+                    className={`h-9 px-2.5 rounded border flex items-center gap-2 text-[12px] text-left transition-colors ${
+                      off ? 'opacity-55' : ''
+                    } ${n === 0 ? 'opacity-30 cursor-default' : 'hover:bg-raise'}`}
+                    style={{
+                      borderColor: on ? color : 'var(--color-line)',
+                      borderLeft: `4px solid ${color}`,
+                      color: on ? 'var(--color-ink)' : 'var(--color-ink-2)',
+                      background: on ? `${color}30` : 'var(--color-panel-2)',
+                      fontWeight: on ? 600 : 500,
+                    }}
+                  >
+                    <span className="flex-1 truncate">{NAME[name]}</span>
+                    <span className="tele text-[12px] text-ink">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
@@ -206,11 +237,17 @@ export default function Sidebar({
           {classFilter.size
             ? 'No detections match the filter.'
             : tab === 'alerts'
-            ? 'No elevated-risk events.'
+            ? `No alerts. ${quiet} medium / high detections are routine heat at established plants.`
             : 'No detections.'}
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {tab === 'alerts' && (
+            <div className="px-3 py-2 text-[11px] text-ink-2 border-b border-line-2 bg-panel-2">
+              <span className="text-ink font-medium">{critical} critical</span> · {alertList.length - critical} warning
+              {quiet > 0 && <span className="text-ink-3"> · {quiet} routine-heat detections not alerted (see All)</span>}
+            </div>
+          )}
           {list.map((h) => (
             <EventCard
               key={h.properties.id}

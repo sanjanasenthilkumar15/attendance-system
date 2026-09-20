@@ -4,7 +4,8 @@ import { X } from 'lucide-react';
 const AUTO_DISMISS_MS = 20000;
 const SEV_COLOR = { High: '#E5484D', Medium: '#E8712D', Low: '#E8A33D' };
 
-const worthy = (p) => p.severity === 'High' || (p.frp_trend === 'rising' && p.severity !== 'Low');
+// only what the backend rules call critical (abnormal for its site / high risk / rising and hot) pops up
+const worthy = (p) => p.alert_level === 'critical' && p.source !== 'demo';
 
 export default function AlertToast({ hotspots = [], enabled }) {
   const seen = useRef(null);

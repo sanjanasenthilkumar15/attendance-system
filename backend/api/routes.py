@@ -145,6 +145,8 @@ def get_hotspots_geojson(
                 "model_version": r["model_version"],
                 "image_path": r["image_path"],
                 "image_source": r.get("image_source"),
+                "alert_level": _alert(r)["level"],
+                "alert_reason": _alert(r)["reason"],
                 "baseline_status": r.get("baseline_status"),
                 "baseline_note": r.get("baseline_note"),
                 "image_date": r.get("image_date"),
@@ -268,6 +270,12 @@ def get_clusters_list(limit: int = Query(1000, ge=1, le=5000)):
 
 # ── Alerts ────────────────────────────────────────────────────────────────────
 
+def _alert(r: dict) -> dict:
+    from risk.alerting import alert_info
+
+    return alert_info(r)
+
+
 def _alert_advice(r: dict) -> dict:
     from risk.recommendations import recommend
 
@@ -278,53 +286,25 @@ def _alert_advice(r: dict) -> dict:
 
 @router.get("/alerts")
 def get_alerts(limit: int = Query(50, ge=1, le=500)):
-    """Return high-risk events sorted by risk score descending."""
-    rows = get_hotspots(severity="High", limit=limit)
+    """Events that deserve attention, most urgent first (see risk/alerting.py for the rules)."""
+    from risk.alerting import alert_info
 
     alerts = []
-    for r in rows:
+    for r in get_hotspots(limit=5000):
+        a = alert_info(r)
+        if not a["level"]:
+            continue
         alerts.append({
-            "id": r["id"],
-            "latitude": r["latitude"],
-            "longitude": r["longitude"],
-            "classification": r["classification"],
-            "confidence_score": r["confidence_score"],
-            "risk_score": r["risk_score"],
-            "severity": r["severity"],
-            "frp": r["frp"],
-            "acq_date": r["acq_date"],
-            "acq_time": r["acq_time"],
-            "nearest_facility": r["nearest_facility_name"],
-            "nearest_facility_dist_km": r["nearest_facility_dist_km"],
-            "is_persistent": bool(r["is_persistent"]),
-            "source": r["source"],
-            **_alert_advice(r),
+            "id": r["id"], "latitude": r["latitude"], "longitude": r["longitude"],
+            "classification": r["classification"], "confidence_score": r["confidence_score"],
+            "risk_score": r["risk_score"], "severity": r["severity"], "frp": r["frp"],
+            "acq_date": r["acq_date"], "acq_time": r["acq_time"],
+            "nearest_facility": r["nearest_facility_name"], "nearest_facility_dist_km": r["nearest_facility_dist_km"],
+            "is_persistent": bool(r["is_persistent"]), "source": r["source"],
+            "alert_level": a["level"], "alert_reason": a["reason"], **_alert_advice(r),
         })
-
-    # Also include Medium severity as warnings if less than 10 High alerts
-    if len(alerts) < 10:
-        medium_rows = get_hotspots(severity="Medium", limit=limit - len(alerts))
-        for r in medium_rows:
-            alerts.append({
-                "id": r["id"],
-                "latitude": r["latitude"],
-                "longitude": r["longitude"],
-                "classification": r["classification"],
-                "confidence_score": r["confidence_score"],
-                "risk_score": r["risk_score"],
-                "severity": r["severity"],
-                "frp": r["frp"],
-                "acq_date": r["acq_date"],
-                "acq_time": r["acq_time"],
-                "nearest_facility": r["nearest_facility_name"],
-                "nearest_facility_dist_km": r["nearest_facility_dist_km"],
-                "is_persistent": bool(r["is_persistent"]),
-                "source": r["source"],
-                **_alert_advice(r),
-            })
-
-    alerts.sort(key=lambda x: x["risk_score"], reverse=True)
-    return {"alerts": alerts, "count": len(alerts)}
+    alerts.sort(key=lambda x: (x["alert_level"] != "critical", -x["risk_score"]))
+    return {"alerts": alerts[:limit], "count": len(alerts)}
 
 
 # ── Stats ─────────────────────────────────────────────────────────────────────
