@@ -52,3 +52,6 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# INSAT runtime cache (scans, per-scan detections)
+backend/data/insat/

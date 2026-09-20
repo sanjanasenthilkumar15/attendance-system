@@ -160,6 +160,22 @@ def _fetch_hotspots(days: int, demo: bool, offline: bool) -> tuple[pd.DataFrame,
         return df, "demo"
 
 
+def _fetch_insat(hours: float = 3.0) -> pd.DataFrame:
+    """Confirmed live INSAT-3DR detections (30-minute cadence); empty (and status recorded) if unavailable."""
+    try:
+        from ingestion import insat_live
+
+        df = insat_live.fetch_insat(hours=hours)
+        insat_live.prune()
+        set_source_status("INSAT-3DR", "live", f"{len(df)} confirmed detections ({hours:g} h, 30-min scans)",
+                          records=len(df), ok=True)
+        return df
+    except Exception as e:  # noqa: BLE001
+        logger.warning("[pipeline] INSAT unavailable (%s)", e)
+        set_source_status("INSAT-3DR", "fallback", f"unavailable: {e}", records=0, ok=False)
+        return pd.DataFrame()
+
+
 def _record_enrichment_status() -> None:
     from enrichment import landcover, wind
     from llm import gemini_client
@@ -278,7 +294,7 @@ def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
 # ── Orchestrator ────────────────────────────────────────────────────────────
 
 def run_pipeline(days: int | None = None, demo: bool = False,
-                 offline: bool = False) -> dict:
+                 offline: bool = False, insat_only: bool = False) -> dict:
     t0 = time.time()
     days = days or settings.firms_days
     demo = demo or settings.demo_mode
@@ -291,10 +307,17 @@ def run_pipeline(days: int | None = None, demo: bool = False,
 
     print(f"\n{'=' * 54}\n[Pipeline] {mode} ingestion — {days}d window")
 
-    n_fac = _fetch_facilities(offline)
-    print(f"[Pipeline] Facilities: {n_fac}")
-
-    hotspots_df, source_label = _fetch_hotspots(days, demo, offline)
+    if insat_only:      # the 30-minute geostationary refresh: facilities and FIRMS are left to the slower run
+        hotspots_df, source_label = _fetch_insat(hours=3.0), "live"
+    else:
+        n_fac = _fetch_facilities(offline)
+        print(f"[Pipeline] Facilities: {n_fac}")
+        hotspots_df, source_label = _fetch_hotspots(days, demo, offline)
+        if source_label == "live":
+            insat = _fetch_insat(hours=min(float(days) * 24, 12.0))
+            if not insat.empty:
+                hotspots_df = pd.concat([hotspots_df, insat], ignore_index=True)
+                print(f"[Pipeline] + {len(insat)} INSAT-3DR detections")
     if hotspots_df is None or hotspots_df.empty:
         print("[Pipeline] No hotspots — done.")
         return {"mode": mode, "hotspots": 0, "seconds": round(time.time() - t0, 1)}
@@ -315,6 +338,11 @@ def run_pipeline(days: int | None = None, demo: bool = False,
     upsert_clusters(clusters)
 
     scored = compute_risk_scores(tracked)
+    if "satellite" in scored.columns:   # a 4 km pixel with +-8 km navigation error: position / class are indicative
+        ins = scored["satellite"].astype(str).str.startswith("INSAT")
+        if ins.any():
+            scored.loc[ins, "tentative"] = 1
+            scored.loc[ins, "explanation"] = scored.loc[ins, "explanation"].fillna("").astype(str) +                 " [INSAT-3DR, 4 km pixel: location +-8 km, class indicative; re-observed every 30 min.]"
     scored = _llm_enrich(scored)
 
     for col in HOTSPOT_COLUMNS:
@@ -345,9 +373,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Industrial fire ingestion pipeline")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--insat", action="store_true", help="only refresh live INSAT detections")
     ap.add_argument("--days", type=int, default=None)
     args = ap.parse_args()
-    summary = run_pipeline(days=args.days, demo=args.demo, offline=args.offline)
+    summary = run_pipeline(days=args.days, demo=args.demo, offline=args.offline, insat_only=args.insat)
     print(json.dumps(summary, default=str, indent=2))
 
 
