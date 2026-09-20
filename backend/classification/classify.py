@@ -27,6 +27,7 @@ import pandas as pd
 
 from enrichment.landcover import get_land_cover
 from classification import static_model
+from classification.static_features import FAC_GROUPS
 from classification.model_store import load_bundle
 from classification.explain import explain_local
 from ingestion.facility_schema import NON_MATCHING_TYPES, classifier_group, on_site_radius_km
@@ -274,7 +275,13 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df, lc=None, p_sta
     # Clamp the distance *feature* to the training range; the true distance is
     # still reported. Keeps far-from-facility detections in-distribution.
     dist_feat = min(dist_km, 60.0)
+    fac_type = fac["type"]
+    fac_group = classifier_group(fac_type)
+    near_facility = dist_km < on_site_radius_km(          # 1.5 km, larger for big plants/mines
+        fac.get("capacity_mw"), ON_SITE_KM, site_radius_km=fac.get("site_radius_km"))
     feat = [dist_feat, frp, brightness, int(recurring), lc_code]
+    if len(bundle["feature_names"]) > 5:   # real-data model also sees which kind of facility is nearby
+        feat += [FAC_GROUPS.index(fac_group) if fac_group in FAC_GROUPS else len(FAC_GROUPS), int(near_facility)]
     x = np.asarray(feat, dtype=float).reshape(1, -1)
     proba = model.predict_proba(x)[0]
     cls_idx = int(np.argmax(proba))
@@ -288,12 +295,8 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df, lc=None, p_sta
         confidence = min(100.0, confidence + 5)
 
     # ── Contextual overrides ──────────────────────────────────────────────
-    fac_type = fac["type"]
     # GEM/OGIM types ("Coal Power Plant", "Refinery", ...) are richer than the
     # OSM-era strings the rules below were written for — rule on the group.
-    fac_group = classifier_group(fac_type)
-    near_facility = dist_km < on_site_radius_km(          # 1.5 km, larger for big plants/mines
-        fac.get("capacity_mw"), ON_SITE_KM, site_radius_km=fac.get("site_radius_km"))
     is_mining_site = fac_group in ("Mining",)
     # footprint composition (shares of the ~375 m VIIRS pixel); label-only fallback if no mix is cached
     mix = lc.get("mix") or {}

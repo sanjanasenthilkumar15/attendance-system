@@ -30,6 +30,7 @@ backend/models/*.pkl
 backend/models/*.joblib
 # real-data persistent-source model: kept in git
 !backend/models/static_source_v1.joblib
+!backend/models/classifier_v2.pkl
 *.log
 backend/situational_report.pdf
 

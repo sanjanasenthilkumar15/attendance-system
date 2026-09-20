@@ -19,6 +19,8 @@ _PRETTY = {
     "brightness": "brightness temperature",
     "is_recurring": "recurrence at this location",
     "lc_code": "land cover",
+    "fac_grp_code": "type of nearest facility",
+    "on_site": "location on a mapped facility",
 }
 
 

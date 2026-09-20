@@ -31,7 +31,9 @@ from classification.training_data import LAND_COVER_VOCAB
 logger = logging.getLogger(__name__)
 
 MODEL_VERSION = "rf-v1"
-MODEL_PATH = settings.models_dir / "classifier_v1.pkl"
+MODEL_PATH_V1 = settings.models_dir / "classifier_v1.pkl"
+MODEL_PATH_REAL = settings.models_dir / "classifier_v2.pkl"   # trained on real FIRMS detections (scripts/train_class_model.py)
+MODEL_PATH = MODEL_PATH_REAL if MODEL_PATH_REAL.exists() else MODEL_PATH_V1
 CARD_PATH = settings.models_dir / "model_card.json"
 FEATURE_NAMES = ["dist_km", "frp", "brightness", "is_recurring", "lc_code"]
 

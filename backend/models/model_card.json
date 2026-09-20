@@ -1,7 +1,7 @@
 {
-  "version": "rf-v1",
-  "trained_at": "2026-09-08T09:09:59Z",
-  "algorithm": "RandomForestClassifier(n_estimators=150, max_depth=8, class_weight=balanced)",
+  "version": "rf-real-v2",
+  "trained_at": "2026-09-20T09:16:32Z",
+  "algorithm": "RandomForestClassifier(n_estimators=200, max_depth=12, class_weight=balanced)",
   "classes": [
     "Agricultural Burn",
     "Gas Flare",
@@ -15,18 +15,51 @@
     "frp",
     "brightness",
     "is_recurring",
-    "lc_code"
+    "lc_code",
+    "fac_grp_code",
+    "on_site"
   ],
-  "n_samples": 3000,
-  "n_per_class": 500,
-  "cv_accuracy_mean": 0.924,
-  "cv_accuracy_std": 0.0051,
-  "feature_importances": {
-    "dist_km": 0.3328,
-    "frp": 0.266,
-    "brightness": 0.1836,
-    "is_recurring": 0.0588,
-    "lc_code": 0.1589
+  "n_samples": 66089,
+  "class_counts": {
+    "Agricultural Burn": 25629,
+    "Unclassified Thermal Anomaly": 19367,
+    "Wildfire": 17198,
+    "Mining Thermal Activity": 2275,
+    "Industrial Fire": 1369,
+    "Gas Flare": 251
   },
-  "data_provenance": "Synthetic, literature-grounded. Per-class FRP / brightness-temperature / proximity / recurrence ranges derived from published VIIRS & MODIS active-fire and VIIRS Nightfire studies \u2014 see training_data.REFERENCES. Not trained on verified fire events; directionally validated against real historical incidents (see scripts/validate_incidents.py)."
+  "spatial_cv": {
+    "accuracy": 0.791,
+    "macro_f1": 0.689,
+    "recall": {
+      "Agricultural Burn": 0.995,
+      "Gas Flare": 0.614,
+      "Industrial Fire": 0.983,
+      "Mining Thermal Activity": 0.213,
+      "Unclassified Thermal Anomaly": 0.397,
+      "Wildfire": 0.995
+    }
+  },
+  "old_synthetic_model_same_rows": {
+    "accuracy": 0.479,
+    "macro_f1": 0.382,
+    "recall": {
+      "Agricultural Burn": 0.399,
+      "Gas Flare": 0.163,
+      "Industrial Fire": 0.0,
+      "Mining Thermal Activity": 0.964,
+      "Unclassified Thermal Anomaly": 0.472,
+      "Wildfire": 0.587
+    }
+  },
+  "feature_importances": {
+    "dist_km": 0.1123,
+    "frp": 0.0522,
+    "brightness": 0.0244,
+    "is_recurring": 0.0443,
+    "lc_code": 0.333,
+    "fac_grp_code": 0.3184,
+    "on_site": 0.1154
+  },
+  "data_provenance": "Real FIRMS MODIS detections over India, 2024 (74k). Weak labels: FIRMS static-source flag + mapped facility type for Industrial Fire / Gas Flare / Mining; ESA WorldCover 375 m footprint (>=80% cropland or forest) for vegetation fires. Scored with 5-fold spatial CV on 1-degree tiles."
 }
