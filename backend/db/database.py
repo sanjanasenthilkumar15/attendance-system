@@ -158,6 +158,7 @@ CREATE TABLE IF NOT EXISTS landcover_cache (
     esa_code INTEGER,
     source TEXT,
     updated_at TEXT,
+    mix TEXT,                        -- JSON {land-cover class: fraction of the ~375 m footprint}
     PRIMARY KEY (lat_r, lon_r)
 );
 
@@ -221,6 +222,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
         if col not in existing:
             conn.execute(f"ALTER TABLE hotspots ADD COLUMN {col} {decl}")
             logger.info("[DB] migrated: added hotspots.%s", col)
+    lc_existing = {row["name"] for row in conn.execute("PRAGMA table_info(landcover_cache)")}
+    if lc_existing and "mix" not in lc_existing:
+        conn.execute("ALTER TABLE landcover_cache ADD COLUMN mix TEXT")
+        logger.info("[DB] migrated: added landcover_cache.mix")
     v2_existing = {row["name"] for row in conn.execute("PRAGMA table_info(industrial_facilities_v2)")}
     if v2_existing and "site_radius_km" not in v2_existing:
         conn.execute("ALTER TABLE industrial_facilities_v2 ADD COLUMN site_radius_km REAL")
@@ -720,19 +725,45 @@ def landcover_cache_get(lat_r: float, lon_r: float) -> dict | None:
 
 def landcover_cache_set(
     lat_r: float, lon_r: float, land_cover: str,
-    esa_code: int | None = None, source: str = "stac",
+    esa_code: int | None = None, source: str = "stac", mix: str | None = None,
 ) -> None:
     conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO landcover_cache (lat_r, lon_r, land_cover, esa_code, source, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, ?) "
+            "INSERT INTO landcover_cache (lat_r, lon_r, land_cover, esa_code, source, updated_at, mix) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(lat_r, lon_r) DO UPDATE SET "
             "land_cover=excluded.land_cover, esa_code=excluded.esa_code, "
-            "source=excluded.source, updated_at=excluded.updated_at",
-            (lat_r, lon_r, land_cover, esa_code, source, _utcnow()),
+            "source=excluded.source, updated_at=excluded.updated_at, mix=excluded.mix",
+            (lat_r, lon_r, land_cover, esa_code, source, _utcnow(), mix),
         )
         conn.commit()
+    finally:
+        conn.close()
+
+
+def landcover_cache_bulk_set(rows: list[tuple]) -> None:
+    """rows: (lat_r, lon_r, land_cover, esa_code, source, mix_json) — one transaction."""
+    conn = get_connection()
+    try:
+        now = _utcnow()
+        conn.executemany(
+            "INSERT INTO landcover_cache (lat_r, lon_r, land_cover, esa_code, source, updated_at, mix) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(lat_r, lon_r) DO UPDATE SET "
+            "land_cover=excluded.land_cover, esa_code=excluded.esa_code, "
+            "source=excluded.source, updated_at=excluded.updated_at, mix=excluded.mix",
+            [(*r[:5], now, r[5]) for r in rows],
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def landcover_cache_cells() -> list[tuple[float, float]]:
+    conn = get_connection()
+    try:
+        return [(r["lat_r"], r["lon_r"]) for r in conn.execute("SELECT lat_r, lon_r FROM landcover_cache")]
     finally:
         conn.close()
 

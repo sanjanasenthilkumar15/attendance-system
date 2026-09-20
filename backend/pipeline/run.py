@@ -57,7 +57,7 @@ def _load_offline_caches() -> None:
     try:
         for name, table, cols in (
             ("landcover_cache.json", "landcover_cache",
-             ("lat_r", "lon_r", "land_cover", "esa_code", "source", "updated_at")),
+             ("lat_r", "lon_r", "land_cover", "esa_code", "source", "updated_at", "mix")),
             ("wind_cache.json", "wind_cache",
              ("lat_r", "lon_r", "day", "speed_ms", "score", "source", "updated_at")),
         ):
@@ -66,10 +66,20 @@ def _load_offline_caches() -> None:
                 continue
             rows = json.loads(path.read_text(encoding="utf-8"))
             placeholders = ", ".join("?" * len(cols))
-            conn.executemany(
-                f"INSERT OR IGNORE INTO {table} ({', '.join(cols)}) VALUES ({placeholders})",
-                [tuple(r.get(c) for c in cols) for r in rows],
-            )
+            if table == "landcover_cache":
+                # footprint rows replace older single-pixel samples already sitting in the table
+                conn.executemany(
+                    f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({placeholders}) "
+                    "ON CONFLICT(lat_r, lon_r) DO UPDATE SET land_cover=excluded.land_cover, esa_code=excluded.esa_code, "
+                    "source=excluded.source, updated_at=excluded.updated_at, mix=excluded.mix "
+                    "WHERE excluded.source = 'stac-fp' AND COALESCE(landcover_cache.source, '') != 'stac-fp'",
+                    [tuple(r.get(c) for c in cols) for r in rows],
+                )
+            else:
+                conn.executemany(
+                    f"INSERT OR IGNORE INTO {table} ({', '.join(cols)}) VALUES ({placeholders})",
+                    [tuple(r.get(c) for c in cols) for r in rows],
+                )
             logger.info("[offline] seeded %d rows into %s", len(rows), table)
         conn.commit()
     finally:

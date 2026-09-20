@@ -67,6 +67,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default=str(settings.data_dir / "incidents.csv"))
     ap.add_argument("--window", type=int, default=3)
+    ap.add_argument("--out", default=None, help="results file (default data/validation_results.json)")
     args = ap.parse_args()
 
     init_db()
@@ -125,7 +126,7 @@ def main() -> None:
         results.append(rec)
         log.info("  → %s", {k: rec[k] for k in ("firms_detections", "classified_industrial")})
 
-    out_path = settings.data_dir / "validation_results.json"
+    out_path = Path(args.out) if args.out else settings.data_dir / "validation_results.json"
     out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 84)

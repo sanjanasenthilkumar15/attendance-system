@@ -118,7 +118,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--regions", default=str(settings.data_dir / "false_alarm_regions.csv"))
     ap.add_argument("--sample", type=int, default=800, help="max detections classified per region (0 = all)")
+    ap.add_argument("--merged-only", action="store_true", help="skip the OSM-only comparison arm (half the runtime)")
+    ap.add_argument("--dump", default=None, help="write every classified detection (merged arm) to this CSV")
+    ap.add_argument("--out", default=None, help="results file (default data/false_alarm_results.json)")
     args = ap.parse_args()
+    arms = (("merged", True),) if args.merged_only else (("osm_only", False), ("merged", True))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
     from db.database import ensure_facilities_v2, get_facilities, init_db
@@ -128,7 +132,7 @@ def main() -> None:
     legacy = pd.DataFrame(get_facilities())
     regions = load_regions(Path(args.regions))
 
-    results, offenders = [], []
+    results, offenders, dump = [], [], []
     for reg in regions:
         log.info("• %s (%s)", reg["name"], reg["category"])
         det = fetch_region(reg)
@@ -140,9 +144,13 @@ def main() -> None:
             det = det.sample(args.sample, random_state=0).reset_index(drop=True)
         rec = {"region": reg["name"], "category": reg["category"], "rationale_url": reg["rationale_url"],
                "firms_detections": int(total), "classified": int(len(det))}
-        for arm, merged in (("osm_only", False), ("merged", True)):
+        for arm, merged in arms:
             out = classify_arm(det, merged, legacy)
             rec[arm] = false_alarm_stats(out, reg["category"])
+            if merged and args.dump:
+                keep = ["latitude", "longitude", "frp", "brightness", "nearest_facility_dist_km", "nearest_facility_type",
+                        "land_cover", "land_cover_mix", "model_class", "classification", "override_reason", "confidence_score", "on_facility"]
+                dump.append(out[[c for c in keep if c in out.columns]].assign(region=reg["name"], category=reg["category"]))
             if merged:
                 bad = out[out["classification"].isin(INDUSTRIAL)]
                 for r in bad.head(15).to_dict("records"):
@@ -153,11 +161,11 @@ def main() -> None:
                         "dist_km": r.get("nearest_facility_dist_km"), "reason": (r.get("explanation") or "")[:140],
                     })
         results.append(rec)
-        log.info("  n=%d  false-alarm rate: OSM-only %.1f%%  merged %.1f%%", len(det),
-                 rec["osm_only"]["false_alarm_rate_pct"], rec["merged"]["false_alarm_rate_pct"])
+        log.info("  n=%d  false-alarm rate: %s  | classes: %s", len(det),
+                 "  ".join(f"{a} {rec[a]['false_alarm_rate_pct']:.2f}%" for a, _ in arms), rec["merged"]["class_breakdown"])
 
     summary = {}
-    for arm in ("osm_only", "merged"):
+    for arm, _ in arms:
         rows = [r[arm] for r in results if arm in r]
         n = sum(x["n"] for x in rows)
         fa = sum(x["false_alarms"] for x in rows)
@@ -168,8 +176,10 @@ def main() -> None:
             "open_country_false_alarm_rate_pct": round(100 * oc_fa / max(oc_n, 1), 2),
             "false_alarms_on_facility": sum(x["false_alarms_on_facility"] for x in rows),
         }
+    if dump:
+        pd.concat(dump, ignore_index=True).to_csv(args.dump, index=False)
     payload = {"summary": summary, "regions": results, "false_alarm_cases_merged": offenders}
-    out_path = settings.data_dir / "false_alarm_results.json"
+    out_path = Path(args.out) if args.out else settings.data_dir / "false_alarm_results.json"
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 96)
@@ -179,11 +189,12 @@ def main() -> None:
         if "merged" not in r:
             print(f"{r['region'][:44]:44s}  (no FIRMS archive data)")
             continue
-        print(f"{r['region'][:44]:44s}{r['merged']['n']:>6d}  {r['osm_only']['false_alarm_rate_pct']:>12.1f}%"
-              f"{r['merged']['false_alarm_rate_pct']:>11.1f}%{r['merged']['detections_on_facility']:>13d}"
+        osm = f"{r['osm_only']['false_alarm_rate_pct']:>12.1f}%" if "osm_only" in r else f"{'-':>13s}"
+        print(f"{r['region'][:44]:44s}{r['merged']['n']:>6d}  {osm}"
+              f"{r['merged']['false_alarm_rate_pct']:>11.2f}%{r['merged']['detections_on_facility']:>13d}"
               f"{str(r['merged']['expected_class_pct']) + '%':>17s}")
     print("-" * 96)
-    for arm in ("osm_only", "merged"):
+    for arm, _ in arms:
         s = summary[arm]
         print(f"{arm:9s} overall: {s['false_alarms']}/{s['detections']} = {s['false_alarm_rate_pct']}% false alarms "
               f"({s['open_country_false_alarm_rate_pct']}% in open country; {s['false_alarms_on_facility']} on a mapped facility)")

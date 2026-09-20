@@ -19,11 +19,11 @@
     "detected": true,
     "classified_industrial": true,
     "flagged": true,
-    "industrial_detections": 4,
+    "industrial_detections": 5,
     "class_breakdown": {
       "Agricultural Burn": 12,
-      "Industrial Fire": 4,
-      "Wildfire": 2
+      "Industrial Fire": 5,
+      "Wildfire": 1
     },
     "peak_frp": 188.9,
     "top_severity": "Medium",
@@ -36,15 +36,16 @@
     "lon": 83.20889,
     "firms_detections": 5,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 5,
     "class_breakdown": {
-      "Mining Thermal Activity": 5
+      "Industrial Fire": 4,
+      "Gas Flare": 1
     },
     "peak_frp": 6.5,
     "top_severity": "Low",
-    "nearest_facility_km": 1.11
+    "nearest_facility_km": 0.46
   },
   {
     "name": "BPCL Mumbai Refinery Hydrocracker Fire Chembur",
@@ -73,7 +74,7 @@
     },
     "peak_frp": 11.4,
     "top_severity": "Low",
-    "nearest_facility_km": 7.36
+    "nearest_facility_km": 7.3
   },
   {
     "name": "GAIL Nagaram Gas Pipeline Explosion and Fire",
@@ -104,17 +105,15 @@
     "lon": 83.2185,
     "firms_detections": 8,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 8,
     "class_breakdown": {
-      "Agricultural Burn": 4,
-      "Mining Thermal Activity": 3,
-      "Unclassified Thermal Anomaly": 1
+      "Industrial Fire": 8
     },
     "peak_frp": 11.0,
     "top_severity": "Low",
-    "nearest_facility_km": 1.14
+    "nearest_facility_km": 0.28
   },
   {
     "name": "HPCL Visakhapatnam Cooling Tower Explosion",
@@ -123,16 +122,16 @@
     "lon": 83.2185,
     "firms_detections": 10,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 9,
     "class_breakdown": {
-      "Mining Thermal Activity": 9,
+      "Industrial Fire": 9,
       "Agricultural Burn": 1
     },
     "peak_frp": 10.0,
-    "top_severity": "Low",
-    "nearest_facility_km": 1.02
+    "top_severity": "Medium",
+    "nearest_facility_km": 0.46
   },
   {
     "name": "Escientia Atchutapuram Pharma Factory Explosion",
@@ -152,16 +151,16 @@
     "lon": 76.96,
     "firms_detections": 6,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 3,
     "class_breakdown": {
-      "Agricultural Burn": 5,
-      "Unclassified Thermal Anomaly": 1
+      "Agricultural Burn": 3,
+      "Gas Flare": 3
     },
     "peak_frp": 8.6,
     "top_severity": "Low",
-    "nearest_facility_km": 11.56
+    "nearest_facility_km": 0.14
   },
   {
     "name": "IOCL Digboi Oil Depot Fire",
@@ -172,14 +171,13 @@
     "detected": true,
     "classified_industrial": true,
     "flagged": true,
-    "industrial_detections": 1,
+    "industrial_detections": 2,
     "class_breakdown": {
-      "Mining Thermal Activity": 1,
-      "Gas Flare": 1
+      "Gas Flare": 2
     },
     "peak_frp": 46.8,
     "top_severity": "Low",
-    "nearest_facility_km": 0.94
+    "nearest_facility_km": 0.99
   },
   {
     "name": "IOCL Gujarat Refinery Koyali Fire Vadodara",
@@ -188,11 +186,11 @@
     "lon": 73.15,
     "firms_detections": 1,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
     "class_breakdown": {
-      "Mining Thermal Activity": 1
+      "Industrial Fire": 1
     },
     "peak_frp": 19.1,
     "top_severity": "Low",
@@ -207,10 +205,10 @@
     "detected": true,
     "classified_industrial": true,
     "flagged": true,
-    "industrial_detections": 3,
+    "industrial_detections": 4,
     "class_breakdown": {
       "Gas Flare": 3,
-      "Mining Thermal Activity": 1
+      "Industrial Fire": 1
     },
     "peak_frp": 75.2,
     "top_severity": "Medium",
@@ -245,16 +243,15 @@
     "lon": 81.3509,
     "firms_detections": 26,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 26,
     "class_breakdown": {
-      "Mining Thermal Activity": 25,
-      "Agricultural Burn": 1
+      "Industrial Fire": 26
     },
     "peak_frp": 28.4,
-    "top_severity": "Low",
-    "nearest_facility_km": 0.52
+    "top_severity": "Medium",
+    "nearest_facility_km": 0.34
   },
   {
     "name": "Numaligarh Refinery Hydrocracker Unit Fire",
@@ -263,15 +260,15 @@
     "lon": 93.75,
     "firms_detections": 1,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
     "class_breakdown": {
-      "Unclassified Thermal Anomaly": 1
+      "Gas Flare": 1
     },
     "peak_frp": 0.5,
     "top_severity": "Low",
-    "nearest_facility_km": 5.48
+    "nearest_facility_km": 0.41
   },
   {
     "name": "Baghjan Oil Well Blowout and Fire",
@@ -282,28 +279,34 @@
     "detected": true,
     "classified_industrial": true,
     "flagged": true,
-    "industrial_detections": 1,
+    "industrial_detections": 6,
     "class_breakdown": {
-      "Agricultural Burn": 3,
+      "Gas Flare": 4,
       "Mining Thermal Activity": 3,
-      "Unclassified Thermal Anomaly": 2,
-      "Gas Flare": 1,
-      "Wildfire": 1
+      "Industrial Fire": 2,
+      "Agricultural Burn": 1
     },
     "peak_frp": 104.0,
     "top_severity": "Medium",
-    "nearest_facility_km": 1.64
+    "nearest_facility_km": 0.1
   },
   {
     "name": "RINL Visakhapatnam Steel Plant Molten Steel Explosion",
     "date": "2026-06-08",
     "lat": 17.6128,
     "lon": 83.1919,
-    "firms_detections": 0,
-    "detected": false,
-    "classified_industrial": false,
-    "flagged": false,
-    "note": "no FIRMS archive detections in window"
+    "firms_detections": 6,
+    "detected": true,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 5,
+    "class_breakdown": {
+      "Industrial Fire": 5,
+      "Mining Thermal Activity": 1
+    },
+    "peak_frp": 4.9,
+    "top_severity": "Medium",
+    "nearest_facility_km": 0.45
   },
   {
     "name": "RINL Visakhapatnam Steel Plant Blast",
@@ -312,15 +315,15 @@
     "lon": 83.1919,
     "firms_detections": 1,
     "detected": true,
-    "classified_industrial": false,
-    "flagged": false,
-    "industrial_detections": 0,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 1,
     "class_breakdown": {
-      "Mining Thermal Activity": 1
+      "Industrial Fire": 1
     },
     "peak_frp": 1.4,
     "top_severity": "Low",
-    "nearest_facility_km": 1.23
+    "nearest_facility_km": 0.71
   },
   {
     "name": "Visakha Solvents Ltd Blast and Fire Pharma City",
@@ -332,5 +335,67 @@
     "classified_industrial": false,
     "flagged": false,
     "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "Sigachi Industries Pashamylaram Dust Explosion",
+    "date": "2025-06-30",
+    "lat": 17.538694,
+    "lon": 78.193194,
+    "firms_detections": 0,
+    "detected": false,
+    "classified_industrial": false,
+    "flagged": false,
+    "note": "no FIRMS archive detections in window"
+  },
+  {
+    "name": "IOCL Mathura Refinery AVU Furnace Fire",
+    "date": "2024-11-12",
+    "lat": 27.3792,
+    "lon": 77.6866,
+    "firms_detections": 7,
+    "detected": true,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 7,
+    "class_breakdown": {
+      "Gas Flare": 7
+    },
+    "peak_frp": 2.8,
+    "top_severity": "Low",
+    "nearest_facility_km": 0.1
+  },
+  {
+    "name": "Haldia Petrochemicals Naphtha Line Fire (vapour cloud outside fence)",
+    "date": "2026-06-30",
+    "lat": 22.0662,
+    "lon": 88.1027,
+    "firms_detections": 5,
+    "detected": true,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 5,
+    "class_breakdown": {
+      "Industrial Fire": 5
+    },
+    "peak_frp": 2.3,
+    "top_severity": "Low",
+    "nearest_facility_km": 0.18
+  },
+  {
+    "name": "Reliance Jamnagar Refinery DTA Flash Fire",
+    "date": "2016-11-24",
+    "lat": 22.3369,
+    "lon": 69.8556,
+    "firms_detections": 2,
+    "detected": true,
+    "classified_industrial": true,
+    "flagged": true,
+    "industrial_detections": 2,
+    "class_breakdown": {
+      "Gas Flare": 2
+    },
+    "peak_frp": 3.3,
+    "top_severity": "Low",
+    "nearest_facility_km": 0.32
   }
 ]

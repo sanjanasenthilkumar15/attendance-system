@@ -17,6 +17,7 @@ every prediction carries a local, per-detection explanation (classification/expl
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 from typing import Optional
@@ -40,6 +41,70 @@ AGRI_FRP_CEILING = 120.0  # crop-residue fires do not reach this (literature)
 _EARTH_RADIUS_KM = 6371.0088
 _RECURRENCE_DEG = 0.01          # ~1.1 km coordinate match for recurrence
 _RECURRENCE_MIN_DAYS = 3
+
+
+# What a persistent thermal source ON each kind of facility is:
+FACILITY_CLASS = {
+    "Oil & Gas": "Gas Flare",          # refineries / LNG / wells flare 24/7
+    "Chemical/Cement": "Gas Flare",    # petrochemical complexes flare
+    "Steel Plant": "Industrial Fire",
+    "Cement Plant": "Industrial Fire",   # kilns: process heat, not flaring
+    "Aluminium Smelter": "Industrial Fire",
+    "Power Plant": "Industrial Fire",
+    "Industrial Works": "Industrial Fire",
+    "Industrial Zone": "Industrial Fire",
+    "Mining": "Mining Thermal Activity",
+}
+FAR_FROM_INDUSTRY_KM = 10.0   # beyond this, land cover is a strong prior on its own
+FOREST_WILDFIRE_MIN = 0.6     # share of the 375 m footprint that is forest -> vegetation fire at ANY FRP
+VEGETATION = ("Forest", "Mixed Forest", "Shrubland", "Grassland")
+
+
+def context_override(
+    classification: str, frp: float, dist_km: float, near_facility: bool, fac_group: str,
+    land_cover: str, forest_frac: float, shrub_frac: float, crop_frac: float,
+) -> tuple[str, Optional[str]]:
+    """Contextual rules applied on top of the model's class. Returns (class, reason or None).
+
+    Rules are checked in order and the first that applies ends the chain:
+      1. very intense sources the model under-flags (IOC Jaipur depot 2009, ~190 MW)
+      2. a source ON a mapped facility is that facility's thermal signature
+      3. faint, context-light detections far from industry take their class from the land they sit on
+         (forest -> wildfire at any FRP: median forest-fire detection is only ~2 MW, so an FRP gate of 4 MW
+         left ~70% of them unlabelled; cropland -> crop burning)
+      4. fuel consistency: a "wildfire" needs forest fuel and crop burning needs crops. High-FRP fires on
+         100% cropland were coming out as Wildfire because the model keys on FRP; forest fires were
+         sometimes called crop burns.
+    """
+    # 1
+    if classification == "Agricultural Burn" and frp >= AGRI_FRP_CEILING:
+        return "Industrial Fire", "frp-ceiling"
+    if (
+        frp >= VERY_HIGH_FRP
+        and classification not in ("Industrial Fire", "Wildfire")
+        and land_cover in ("Built-up", "Barren/Desert", "Unknown", "Shrubland")
+    ):
+        return "Industrial Fire", "very-high-frp"
+    # 2
+    if near_facility and fac_group in FACILITY_CLASS:
+        target = FACILITY_CLASS[fac_group]
+        return (target, "on-facility") if classification != target else (classification, None)
+    far = dist_km > FAR_FROM_INDUSTRY_KM
+    # 3
+    if classification == "Unclassified Thermal Anomaly" and far:
+        if crop_frac >= 0.5 or land_cover == "Cropland":
+            return "Agricultural Burn", "context-cropland"
+        if forest_frac >= FOREST_WILDFIRE_MIN:
+            return "Wildfire", "context-forest"
+        if land_cover in VEGETATION and frp >= 4.0:
+            return "Wildfire", "context-vegetation"
+        return classification, None
+    # 4
+    if far and classification == "Wildfire" and crop_frac >= 0.6 and forest_frac + shrub_frac < 0.2:
+        return "Agricultural Burn", "fuel-cropland"
+    if far and classification == "Agricultural Burn" and forest_frac >= 0.8 and crop_frac < 0.1:
+        return "Wildfire", "fuel-forest"
+    return classification, None
 
 
 def classify_hotspots(
@@ -183,6 +248,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     proba = model.predict_proba(x)[0]
     cls_idx = int(np.argmax(proba))
     classification = le_target.inverse_transform([cls_idx])[0]
+    model_class = classification  # before any contextual override (kept for evaluation)
     confidence = round(float(proba[cls_idx]) * 100, 1)
 
     if dist_km < INDUSTRIAL_DIST_KM and frp >= HIGH_FRP_THRESHOLD:
@@ -198,51 +264,22 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
     near_facility = dist_km < on_site_radius_km(          # 1.5 km, larger for big plants/mines
         fac.get("capacity_mw"), ON_SITE_KM, site_radius_km=fac.get("site_radius_km"))
     is_mining_site = fac_group in ("Mining",)
-    override_reason = None
+    # footprint composition (shares of the ~375 m VIIRS pixel); label-only fallback if no mix is cached
+    mix = lc.get("mix") or {}
+    if mix:
+        forest_frac = mix.get("Forest", 0.0) + mix.get("Mixed Forest", 0.0)
+        shrub_frac = mix.get("Shrubland", 0.0)
+        crop_frac = mix.get("Cropland", 0.0)
+    else:
+        forest_frac = 1.0 if land_cover in ("Forest", "Mixed Forest") else 0.0
+        shrub_frac = 1.0 if land_cover in ("Shrubland", "Grassland") else 0.0
+        crop_frac = 1.0 if land_cover == "Cropland" else 0.0
 
-    # What a persistent thermal source ON this kind of facility is:
-    FACILITY_CLASS = {
-        "Oil & Gas": "Gas Flare",          # refineries / LNG / wells flare 24/7
-        "Chemical/Cement": "Gas Flare",    # petrochemical complexes flare
-        "Steel Plant": "Industrial Fire",
-        "Cement Plant": "Industrial Fire",   # kilns: process heat, not flaring
-        "Aluminium Smelter": "Industrial Fire",
-        "Power Plant": "Industrial Fire",
-        "Industrial Works": "Industrial Fire",
-        "Industrial Zone": "Industrial Fire",
-        "Mining": "Mining Thermal Activity",
-    }
-
-    # 1. Very intense sources the model under-flags because the site isn't in
-    #    our DB (IOC Jaipur depot 2009, ~190 MW).
-    if classification == "Agricultural Burn" and frp >= AGRI_FRP_CEILING:
-        classification, override_reason = "Industrial Fire", "frp-ceiling"
-    elif (
-        frp >= VERY_HIGH_FRP
-        and classification not in ("Industrial Fire", "Wildfire")
-        and land_cover in ("Built-up", "Barren/Desert", "Unknown", "Shrubland")
-    ):
-        classification, override_reason = "Industrial Fire", "very-high-frp"
-
-    # 2. A thermal source sitting ON a mapped facility is that facility's
-    #    thermal signature (flare / furnace / process heat / coal-seam) — not
-    #    a crop fire, wildfire, or "mining" at a steel plant. Class it by the
-    #    facility; the risk score keeps routine (low-FRP) ones at Low severity.
-    elif near_facility and fac_group in FACILITY_CLASS:
-        target = FACILITY_CLASS[fac_group]
-        if classification != target:
-            classification, override_reason = target, "on-facility"
-            confidence = max(confidence, 60.0)
-
-    # 3. The model bins faint, context-light detections as "Unclassified".
-    #    When it is well away from any mapped industry (> 10 km) the land
-    #    cover is a strong prior on its own — a 2-4 MW hit on cropland in
-    #    India is crop-residue burning, not a mystery.
-    elif classification == "Unclassified Thermal Anomaly" and dist_km > 10.0:
-        if land_cover == "Cropland":
-            classification, override_reason = "Agricultural Burn", "context-cropland"
-        elif land_cover in ("Forest", "Mixed Forest", "Shrubland", "Grassland") and frp >= 4.0:
-            classification, override_reason = "Wildfire", "context-vegetation"
+    classification, override_reason = context_override(
+        classification, frp, dist_km, near_facility, fac_group, land_cover, forest_frac, shrub_frac, crop_frac
+    )
+    if override_reason == "on-facility":
+        confidence = max(confidence, 60.0)
 
     expl_override = override_reason is not None
 
@@ -263,6 +300,9 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         ),
         "context-cropland": f"{dist_km:.0f} km from industry on cropland (ESA WorldCover) — crop-residue burning",
         "context-vegetation": f"{dist_km:.0f} km from industry on {land_cover.lower()} — vegetation fire",
+        "context-forest": f"{dist_km:.0f} km from industry, {forest_frac:.0%} forest within the 375 m footprint — vegetation fire",
+        "fuel-cropland": f"{crop_frac:.0%} cropland footprint and no forest fuel — crop-residue burning, not a wildfire",
+        "fuel-forest": f"{forest_frac:.0%} forest footprint — vegetation fire, not crop burning",
     }
     if expl_override:
         explanation = f"{classification}: {_OVR_TEXT.get(override_reason, 'contextual override')}."
@@ -299,6 +339,9 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df) -> dict:
         "nearest_facility_dist_km": round(dist_km, 3),
         "land_cover": land_cover,
         "land_cover_source": lc["source"],
+        "land_cover_mix": json.dumps(lc.get("mix")) if lc.get("mix") else None,
+        "override_reason": override_reason,
+        "model_class": model_class,
         "is_persistent": 1 if recurring else 0,
         "explanation": explanation,
         "explanation_source": expl_source,

@@ -128,11 +128,22 @@ def load_bundle(force_retrain: bool = False) -> dict:
                 _bundle = joblib.load(MODEL_PATH)
                 logger.info("[model] loaded %s (%s)", MODEL_PATH.name,
                             _bundle.get("version"))
+                _single_threaded(_bundle)
                 return _bundle
             except Exception as e:  # noqa: BLE001
                 logger.warning("[model] load failed (%s) — retraining", e)
         _bundle = train_and_save()
+        _single_threaded(_bundle)
         return _bundle
+
+
+def _single_threaded(bundle: dict) -> None:
+    """Predictions are made one detection at a time. With n_jobs=-1 (right for training) every predict_proba
+    call spins up a joblib thread pool, which cost ~75 ms per detection in pure scheduling overhead."""
+    try:
+        bundle["model"].set_params(n_jobs=1)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 if __name__ == "__main__":

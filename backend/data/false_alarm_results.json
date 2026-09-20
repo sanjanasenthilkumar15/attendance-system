@@ -31,12 +31,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 2.0,
-        "expected_class_pct": 91.0,
+        "unclassified_pct": 0.5,
+        "expected_class_pct": 99.25,
         "class_breakdown": {
-          "Agricultural Burn": 728,
-          "Wildfire": 56,
-          "Unclassified Thermal Anomaly": 16
+          "Agricultural Burn": 794,
+          "Unclassified Thermal Anomaly": 4,
+          "Wildfire": 2
         }
       },
       "merged": {
@@ -48,13 +48,13 @@
         "open_country_false_alarm_rate_pct": 0.25,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 1.38,
-        "expected_class_pct": 92.25,
+        "unclassified_pct": 0.5,
+        "expected_class_pct": 99.0,
         "class_breakdown": {
-          "Agricultural Burn": 738,
-          "Wildfire": 49,
-          "Unclassified Thermal Anomaly": 11,
-          "Industrial Fire": 2
+          "Agricultural Burn": 792,
+          "Unclassified Thermal Anomaly": 4,
+          "Industrial Fire": 2,
+          "Wildfire": 2
         }
       }
     },
@@ -73,12 +73,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 2.88,
-        "expected_class_pct": 85.62,
+        "unclassified_pct": 1.12,
+        "expected_class_pct": 98.75,
         "class_breakdown": {
-          "Agricultural Burn": 685,
-          "Wildfire": 92,
-          "Unclassified Thermal Anomaly": 23
+          "Agricultural Burn": 790,
+          "Unclassified Thermal Anomaly": 9,
+          "Wildfire": 1
         }
       },
       "merged": {
@@ -90,12 +90,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 1,
         "mining_pct": 0.0,
-        "unclassified_pct": 0.62,
-        "expected_class_pct": 89.88,
+        "unclassified_pct": 0.38,
+        "expected_class_pct": 99.38,
         "class_breakdown": {
-          "Agricultural Burn": 719,
-          "Wildfire": 75,
-          "Unclassified Thermal Anomaly": 5,
+          "Agricultural Burn": 795,
+          "Unclassified Thermal Anomaly": 3,
+          "Wildfire": 1,
           "Industrial Fire": 1
         }
       }
@@ -115,12 +115,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 2.62,
-        "expected_class_pct": 92.0,
+        "unclassified_pct": 1.0,
+        "expected_class_pct": 98.88,
         "class_breakdown": {
-          "Agricultural Burn": 736,
-          "Wildfire": 43,
-          "Unclassified Thermal Anomaly": 21
+          "Agricultural Burn": 791,
+          "Unclassified Thermal Anomaly": 8,
+          "Wildfire": 1
         }
       },
       "merged": {
@@ -132,13 +132,13 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 1,
         "mining_pct": 0.0,
-        "unclassified_pct": 2.38,
-        "expected_class_pct": 92.25,
+        "unclassified_pct": 0.75,
+        "expected_class_pct": 99.0,
         "class_breakdown": {
-          "Agricultural Burn": 738,
-          "Wildfire": 42,
-          "Unclassified Thermal Anomaly": 19,
-          "Industrial Fire": 1
+          "Agricultural Burn": 792,
+          "Unclassified Thermal Anomaly": 6,
+          "Industrial Fire": 1,
+          "Wildfire": 1
         }
       }
     },
@@ -157,12 +157,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 66.5,
-        "expected_class_pct": 32.38,
+        "unclassified_pct": 6.88,
+        "expected_class_pct": 92.88,
         "class_breakdown": {
-          "Unclassified Thermal Anomaly": 532,
-          "Wildfire": 259,
-          "Agricultural Burn": 9
+          "Wildfire": 743,
+          "Unclassified Thermal Anomaly": 55,
+          "Agricultural Burn": 2
         }
       },
       "merged": {
@@ -174,12 +174,12 @@
         "open_country_false_alarm_rate_pct": 0.13,
         "detections_on_facility": 1,
         "mining_pct": 0.38,
-        "unclassified_pct": 64.5,
-        "expected_class_pct": 31.75,
+        "unclassified_pct": 8.5,
+        "expected_class_pct": 89.5,
         "class_breakdown": {
-          "Unclassified Thermal Anomaly": 516,
-          "Wildfire": 254,
-          "Agricultural Burn": 25,
+          "Wildfire": 716,
+          "Unclassified Thermal Anomaly": 68,
+          "Agricultural Burn": 11,
           "Mining Thermal Activity": 3,
           "Industrial Fire": 2
         }
@@ -200,12 +200,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 77.12,
-        "expected_class_pct": 19.5,
+        "unclassified_pct": 0.88,
+        "expected_class_pct": 96.12,
         "class_breakdown": {
-          "Unclassified Thermal Anomaly": 617,
-          "Wildfire": 156,
-          "Agricultural Burn": 27
+          "Wildfire": 769,
+          "Agricultural Burn": 24,
+          "Unclassified Thermal Anomaly": 7
         }
       },
       "merged": {
@@ -217,12 +217,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 77.12,
-        "expected_class_pct": 19.5,
+        "unclassified_pct": 0.88,
+        "expected_class_pct": 96.12,
         "class_breakdown": {
-          "Unclassified Thermal Anomaly": 617,
-          "Wildfire": 156,
-          "Agricultural Burn": 27
+          "Wildfire": 769,
+          "Agricultural Burn": 24,
+          "Unclassified Thermal Anomaly": 7
         }
       }
     },
@@ -241,11 +241,11 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 37.5,
-        "expected_class_pct": 62.5,
+        "unclassified_pct": 50.0,
+        "expected_class_pct": 50.0,
         "class_breakdown": {
-          "Wildfire": 5,
-          "Unclassified Thermal Anomaly": 3
+          "Wildfire": 4,
+          "Unclassified Thermal Anomaly": 4
         }
       },
       "merged": {
@@ -258,11 +258,11 @@
         "detections_on_facility": 0,
         "mining_pct": 0.0,
         "unclassified_pct": 25.0,
-        "expected_class_pct": 12.5,
+        "expected_class_pct": 37.5,
         "class_breakdown": {
-          "Agricultural Burn": 5,
-          "Unclassified Thermal Anomaly": 2,
-          "Wildfire": 1
+          "Wildfire": 3,
+          "Agricultural Burn": 3,
+          "Unclassified Thermal Anomaly": 2
         }
       }
     }

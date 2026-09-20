@@ -545,3 +545,67 @@ def test_hazard_zone_is_shared_within_an_episode_but_not_across_months(tmpdb, mo
     assert z[1]["as_of"] == "2026-06-01T04:05Z" and z[1]["severity"] == "High" and z[1]["episode"]["n"] == 1
     assert z[1] != z[2]                                                       # a burn months earlier gets its own zone
     assert client.get("/api/hazard?hotspot_id=999").status_code == 404
+
+
+# ── footprint land cover ──────────────────────────────────────────────────────
+def test_footprint_label_is_dominant_class_but_built_up_at_25_percent():
+    from enrichment.landcover import summarise_footprint
+
+    # the JSW Vijayanagar case: a "Forest" point sample inside 64% bare / 26% built-up / 8% tree footprint
+    code, label, mix = summarise_footprint({60: 0.64, 50: 0.26, 10: 0.08, 40: 0.02})
+    assert label == "Built-up" and code == 50 and mix["Barren/Desert"] == 0.64
+    assert summarise_footprint({10: 0.72, 50: 0.18, 60: 0.10})[1] == "Forest"
+    assert summarise_footprint({40: 0.9, 10: 0.1}) == (40, "Cropland", {"Cropland": 0.9, "Forest": 0.1})
+    assert summarise_footprint({60: 0.8, 50: 0.2})[1] == "Barren/Desert"           # 20% built-up stays barren
+    assert summarise_footprint({20: 0.3, 30: 0.3, 60: 0.4})[1] == "Shrubland"       # shrub+grass merge (0.6 > 0.4)
+
+
+def test_land_cover_cache_prefers_footprints_and_falls_back_offline(tmpdb, monkeypatch):
+    import json
+    import enrichment.landcover as lc
+
+    monkeypatch.setattr(lc, "_STAC_OK", False)                       # no network path in this test
+    tmpdb.landcover_cache_set(20.123, 80.456, "Built-up", 50, source="stac-fp", mix=json.dumps({"Built-up": 0.6, "Barren/Desert": 0.4}))
+    tmpdb.landcover_cache_set(21.0, 81.0, "Forest", 10, source="stac")   # legacy single-pixel row
+    a = lc.get_land_cover(20.123, 80.456)
+    assert a["land_cover"] == "Built-up" and a["source"] == "cache" and a["mix"]["Barren/Desert"] == 0.4
+    b = lc.get_land_cover(21.0, 81.0)
+    assert b["land_cover"] == "Forest" and b["source"] == "cache-point" and b["mix"] is None
+    assert lc.get_land_cover(5.5, 5.5)["source"] == "heuristic"
+
+
+# ── context rules (pure function) ─────────────────────────────────────────────
+def _ctx(cls, frp=2.0, dist=40.0, near=False, group="Power Plant", lc="Forest", forest=0.0, shrub=0.0, crop=0.0):
+    from classification.classify import context_override
+
+    return context_override(cls, frp, dist, near, group, lc, forest, shrub, crop)
+
+
+def test_faint_forest_fire_far_from_industry_is_a_wildfire_at_any_frp():
+    assert _ctx("Unclassified Thermal Anomaly", frp=1.2, forest=0.9) == ("Wildfire", "context-forest")
+    assert _ctx("Unclassified Thermal Anomaly", frp=1.2, forest=0.3, lc="Forest") == ("Unclassified Thermal Anomaly", None)
+    # shrub/grass keeps the old FRP gate
+    assert _ctx("Unclassified Thermal Anomaly", frp=1.2, lc="Shrubland", shrub=0.9) == ("Unclassified Thermal Anomaly", None)
+    assert _ctx("Unclassified Thermal Anomaly", frp=5.0, lc="Shrubland", shrub=0.9) == ("Wildfire", "context-vegetation")
+    # within 10 km of industry the land is not a strong enough prior
+    assert _ctx("Unclassified Thermal Anomaly", frp=1.2, dist=6.0, forest=0.9) == ("Unclassified Thermal Anomaly", None)
+
+
+def test_cropland_far_from_industry_is_crop_burning():
+    assert _ctx("Unclassified Thermal Anomaly", frp=3.0, lc="Cropland", crop=0.7) == ("Agricultural Burn", "context-cropland")
+
+
+def test_wildfire_needs_fuel_and_crop_burning_needs_crops():
+    # the model called high-FRP fires on 100% cropland "Wildfire": there is no forest to burn
+    assert _ctx("Wildfire", frp=20.0, lc="Cropland", crop=1.0) == ("Agricultural Burn", "fuel-cropland")
+    assert _ctx("Wildfire", frp=20.0, lc="Cropland", crop=0.7, forest=0.2) == ("Wildfire", None)      # enough tree cover: keep
+    assert _ctx("Agricultural Burn", frp=3.0, forest=0.95, crop=0.0) == ("Wildfire", "fuel-forest")
+    assert _ctx("Agricultural Burn", frp=3.0, forest=0.95, crop=0.3) == ("Agricultural Burn", None)   # mixed farmland
+
+
+def test_industrial_rules_are_untouched_by_land_cover():
+    assert _ctx("Agricultural Burn", frp=130.0, lc="Cropland", crop=1.0) == ("Industrial Fire", "frp-ceiling")
+    assert _ctx("Wildfire", frp=20.0, dist=0.5, near=True, group="Steel Plant", lc="Cropland", crop=1.0) == ("Industrial Fire", "on-facility")
+    assert _ctx("Industrial Fire", frp=20.0, dist=0.5, near=True, group="Steel Plant") == ("Industrial Fire", None)
+    assert _ctx("Wildfire", frp=20.0, dist=5.0, lc="Cropland", crop=1.0) == ("Wildfire", None)         # near industry: rule 4 stays off
+    assert _ctx("Unclassified Thermal Anomaly", frp=200.0, lc="Barren/Desert") == ("Industrial Fire", "very-high-frp")
