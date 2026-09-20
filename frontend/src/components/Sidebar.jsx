@@ -41,6 +41,9 @@ function EventCard({ hotspot, selected, onSelect }) {
           <span className={`truncate ${high ? 'text-[13px] font-semibold text-ink' : 'text-[12.5px] text-ink-2'}`}>
             {p.classification}
           </span>
+          {String(p.satellite || '').startsWith('INSAT') && (
+            <span className="tele text-[8.5px] px-1 rounded-sm border border-amber text-amber shrink-0" title="INSAT-3DR, 30-min scans">INSAT</span>
+          )}
           {p.tentative && (
             <span className="tele text-[8.5px] px-1 rounded-sm border border-ink-3 text-ink-3 shrink-0">?</span>
           )}

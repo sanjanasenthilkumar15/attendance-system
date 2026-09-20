@@ -215,6 +215,17 @@ def site_hazard_zone(hotspot_id: int = Query(..., ge=0)):
     return zone
 
 
+@router.get("/frp_series")
+def frp_series(hotspot_id: int = Query(..., ge=0), hours: int = Query(36, ge=1, le=168)):
+    """FRP through time at the detection's location (INSAT 30-minute scans plus FIRMS passes)."""
+    from db.database import get_frp_series
+
+    out = get_frp_series(hotspot_id, hours=hours)
+    if out is None:
+        raise HTTPException(status_code=404, detail="hotspot not found")
+    return out
+
+
 # ── Recommendations ───────────────────────────────────────────────────────────
 
 @router.get("/recommendation")

@@ -68,3 +68,36 @@ def test_confirmation_needs_a_neighbouring_scan():
     out = insat_live.confirm([a, b, c])
     assert sorted(out.latitude.round(2)) == [20.0, 20.03]               # the lone (25, 80) is dropped
     assert (out.n_scans == 2).all()
+
+
+def test_insat_rows_get_time_in_dedupe_key_so_scans_do_not_collapse(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    frame = lambda t: pd.DataFrame({  # noqa: E731
+        "latitude": [21.1], "longitude": [72.65], "brightness": [326.0], "tir1": [300.0], "dt": [26.0], "frp": [90.0],
+        "confidence": [80.0], "daynight": ["D"], "pixel_km2": [14.0], "satellite": ["INSAT-3DR"],
+        "acq_datetime": [datetime(2026, 9, 20, 7, t, tzinfo=timezone.utc)]})
+    scans = [{"id": "1", "identifier": "a", "time": datetime.now(timezone.utc)}, {"id": "2", "identifier": "b", "time": datetime.now(timezone.utc)}]
+    it = iter([frame(15), frame(45)])
+    monkeypatch.setattr(insat_live.mosdac_client, "available", lambda: True)
+    monkeypatch.setattr(insat_live.mosdac_client, "list_scans", lambda a, b: scans)
+    monkeypatch.setattr(insat_live, "_scan_detections", lambda s: next(it))
+    out = insat_live.fetch_insat(hours=3)
+    assert len(out) == 2 and out.dedupe_key.nunique() == 2
+
+
+def test_frp_series_orders_scans_and_marks_sensor(tmp_path, monkeypatch):
+    from db import database as D
+
+    monkeypatch.setattr(D, "DB_PATH", tmp_path / "t.db")
+    D.init_db()
+    base = dict(latitude=21.1, longitude=72.65, acq_date="2026-09-20", instrument="IMAGER")
+    recs = [dict(base, acq_time=t, frp=f, satellite="INSAT-3DR", dedupe_key=f"k{t}") for t, f in (("0715", 90.0), ("0745", 120.0), ("0815", 150.0))]
+    recs.append(dict(base, acq_time="0800", frp=40.0, satellite="Aqua", instrument="MODIS", dedupe_key="kfirms"))
+    D.upsert_hotspots(recs)
+    conn = D.get_connection()
+    hid = conn.execute("SELECT id FROM hotspots WHERE acq_time='0815'").fetchone()[0]
+    conn.close()
+    out = D.get_frp_series(hid)
+    assert [p["t"][11:16] for p in out["series"]] == ["07:15", "07:45", "08:00", "08:15"]
+    assert out["insat_points"] == 3 and out["series"][2]["sensor"] == "FIRMS"

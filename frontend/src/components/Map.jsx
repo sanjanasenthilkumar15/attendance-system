@@ -6,6 +6,7 @@ import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind, ChevronDown, Ch
 import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 import { useHazard } from '../hooks/useHazard';
 import { useRecommendation } from '../hooks/useRecommendation';
+import { useFrpSeries } from '../hooks/useFrpSeries';
 
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
 const MARKER_MIN_ZOOM = 7;
@@ -318,6 +319,58 @@ function Recommendation({ id }) {
   );
 }
 
+const isInsat = (p) => String(p.satellite || '').startsWith('INSAT');
+
+// FRP over time at this spot. INSAT scans every 30 min (line + dots); FIRMS passes are sparser (hollow diamonds).
+function FrpTrend({ id, p }) {
+  const data = useFrpSeries(id);
+  const pts = data?.series || [];
+  const nIns = pts.filter((x) => x.sensor === 'INSAT').length;
+  // a chart only earns its space where INSAT gives real 30-minute resolution; sparse FIRMS passes would just mislead
+  if (!isInsat(p) && nIns < 2) return null;
+  if (pts.length < 2) {
+    return isInsat(p) ? (
+      <div className="mt-2 pt-2 border-t border-line text-[10.5px] text-ink-3">
+        First INSAT scan of this fire — the 30-minute trend builds as later scans arrive.
+      </div>
+    ) : null;
+  }
+  const W = 250, H = 58, PX = 6, PY = 6;
+  const t = (x) => new Date(x.t).getTime();
+  const t0 = t(pts[0]), t1 = t(pts[pts.length - 1]);
+  const fmax = Math.max(...pts.map((x) => x.frp), 1);
+  const X = (x) => PX + (t1 === t0 ? (W - 2 * PX) : ((t(x) - t0) / (t1 - t0)) * (W - 2 * PX));
+  const Y = (x) => H - PY - (x.frp / fmax) * (H - 2 * PY);
+  const ins = pts.filter((x) => x.sensor === 'INSAT');
+  const hh = (x) => x.t.slice(11, 16);
+  const last = pts[pts.length - 1], first = pts[0];
+  const spanH = ((t1 - t0) / 3600000).toFixed(t1 - t0 < 36e5 * 10 ? 1 : 0);
+  return (
+    <div className="mt-2 pt-2 border-t border-line">
+      <div className="flex items-baseline justify-between text-[11px]">
+        <span className="text-ink font-medium">FRP trend{ins.length > 1 ? ' · 30-min INSAT scans' : ''}</span>
+        <span className="tele text-[10px] text-ink-3">{pts.length} obs · {spanH} h</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full h-[58px]" role="img" aria-label="FRP over time">
+        <line x1={PX} x2={W - PX} y1={H - PY} y2={H - PY} stroke="var(--color-line)" />
+        {ins.length > 1 && (
+          <polyline fill="none" stroke="var(--color-amber)" strokeWidth="1.5"
+            points={ins.map((x) => `${X(x).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')} />
+        )}
+        {pts.map((x) => (x.sensor === 'INSAT'
+          ? <circle key={x.t + x.sensor} cx={X(x)} cy={Y(x)} r="2.2" fill="var(--color-amber)" />
+          : <rect key={x.t + x.sensor} x={X(x) - 2.6} y={Y(x) - 2.6} width="5.2" height="5.2" transform={`rotate(45 ${X(x)} ${Y(x)})`}
+              fill="none" stroke="var(--color-ink-2)" strokeWidth="1.2" />))}
+      </svg>
+      <div className="flex justify-between tele text-[9.5px] text-ink-3">
+        <span>{hh(first)}Z · {first.frp} MW</span>
+        <span>{hh(last)}Z · {last.frp} MW</span>
+      </div>
+      <div className="mt-0.5 text-[9.5px] text-ink-3">● INSAT (4 km, 30 min) &nbsp;◇ FIRMS pass. FRP scales differ between sensors; compare within a sensor.</div>
+    </div>
+  );
+}
+
 function Row({ k, v }) {
   return (
     <div className="flex justify-between gap-4">
@@ -348,12 +401,15 @@ function HotspotPopup({ p, coordinates, color }) {
   }, [hasLocation, latitude, longitude]);
 
   return (
-    <div className="min-w-[248px] max-w-[292px] text-[12px]">
+    <div className="min-w-[248px] max-w-[292px] max-h-[min(60vh,560px)] overflow-y-auto pr-1 custom-scrollbar text-[12px]">
       <div className="flex items-center gap-2 pb-2 mb-2 border-b border-line">
         <span className="tele text-[10px] px-1 py-0.5 rounded-sm border border-line text-ink-2">
           {CODE[p.classification] || 'UC'}
         </span>
         <span className="font-semibold text-ink flex-1 leading-tight">{p.classification}</span>
+        {isInsat(p) && (
+          <span className="tele text-[9px] px-1 rounded-sm border border-amber text-amber" title="Geostationary INSAT-3DR: 4 km pixel, scanned every 30 min">INSAT</span>
+        )}
         {p.tentative && (
           <span className="tele text-[9px] px-1 rounded-sm border border-ink-3 text-ink-3">tentative</span>
         )}
@@ -392,6 +448,7 @@ function HotspotPopup({ p, coordinates, color }) {
       <div className="space-y-1">
         <Row k="Risk" v={`${p.risk_score}`} />
         <Row k="FRP" v={`${p.frp} MW`} />
+        {isInsat(p) && <Row k="Sensor" v="INSAT-3DR · 4 km · 30 min" />}
         <Row k="Confidence" v={`${p.confidence_score}%${p.tentative ? '  (low)' : ''}`} />
         <Row k="Acquired" v={`${p.acq_date} ${p.acq_time}Z`} />
         <Row k="Land cover" v={p.land_cover || '—'} />
@@ -410,6 +467,8 @@ function HotspotPopup({ p, coordinates, color }) {
           {p.explanation}
         </p>
       )}
+
+      <FrpTrend id={p.id} p={p} />
 
       <Recommendation id={p.id} />
 

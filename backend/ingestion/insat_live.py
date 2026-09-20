@@ -52,6 +52,7 @@ def _scan_detections(scan: dict) -> pd.DataFrame:
 
 
 _india = None
+last_scan: datetime | None = None      # acquisition time of the newest scan processed (for the status card)
 
 
 def _in_india(df: pd.DataFrame) -> pd.DataFrame:
@@ -103,6 +104,8 @@ def fetch_insat(hours: float = 3.0) -> pd.DataFrame:
         except Exception as exc:  # noqa: BLE001 - one bad transfer must not lose the other scans
             logger.warning("[insat] scan %s skipped: %s", s["identifier"], exc)
             frames.append(pd.DataFrame())   # keeps neighbours aligned; the next run retries it (not cached)
+    global last_scan
+    last_scan = max([s['time'] for s in scans], default=None)
     conf = confirm(frames)
     if conf.empty:
         return pd.DataFrame()
@@ -118,6 +121,9 @@ def fetch_insat(hours: float = 3.0) -> pd.DataFrame:
         "satellite": "INSAT-3DR", "instrument": "IMAGER", "daynight": conf["daynight"],
         "scan": np.sqrt(conf["pixel_km2"]), "track": np.sqrt(conf["pixel_km2"]), "n_scans": conf["n_scans"],
     })
+    # the DB's default key ignores the time of day; INSAT sees the same pixel every 30 min, so time must be part of it
+    rows["dedupe_key"] = (rows.latitude.round(4).map("{:.4f}".format) + "|" + rows.longitude.round(4).map("{:.4f}".format)
+                          + "|" + rows.acq_date + "|" + rows.acq_time + "|INSAT-3DR|IMAGER")
     logger.info("[insat] %d scans -> %d confirmed detections", len(scans), len(rows))
     return rows.reset_index(drop=True)
 

@@ -656,6 +656,40 @@ def get_hotspot(hotspot_id: int) -> dict | None:
         conn.close()
 
 
+def get_frp_series(hotspot_id: int, hours: int = 36, radius_deg: float = 0.12) -> dict | None:
+    """FRP over time at one location: every detection within ~13 km of the selected one in the `hours` before its
+    acquisition (INSAT scans every 30 min, FIRMS passes as sparser points). Sorted oldest first."""
+    from datetime import datetime, timedelta
+
+    conn = get_connection()
+    try:
+        r = conn.execute("SELECT latitude, longitude, acq_date, acq_time, satellite FROM hotspots WHERE id = ?", (hotspot_id,)).fetchone()
+        if not r:
+            return None
+        t1 = datetime.strptime(f"{r['acq_date']} {str(r['acq_time']).zfill(4)}", "%Y-%m-%d %H%M")
+        t0 = t1 - timedelta(hours=hours)
+        rows = conn.execute(
+            "SELECT id, acq_date, acq_time, frp, satellite FROM hotspots WHERE ABS(latitude-?) <= ? AND ABS(longitude-?) <= ? "
+            "AND acq_date >= ? AND acq_date <= ? AND frp IS NOT NULL",
+            (r["latitude"], radius_deg, r["longitude"], radius_deg, t0.strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d")),
+        ).fetchall()
+    finally:
+        conn.close()
+    pts = {}
+    for x in rows:
+        t = datetime.strptime(f"{x['acq_date']} {str(x['acq_time']).zfill(4)}", "%Y-%m-%d %H%M")
+        if not (t0 <= t <= t1):
+            continue
+        key = (t, str(x["satellite"]).startswith("INSAT"))
+        cur = pts.get(key)                       # several pixels in one scan: the brightest represents the site
+        if cur is None or x["frp"] > cur["frp"]:
+            pts[key] = {"t": t.strftime("%Y-%m-%dT%H:%MZ"), "frp": round(float(x["frp"]), 1),
+                        "sensor": "INSAT" if key[1] else "FIRMS", "id": x["id"]}
+    series = sorted(pts.values(), key=lambda d: d["t"])
+    return {"hotspot_id": hotspot_id, "hours": hours, "series": series,
+            "insat_points": sum(1 for d in series if d["sensor"] == "INSAT")}
+
+
 def get_hazard_context(hotspot_id: int) -> dict | None:
     """Everything the site-level hazard needs for a selected detection.
 

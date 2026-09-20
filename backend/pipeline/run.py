@@ -167,8 +167,10 @@ def _fetch_insat(hours: float = 3.0) -> pd.DataFrame:
 
         df = insat_live.fetch_insat(hours=hours)
         insat_live.prune()
-        set_source_status("INSAT-3DR", "live", f"{len(df)} confirmed detections ({hours:g} h, 30-min scans)",
-                          records=len(df), ok=True)
+        latest = insat_live.last_scan.strftime("%H:%MZ %d %b") if insat_live.last_scan else "n/a"
+        set_source_status("INSAT-3DR", "live",
+                          f"geostationary, 30-min scans; latest {latest}; {len(df)} confirmed large-fire detections in {hours:g} h "
+                          "(4 km pixels: only large fires, position +-8 km)", records=len(df), ok=True)
         return df
     except Exception as e:  # noqa: BLE001
         logger.warning("[pipeline] INSAT unavailable (%s)", e)
