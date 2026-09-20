@@ -40,12 +40,19 @@ async def lifespan(app: FastAPI):
     init_db()
 
     if settings.run_ingest_on_startup:
+        import threading
+
         from pipeline.run import run_pipeline
 
-        try:
-            run_pipeline()
-        except Exception:  # noqa: BLE001
-            logger.exception("startup ingestion failed (API still serving cached data)")
+        def _startup_ingest() -> None:
+            try:
+                run_pipeline()
+            except Exception:  # noqa: BLE001
+                logger.exception("startup ingestion failed (API still serving cached data)")
+
+        # in the background: a first live run downloads INSAT scans and can take many minutes, and the API must
+        # not refuse connections while it does
+        threading.Thread(target=_startup_ingest, name="startup-ingest", daemon=True).start()
 
     if settings.schedule_enabled:
         from pipeline.scheduler import start_background
