@@ -136,10 +136,13 @@ export default function Sidebar({
 }) {
   const [tab, setTab] = useState('alerts');
 
-  const counts = {};
+  // chip counts describe what the CURRENT tab would show for that class (Alerts tab: alerts only), so a chip never
+  // promises detections the list then hides
+  const counts = {}; const totals = {};
   for (const h of hotspots) {
     const k = h.properties.classification;
-    counts[k] = (counts[k] || 0) + 1;
+    totals[k] = (totals[k] || 0) + 1;
+    if (tab === 'all' || h.properties.alert_level) counts[k] = (counts[k] || 0) + 1;
   }
   const filtered = classFilter.size
     ? hotspots.filter((h) => classFilter.has(h.properties.classification))
@@ -197,12 +200,11 @@ export default function Sidebar({
                   <button
                     key={name}
                     onClick={() => toggleClass(name)}
-                    disabled={n === 0}
-                    title={`${NAME[name]}: ${n}`}
+                    title={`${NAME[name]}: ${n}${tab === 'alerts' ? ' alert(s)' : ''}${totals[name] !== n ? ` of ${totals[name] || 0} detections` : ''}`}
                     aria-pressed={on}
                     className={`h-9 px-2.5 rounded border flex items-center gap-2 text-[12px] text-left transition-colors ${
                       off ? 'opacity-55' : ''
-                    } ${n === 0 ? 'opacity-30 cursor-default' : 'hover:bg-raise'}`}
+                    } ${n === 0 && !on ? 'opacity-45' : ''} hover:bg-raise`}
                     style={{
                       borderColor: on ? color : 'var(--color-line)',
                       borderLeft: `4px solid ${color}`,
@@ -233,12 +235,24 @@ export default function Sidebar({
           </div>
         </div>
       ) : list.length === 0 ? (
-        <div className="flex-1 grid place-items-center text-ink-3 text-xs">
-          {classFilter.size
-            ? 'No detections match the filter.'
-            : tab === 'alerts'
-            ? `No alerts. ${quiet} medium / high detections are routine heat at established plants.`
-            : 'No detections.'}
+        <div className="flex-1 grid place-items-center px-6 text-center text-ink-3 text-xs">
+          <div className="space-y-3">
+            <div>
+              {tab === 'alerts'
+                ? (classFilter.size
+                  ? 'No alerts in the selected class.'
+                  : `No alerts. ${quiet} medium / high detections are routine heat at established plants.`)
+                : 'No detections.'}
+            </div>
+            {tab === 'alerts' && filtered.length > 0 && (
+              <button
+                onClick={() => setTab('all')}
+                className="text-[12px] font-medium text-amber border border-amber/60 rounded px-3 py-1.5 hover:text-ink"
+              >
+                Show all {filtered.length} detection{filtered.length === 1 ? '' : 's'} in this class
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto custom-scrollbar">
