@@ -172,7 +172,7 @@ function HazardCard({ z }) {
         <Wind className="w-3.5 h-3.5 text-amber" />Downwind screening zone
       </div>
       <div className="mt-0.5 text-[10.5px] text-ink-3">
-        {z.n_detections > 1 ? `Site of ${z.n_detections} detections · ` : ''}wind at {asOf(z.as_of)}
+        {z.n_detections > 1 ? `Site of ${z.n_detections} detections · ` : ''}wind at its latest detection, {asOf(z.as_of)}
       </div>
       <dl className="mt-2 grid grid-cols-[72px_1fr] gap-x-2 gap-y-1 text-[11.5px]">
         {rows.map(([k, v]) => (
@@ -231,7 +231,7 @@ function HazardChip({ hazard, map, visible, hasSelection }) {
   if (!visible || !hasSelection) return null;
   const { zone, loading, failed } = hazard;
 
-  let head; let sub; let ok = false;
+  let head; let sub; let note; let ok = false;
   if (loading) {
     head = 'Loading wind for this site…';
   } else if (failed || !zone || !zone.available) {
@@ -243,7 +243,10 @@ function HazardChip({ hazard, map, visible, hasSelection }) {
     else if (zone.mode === 'variable') head = 'Wind direction variable — no single drift';
     else head = `Drifting ${compass(zone.downwind_deg)} (${Math.round(zone.downwind_deg)}°) at ${zone.speed_ms} m/s`;
     const radius = zone.mode === 'plume' ? `Reach ~${zone.length_km} km in ${zone.horizon_min} min` : `Screening radius ${zone.length_km} km`;
-    sub = `${radius} · wind at ${asOf(zone.as_of)}${zone.quality === 'daily' ? ' · daily average' : ''}`;
+    const ep = zone.episode;
+    const days = ep && ep.first.slice(0, 10) !== ep.last.slice(0, 10) ? ` · seen ${ep.first.slice(5, 10)} → ${ep.last.slice(5, 10)}` : '';
+    sub = radius;
+    note = `Wind at this site's latest detection, ${asOf(zone.as_of)}${zone.quality === 'daily' ? ' (daily average)' : ''}${ep && ep.n > 1 ? ` · ${ep.n} detections${days}` : ''}`;
   }
 
   const zoomTo = () => {
@@ -261,7 +264,8 @@ function HazardChip({ hazard, map, visible, hasSelection }) {
       <Wind className={`w-4 h-4 shrink-0 ${ok ? 'text-amber' : 'text-ink-3'}`} />
       <div className="min-w-0">
         <div className="text-[12px] font-medium text-ink leading-tight">{head}</div>
-        {sub && <div className="mt-0.5 text-[10.5px] text-ink-3 leading-snug">{sub}</div>}
+        {sub && <div className="mt-0.5 text-[11px] text-ink-2 leading-snug">{sub}</div>}
+        {note && <div className="text-[10.5px] text-ink-3 leading-snug">{note}</div>}
       </div>
       {ok && (
         <button
