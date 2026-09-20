@@ -34,7 +34,7 @@ Pair with `PITCH.md` (the story). This file is the operating manual: setup, the 
 
 | Problem | Do this |
 |---|---|
-| No internet / FIRMS down | `python -m pipeline.run --offline` seeds the DB from the committed snapshot; the Evidence page works fully offline |
+| No internet / FIRMS down | `python -m pipeline.run --offline` seeds the DB from the committed snapshot (228 real detections, ~20 s); the Evidence page works fully offline. The snapshot is a routine window, so expect **no alerts** there by design - use the **Demo** toggle for replayed 2024 incidents |
 | No live alerts today | Say so (*"a quiet day is the right answer"*), switch to **Demo** (top right) for replayed 2024 events, or use the Evidence incidents |
 | No INSAT event | Honest and fine: show the INSAT status card and the Evidence INSAT block |
 | Backend not responding | Restart uvicorn; the app shows "API unreachable" rather than a blank map |
