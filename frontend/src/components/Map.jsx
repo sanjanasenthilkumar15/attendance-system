@@ -5,6 +5,7 @@ import 'leaflet.heat';
 import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind, ChevronDown, ChevronUp, Maximize2 } from 'lucide-react';
 import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
 import { useHazard } from '../hooks/useHazard';
+import { useRecommendation } from '../hooks/useRecommendation';
 
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
 const MARKER_MIN_ZOOM = 7;
@@ -280,6 +281,43 @@ function HazardChip({ hazard, map, visible, hasSelection }) {
   );
 }
 
+const PRIORITY = {
+  Immediate: '#E5484D', Urgent: '#E8712D', Verify: '#98A2B3', Monitor: '#4CC38A',
+};
+
+function Recommendation({ id }) {
+  const { rec, loading, failed } = useRecommendation(id);
+  if (failed) return null;
+  if (loading) return <div className="mt-2 pt-2 border-t border-line text-[11px] text-ink-3">Loading recommended actions…</div>;
+  const c = PRIORITY[rec.priority] || PRIORITY.Monitor;
+  return (
+    <div className="mt-2 pt-2 border-t border-line">
+      <div className="flex items-center gap-1.5">
+        <span className="tele text-[10px] font-semibold px-1.5 py-0.5 rounded-sm border" style={{ color: c, borderColor: c }}>
+          {rec.priority.toUpperCase()}
+        </span>
+        <span className="text-[11.5px] font-semibold text-ink leading-tight">{rec.headline}</span>
+      </div>
+      <ol className="mt-1.5 space-y-1 text-[11px] leading-snug text-ink-2 list-decimal pl-4">
+        {rec.actions.map((a, i) => (
+          <li key={i}><span className="text-ink font-medium">{a.who}:</span> {a.action}</li>
+        ))}
+      </ol>
+      {rec.verify.length > 0 && (
+        <ul className="mt-1.5 space-y-0.5 text-[10.5px] text-amber leading-snug">
+          {rec.verify.map((v, i) => <li key={i}>⚠ {v}</li>)}
+        </ul>
+      )}
+      {rec.escalate_if.length > 0 && (
+        <div className="mt-1.5 text-[10.5px] text-ink-3 leading-snug">
+          <span className="text-ink-2">Escalate if:</span> {rec.escalate_if.join(' · ')}
+        </div>
+      )}
+      <div className="mt-1.5 text-[9.5px] italic text-ink-3">Rule-based guidance to support the duty officer{rec.hazard_used ? '; uses the downwind zone' : ''}.</div>
+    </div>
+  );
+}
+
 function Row({ k, v }) {
   return (
     <div className="flex justify-between gap-4">
@@ -372,6 +410,8 @@ function HotspotPopup({ p, coordinates, color }) {
           {p.explanation}
         </p>
       )}
+
+      <Recommendation id={p.id} />
 
       {p.image_path && (
         <img

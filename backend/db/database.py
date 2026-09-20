@@ -647,6 +647,15 @@ def get_clusters(limit: int = 5000) -> list[dict]:
 EPISODE_GAP_HOURS = 72  # detections of one site separated by more than this are different events
 
 
+def get_hotspot(hotspot_id: int) -> dict | None:
+    conn = get_connection()
+    try:
+        r = conn.execute("SELECT * FROM hotspots WHERE id = ?", (hotspot_id,)).fetchone()
+        return dict(r) if r else None
+    finally:
+        conn.close()
+
+
 def get_hazard_context(hotspot_id: int) -> dict | None:
     """Everything the site-level hazard needs for a selected detection.
 

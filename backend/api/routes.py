@@ -215,6 +215,31 @@ def site_hazard_zone(hotspot_id: int = Query(..., ge=0)):
     return zone
 
 
+# ── Recommendations ───────────────────────────────────────────────────────────
+
+@router.get("/recommendation")
+def recommendation(hotspot_id: int = Query(..., ge=0)):
+    """Prioritised response actions for one detection (rule-based; uses the site's downwind hazard zone)."""
+    from db.database import get_hazard_context, get_hotspot
+    from enrichment.hazard import parse_when, site_hazard
+    from risk.recommendations import recommend
+
+    row = get_hotspot(hotspot_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="hotspot not found")
+    zone = None
+    try:
+        ctx = get_hazard_context(hotspot_id)
+        if ctx:
+            zone = site_hazard(ctx["lat"], ctx["lon"], parse_when(ctx["acq_date"], ctx["acq_time"]), ctx["severity"])
+    except Exception as exc:  # noqa: BLE001 - recommendations must not depend on the weather API
+        logger.warning("[recommendation] hazard unavailable for %s: %s", hotspot_id, exc)
+    rec = recommend(row, zone)
+    rec["hotspot_id"] = hotspot_id
+    rec["hazard_used"] = bool(zone and zone.get("available"))
+    return rec
+
+
 # ── Clusters ──────────────────────────────────────────────────────────────────
 
 @router.get("/clusters")
@@ -227,6 +252,14 @@ def get_clusters_list(limit: int = Query(1000, ge=1, le=5000)):
 
 
 # ── Alerts ────────────────────────────────────────────────────────────────────
+
+def _alert_advice(r: dict) -> dict:
+    from risk.recommendations import recommend
+
+    rec = recommend(r)
+    return {"priority": rec["priority"], "headline": rec["headline"],
+            "first_action": rec["actions"][0] if rec["actions"] else None}
+
 
 @router.get("/alerts")
 def get_alerts(limit: int = Query(50, ge=1, le=500)):
@@ -250,6 +283,7 @@ def get_alerts(limit: int = Query(50, ge=1, le=500)):
             "nearest_facility_dist_km": r["nearest_facility_dist_km"],
             "is_persistent": bool(r["is_persistent"]),
             "source": r["source"],
+            **_alert_advice(r),
         })
 
     # Also include Medium severity as warnings if less than 10 High alerts
@@ -271,6 +305,7 @@ def get_alerts(limit: int = Query(50, ge=1, le=500)):
                 "nearest_facility_dist_km": r["nearest_facility_dist_km"],
                 "is_persistent": bool(r["is_persistent"]),
                 "source": r["source"],
+                **_alert_advice(r),
             })
 
     alerts.sort(key=lambda x: x["risk_score"], reverse=True)
