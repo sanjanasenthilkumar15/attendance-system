@@ -15,7 +15,7 @@
 
   --color-ink:      #E6EBF0;
   --color-ink-2:    #9AA7B4;
-  --color-ink-3:    #66727E;
+  --color-ink-3:    #8593A1;   /* lifted from #66727E: ~3.3:1 -> ~4.9:1 on panels */
 
   --color-amber:    #E8A33D;
   --color-amber-2:  #C6832A;
@@ -105,4 +105,31 @@
 .reticle span {
   position: absolute; inset: 4px; border: 1.5px solid var(--color-amber);
   border-radius: 9999px;
+}
+
+/* ── Tooltips share the popup's dark panel (Leaflet's default is white) ───── */
+.leaflet-tooltip {
+  background: var(--color-panel) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45) !important;
+  padding: 0 !important;
+  white-space: normal !important;
+}
+.leaflet-tooltip-top:before    { border-top-color: var(--color-line); }
+.leaflet-tooltip-bottom:before { border-bottom-color: var(--color-line); }
+.leaflet-tooltip-left:before   { border-left-color: var(--color-line); }
+.leaflet-tooltip-right:before  { border-right-color: var(--color-line); }
+.hazard-tip { width: 300px; }
+
+/* ── Keyboard focus that is visible on the dark theme ────────────────────── */
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: -2px;
+}
+
+/* ── Respect reduced-motion: no pulsing rings ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pulse-marker, .persist-ring::after { animation: none; }
 }

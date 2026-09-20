@@ -11,6 +11,7 @@ const CLASS = {
   'Unclassified Thermal Anomaly': { code: 'UC', color: '#98A2B3' },
 };
 const classOf = (c) => CLASS[c] || CLASS['Unclassified Thermal Anomaly'];
+const fmtTime = (t) => { const s = String(t ?? '').padStart(4, '0'); return `${s.slice(0, 2)}:${s.slice(2)}Z`; };
 const SEV_COLOR = { High: '#E5484D', Medium: '#E8712D', Low: '#E8A33D' };
 
 function EventCard({ hotspot, selected, onSelect }) {
@@ -23,6 +24,7 @@ function EventCard({ hotspot, selected, onSelect }) {
   return (
     <button
       onClick={() => onSelect(hotspot)}
+      aria-current={selected ? 'true' : undefined}
       className={`w-full text-left px-3 py-2.5 border-l-2 border-b border-b-line-2 ${
         selected ? 'bg-raise' : high ? 'bg-sev-high/10' : med ? 'bg-panel-2' : 'bg-panel'
       } hover:bg-raise`}
@@ -47,23 +49,32 @@ function EventCard({ hotspot, selected, onSelect }) {
           <span className={`tele font-semibold ${high ? 'text-[16px]' : 'text-[13px]'}`} style={{ color: c }}>
             {p.risk_score}
           </span>
-          <span className="text-[9px] text-ink-3">{sev.toLowerCase()}</span>
+          <span className="text-[10px] text-ink-3">{sev.toLowerCase()}</span>
         </div>
       </div>
 
       {p.nearest_facility_name && p.nearest_facility_name !== 'N/A' && (
-        <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-ink-3 min-w-0">
+        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-3 min-w-0">
           <span className="truncate text-ink-2">{p.nearest_facility_name}</span>
           <span className="tele shrink-0">{p.nearest_facility_dist_km} km</span>
         </div>
       )}
 
-      <div className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-0.5 tele text-[10.5px] text-ink-3">
-        <span>{p.frp} MW</span>
-        <span>{p.confidence_score}%</span>
-        <span>{p.acq_time}Z</span>
-        {p.land_cover && <span className="col-span-2 truncate text-ink-3">{p.land_cover}</span>}
-        {p.wind_speed_ms != null && <span>{p.wind_speed_ms} m/s</span>}
+      <dl className="mt-2 grid grid-cols-3 gap-x-2 text-[11px]">
+        {[
+          ['FRP', `${p.frp} MW`],
+          ['Confidence', `${p.confidence_score}%`],
+          ['Wind', p.wind_speed_ms != null ? `${p.wind_speed_ms} m/s` : '—'],
+        ].map(([k, v]) => (
+          <div key={k} className="min-w-0">
+            <dt className="text-[9.5px] uppercase tracking-wide text-ink-3">{k}</dt>
+            <dd className="tele text-ink-2">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-1.5 text-[10.5px] text-ink-3 truncate">
+        <span className="tele">{p.acq_date} {fmtTime(p.acq_time)}</span>
+        {p.land_cover ? <span> · {p.land_cover}</span> : null}
       </div>
 
       {high && p.explanation && (
@@ -80,6 +91,20 @@ function EventCard({ hotspot, selected, onSelect }) {
           {p.frp_trend && p.frp_trend !== 'insufficient_data' && <TrendBadge trend={p.frp_trend} />}
         </div>
       )}
+    </button>
+  );
+}
+
+function Tab({ id, label, count, tab, setTab }) {
+  return (
+    <button
+      onClick={() => setTab(id)}
+      aria-pressed={tab === id}
+      className={`flex-1 h-7 text-[11px] font-medium rounded-sm ${
+        tab === id ? 'bg-raise text-ink' : 'text-ink-3 hover:text-ink-2'
+      }`}
+    >
+      {label}{count != null && <span className="tele text-ink-3 ml-1">{count}</span>}
     </button>
   );
 }
@@ -108,29 +133,19 @@ export default function Sidebar({
 
   const toggleClass = (name) => {
     const next = new Set(classFilter);
-    next.has(name) ? next.delete(name) : next.add(name);
+    if (next.has(name)) next.delete(name);
+    else next.add(name);
     setClassFilter(next);
   };
-
-  const Tab = ({ id, label, count }) => (
-    <button
-      onClick={() => setTab(id)}
-      className={`flex-1 h-7 text-[11px] font-medium rounded-sm ${
-        tab === id ? 'bg-raise text-ink' : 'text-ink-3 hover:text-ink-2'
-      }`}
-    >
-      {label}{count != null && <span className="tele text-ink-3 ml-1">{count}</span>}
-    </button>
-  );
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="px-3 pt-3 pb-2 border-b border-line shrink-0">
         <h2 className="text-[13px] font-semibold text-ink">Event feed</h2>
         <div className="flex gap-1 mt-2 p-1 rounded border border-line bg-panel-2">
-          <Tab id="alerts" label="Alerts" count={high.length + med.length} />
-          <Tab id="all" label="All" count={filtered.length} />
-          <Tab id="report" label="Report" />
+          <Tab id="alerts" label="Alerts" count={high.length + med.length} tab={tab} setTab={setTab} />
+          <Tab id="all" label="All" count={filtered.length} tab={tab} setTab={setTab} />
+          <Tab id="report" label="Report" tab={tab} setTab={setTab} />
         </div>
 
         {tab !== 'report' && (
@@ -144,8 +159,9 @@ export default function Sidebar({
                   key={code}
                   onClick={() => toggleClass(name)}
                   disabled={n === 0}
-                  title={name}
-                  className={`tele text-[9.5px] px-1.5 py-0.5 rounded-sm border flex items-center gap-1 ${
+                  title={`${name}${n ? ` (${n})` : ''}`}
+                  aria-pressed={on}
+                  className={`tele text-[10.5px] px-1 py-0.5 rounded-sm border flex items-center gap-1 ${
                     off ? 'opacity-35' : ''
                   } ${n === 0 ? 'opacity-25 cursor-default' : ''}`}
                   style={{

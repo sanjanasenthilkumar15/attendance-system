@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Circle, Marker, Popup, Polygon, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
-import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind } from 'lucide-react';
+import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind, ChevronDown, ChevronUp, Maximize2 } from 'lucide-react';
 import { TrendBadge, VisionBadge, API_ORIGIN } from './ui';
+import { useHazard } from '../hooks/useHazard';
 
 const INDIA_BOUNDS = [[6.5, 68.0], [35.7, 97.5]];
 const MARKER_MIN_ZOOM = 7;
@@ -138,10 +139,13 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
   });
 }
 
-// Downwind screening zone for the SITE a detection belongs to. The backend (/api/hazard) computes it once
-// per episode of the site (a continuous run of detections) from the hourly wind at the episode's latest
-// detection, so every detection of that burn shows the same zone. Sector/arc helpers draw wedges along the wind; calm or wildly shifting wind draws a circle instead.
-const HAZARD_CACHE = {}; // plain object: this file's component is named `Map`, which shadows the built-in
+// ── Downwind screening zone ────────────────────────────────────────────────
+// The backend (/api/hazard) computes one zone per episode of a site from the hourly wind at the episode's
+// latest detection, so every detection of that burn shows the same zone. Calm or wildly shifting wind gives
+// a dashed circle instead of an arrow.
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+const asOf = (iso) => `${iso.slice(11, 16)}Z · ${iso.slice(0, 10)}`;
 
 function wedge(origin, fromBearing, spanDeg, lengthKm) {
   const steps = 16;
@@ -151,63 +155,124 @@ function wedge(origin, fromBearing, spanDeg, lengthKm) {
   return [origin, ...arc];
 }
 
-function HazardProjection({ hotspot, visible }) {
-  const id = hotspot?.properties?.id;
-  const key = `h${id}`; // the zone is per episode of a site; the backend returns the same zone for every detection of it
-  const [fetched, setFetched] = useState({});
-  // derived during render: cached zone (same for every detection of a site) or the one just fetched
-  const hz = visible ? (HAZARD_CACHE[key] || fetched[key] || null) : null;
+function HazardCard({ z }) {
+  const calm = z.mode === 'stagnant';
+  const variable = z.mode === 'variable';
+  const shift = z.shift_24h_deg;
+  const rows = [];
+  rows.push(['Wind', `from ${Math.round(z.wind_from_deg)}° (${compass(z.wind_from_deg)}) · ${z.speed_ms} m/s`]);
+  if (calm) rows.push(['Drift', 'none — calm, radius applies']);
+  else if (variable) rows.push(['Drift', 'no single direction (wind swung widely in 24 h)']);
+  else rows.push(['Drift', `toward ${Math.round(z.downwind_deg)}° (${compass(z.downwind_deg)})`]);
+  rows.push([calm || variable ? 'Radius' : 'Reach', calm || variable ? `${z.length_km} km` : `${z.length_km} km in ${z.horizon_min} min`]);
+  if (shift != null && !calm) rows.push(['24 h shift', `up to ±${Math.round(shift)}°`]);
+  return (
+    <div className="p-3 text-ink">
+      <div className="flex items-center gap-1.5 text-[12.5px] font-semibold">
+        <Wind className="w-3.5 h-3.5 text-amber" />Downwind screening zone
+      </div>
+      <div className="mt-0.5 text-[10.5px] text-ink-3">
+        {z.n_detections > 1 ? `Site of ${z.n_detections} detections · ` : ''}wind at {asOf(z.as_of)}
+      </div>
+      <dl className="mt-2 grid grid-cols-[72px_1fr] gap-x-2 gap-y-1 text-[11.5px]">
+        {rows.map(([k, v]) => (
+          <React.Fragment key={k}>
+            <dt className="text-ink-3">{k}</dt>
+            <dd className="tele text-ink">{v}</dd>
+          </React.Fragment>
+        ))}
+      </dl>
+      <div className="mt-2 pt-2 border-t border-line flex items-center justify-between gap-2 text-[10px] text-ink-3">
+        <span>{z.quality === 'daily' ? 'Daily-average wind (wider cone)' : 'Hourly wind model'}</span>
+        <span className="italic">Screening aid, not a dispersion model</span>
+      </div>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    if (!visible || id == null || HAZARD_CACHE[key]) return undefined;
-    let live = true;
-    fetch(`${API_ORIGIN}/api/hazard?hotspot_id=${id}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (!j) return;
-        HAZARD_CACHE[key] = j;
-        if (live) setFetched((f) => ({ ...f, [key]: j }));
-      })
-      .catch(() => {});
-    return () => { live = false; };
-  }, [id, key, visible]);
+function HazardProjection({ zone, visible }) {
+  if (!visible || !zone || !zone.available) return null;
 
-  if (!visible || !hz || !hz.available) return null;
-
-  const origin = [hz.origin.lat, hz.origin.lon];
+  const origin = [zone.origin.lat, zone.origin.lon];
   const amber = { color: '#E8A33D', weight: 2, opacity: 0.9, fillColor: '#E8A33D', fillOpacity: 0.2, className: 'hazard-projection' };
   const tip = (
-    <Tooltip sticky direction="top" opacity={0.95}>
-      <div style={{ maxWidth: 260, whiteSpace: 'normal', fontSize: 11, lineHeight: 1.35 }}>
-        <b>Downwind screening zone</b>{hz.n_detections > 1 ? ` · site of ${hz.n_detections} detections` : ''}
-        <br />{hz.summary}
-        <br /><i>Screening aid, not a dispersion model.</i>
-      </div>
+    <Tooltip sticky direction="top" opacity={1} className="hazard-tip">
+      <HazardCard z={zone} />
     </Tooltip>
   );
 
-  if (hz.mode !== 'plume') {
+  if (zone.mode !== 'plume') {
     return (
-      <Circle center={origin} radius={hz.length_km * 1000} pathOptions={{ ...amber, dashArray: '6 4' }}>{tip}</Circle>
+      <Circle center={origin} radius={zone.length_km * 1000} pathOptions={{ ...amber, dashArray: '6 4' }}>{tip}</Circle>
     );
   }
 
-  const half = hz.half_angle_deg;
-  const sector = hz.sector;
+  const half = zone.half_angle_deg;
+  const sector = zone.sector;
   // dashed outline = where the wind pointed over the previous 24 h (only drawn when wider than the cone)
   const showSector = sector && sector.span_deg > 2 * half + 10;
   return (
     <>
       {showSector && (
         <Polygon
-          positions={wedge(origin, sector.lo_deg, sector.span_deg, hz.length_km * 1.25)}
+          positions={wedge(origin, sector.lo_deg, sector.span_deg, zone.length_km * 1.25)}
           pathOptions={{ color: '#E8A33D', weight: 1.5, opacity: 0.7, fill: false, dashArray: '5 5', className: 'hazard-projection' }}
         />
       )}
-      <Polygon positions={wedge(origin, hz.downwind_deg - half, 2 * half, hz.length_km)} pathOptions={amber}>
+      <Polygon positions={wedge(origin, zone.downwind_deg - half, 2 * half, zone.length_km)} pathOptions={amber}>
         {tip}
       </Polygon>
     </>
+  );
+}
+
+// Always-visible readout of the selected site's hazard, so the answer never depends on the zone being on screen.
+function HazardChip({ hazard, map, visible, hasSelection }) {
+  if (!visible || !hasSelection) return null;
+  const { zone, loading, failed } = hazard;
+
+  let head; let sub; let ok = false;
+  if (loading) {
+    head = 'Loading wind for this site…';
+  } else if (failed || !zone || !zone.available) {
+    head = 'No wind data for this site';
+    sub = zone?.note || 'The hazard zone cannot be drawn.';
+  } else {
+    ok = true;
+    if (zone.mode === 'stagnant') head = `Calm wind (${zone.speed_ms} m/s) — no clear drift`;
+    else if (zone.mode === 'variable') head = 'Wind direction variable — no single drift';
+    else head = `Drifting ${compass(zone.downwind_deg)} (${Math.round(zone.downwind_deg)}°) at ${zone.speed_ms} m/s`;
+    const radius = zone.mode === 'plume' ? `Reach ~${zone.length_km} km in ${zone.horizon_min} min` : `Screening radius ${zone.length_km} km`;
+    sub = `${radius} · wind at ${asOf(zone.as_of)}${zone.quality === 'daily' ? ' · daily average' : ''}`;
+  }
+
+  const zoomTo = () => {
+    if (!map || !ok) return;
+    const km = zone.mode === 'plume' ? zone.length_km * 2.6 : zone.length_km * 2.4;
+    map.flyToBounds(L.latLng(zone.origin.lat, zone.origin.lon).toBounds(km * 1000), { maxZoom: 14, duration: 0.8 });
+  };
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="absolute top-14 left-3 z-[1000] max-w-[460px] rounded border border-line bg-panel/95 backdrop-blur-sm pl-3 pr-2 py-2 flex items-center gap-3"
+    >
+      <Wind className={`w-4 h-4 shrink-0 ${ok ? 'text-amber' : 'text-ink-3'}`} />
+      <div className="min-w-0">
+        <div className="text-[12px] font-medium text-ink leading-tight">{head}</div>
+        {sub && <div className="mt-0.5 text-[10.5px] text-ink-3 leading-snug">{sub}</div>}
+      </div>
+      {ok && (
+        <button
+          onClick={zoomTo}
+          title="Zoom the map to this zone"
+          className="shrink-0 inline-flex items-center gap-1 h-7 px-2 rounded-sm border border-line text-[10.5px] text-ink-2 hover:text-ink hover:bg-raise"
+        >
+          <Maximize2 className="w-3 h-3" />Zoom
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -397,47 +462,79 @@ function MapControls({ view, setView, map, alerts, showHazard, setShowHazard }) 
   );
 }
 
-function Legend({ view }) {
+function KeyRow({ glyph, label }) {
   return (
-    <div className="absolute bottom-4 left-3 z-[1000] w-[180px] rounded border border-line bg-panel/95 backdrop-blur-sm p-3 text-[11px]">
-      <div className="text-ink-2 mb-1.5">Classification</div>
-      <div className="space-y-1">
-        {CLASS_KEY.map(({ code, label, color }) => (
-          <div key={code} className="flex items-center gap-2 text-ink-2 text-[10.5px]">
-            <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/40" style={{ background: color }} />
-            {label}
-          </div>
-        ))}
-      </div>
+    <div className="flex items-center gap-2 text-ink-2 text-[11px]">
+      <span className="w-6 flex justify-center shrink-0">{glyph}</span>{label}
+    </div>
+  );
+}
 
-      <div className="text-ink-2 mt-3 mb-1">Risk</div>
-      <div className="flex items-center gap-2 text-ink-3 text-[10px]">
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-ink-2" />
-          <span className="w-2 h-2 rounded-full bg-ink-2" />
-          <span className="w-2.5 h-2.5 rounded-full bg-ink-2 border-2 border-white" />
-        </span>
-        size = risk · ring = high
-      </div>
+function HazardKey() {
+  const stroke = { stroke: '#E8A33D', strokeWidth: 1.5 };
+  return (
+    <div className="mt-2.5 pt-2 border-t border-line space-y-1">
+      <div className="text-ink-2 text-[11px] mb-1">Hazard zone</div>
+      <KeyRow label="Downwind reach" glyph={
+        <svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7 L21 1.5 L21 12.5 Z" fill="rgba(232,163,61,.25)" {...stroke} /></svg>} />
+      <KeyRow label="24 h wind shifts" glyph={
+        <svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7 L21 0.5 L21 13.5 Z" fill="none" strokeDasharray="3 2" {...stroke} /></svg>} />
+      <KeyRow label="Calm / variable wind" glyph={
+        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="rgba(232,163,61,.2)" strokeDasharray="3 2" {...stroke} /></svg>} />
+    </div>
+  );
+}
 
-      {view === 'heatmap' && (
-        <div className="mt-2.5 pt-2 border-t border-line">
-          <div className="text-ink-2 mb-1 text-[10.5px]">FRP intensity</div>
-          <div className="h-2 w-full rounded-sm"
-            style={{ background: 'linear-gradient(to right,#420a68,#932667,#dd513a,#f98e09,#fcffb0)' }} />
-          <div className="flex justify-between text-ink-3 tele text-[9.5px] mt-0.5">
-            <span>sparse</span><span>peak</span>
+function Legend({ view, showHazard }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="absolute bottom-4 left-3 z-[1000] w-[196px] rounded border border-line bg-panel/95 backdrop-blur-sm text-[11px]">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between px-3 py-2 text-ink-2 hover:text-ink"
+      >
+        <span className="font-medium">Legend</span>
+        {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+      </button>
+      {open && (
+        <div className="px-3 pb-3">
+          <div className="space-y-1">
+            {CLASS_KEY.map(({ code, label, color }) => (
+              <div key={code} className="flex items-center gap-2 text-ink-2 text-[11px]">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/40" style={{ background: color }} />
+                {label}
+              </div>
+            ))}
           </div>
-          <p className="mt-1 text-[9.5px] text-ink-3">Zoom to ≥ {MARKER_MIN_ZOOM} for markers.</p>
+
+          <div className="mt-2.5 flex items-center gap-2 text-ink-3 text-[10.5px]">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-2" />
+              <span className="w-2 h-2 rounded-full bg-ink-2" />
+              <span className="w-2.5 h-2.5 rounded-full bg-ink-2 border-2 border-white" />
+            </span>
+            size = risk · ring = high
+          </div>
+
+          {view === 'heatmap' && (
+            <div className="mt-2.5 pt-2 border-t border-line">
+              <div className="text-ink-2 mb-1 text-[11px]">FRP intensity</div>
+              <div className="h-2 w-full rounded-sm"
+                style={{ background: 'linear-gradient(to right,#420a68,#932667,#dd513a,#f98e09,#fcffb0)' }} />
+              <div className="flex justify-between text-ink-3 tele text-[10px] mt-0.5">
+                <span>sparse</span><span>peak</span>
+              </div>
+              <p className="mt-1 text-[10px] text-ink-3">Zoom to ≥ {MARKER_MIN_ZOOM} for markers.</p>
+            </div>
+          )}
+          <div className="mt-2 flex items-center gap-2 text-ink-3 text-[10.5px]">
+            <span className="inline-block w-2 h-2 rotate-45 border border-ink-3" />
+            Facility (zoom in)
+          </div>
+          {showHazard && <HazardKey />}
         </div>
       )}
-      <div className="mt-2 flex items-center gap-2 text-ink-3 text-[10px]">
-        <span className="inline-block w-2 h-2 rotate-45 border border-ink-3" />
-        Facility (zoom in)
-      </div>
-      <div className="mt-2 pt-2 border-t border-line text-[9.5px] text-ink-3 leading-snug">
-        Amber cone = downwind screening zone for the selected fire's site (wind at its latest detection). Dashed outline = wind shifts over the previous 24 h; a dashed circle = calm or variable wind.
-      </div>
     </div>
   );
 }
@@ -446,13 +543,14 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
   const [view, setView] = useState('heatmap');
   const [showHazard, setShowHazard] = useState(true);
   const [map, setMap] = useState(null);
+  const hazard = useHazard(selectedHotspot, showHazard);
 
   return (
     <div className="h-full w-full relative bg-bg-map">
       <MapContainer center={[22, 79]} zoom={5} zoomControl={false} className="h-full w-full" ref={setMap}>
         <TileLayer key={view} url={BASEMAPS[view]} attribution="Tiles &copy; Esri" />
         <HeatmapLayer hotspots={hotspots} active={view === 'heatmap'} />
-        <HazardProjection hotspot={selectedHotspot} visible={showHazard} />
+        <HazardProjection zone={hazard.zone} visible={showHazard} />
         <FacilityLayer facilities={facilities} />
         <HotspotLayer
           hotspots={hotspots}
@@ -471,7 +569,8 @@ export default function Map({ hotspots = [], facilities = [], selectedHotspot, s
         showHazard={showHazard}
         setShowHazard={setShowHazard}
       />
-      <Legend view={view} />
+      <HazardChip hazard={hazard} map={map} visible={showHazard} hasSelection={Boolean(selectedHotspot)} />
+      <Legend view={view} showHazard={showHazard} />
     </div>
   );
 }
