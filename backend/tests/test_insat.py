@@ -77,7 +77,8 @@ def test_insat_rows_get_time_in_dedupe_key_so_scans_do_not_collapse(tmp_path, mo
         "latitude": [21.1], "longitude": [72.65], "brightness": [326.0], "tir1": [300.0], "dt": [26.0], "frp": [90.0],
         "confidence": [80.0], "daynight": ["D"], "pixel_km2": [14.0], "satellite": ["INSAT-3DR"],
         "acq_datetime": [datetime(2026, 9, 20, 7, t, tzinfo=timezone.utc)]})
-    scans = [{"id": "1", "identifier": "a", "time": datetime.now(timezone.utc)}, {"id": "2", "identifier": "b", "time": datetime.now(timezone.utc)}]
+    scans = [{"id": "1", "identifier": "a", "time": datetime(2026, 9, 20, 7, 15, tzinfo=timezone.utc)},
+             {"id": "2", "identifier": "b", "time": datetime(2026, 9, 20, 7, 45, tzinfo=timezone.utc)}]
     it = iter([frame(15), frame(45)])
     monkeypatch.setattr(insat_live.mosdac_client, "available", lambda: True)
     monkeypatch.setattr(insat_live.mosdac_client, "list_scans", lambda a, b: scans)
@@ -101,3 +102,11 @@ def test_frp_series_orders_scans_and_marks_sensor(tmp_path, monkeypatch):
     out = D.get_frp_series(hid)
     assert [p["t"][11:16] for p in out["series"]] == ["07:15", "07:45", "08:00", "08:15"]
     assert out["insat_points"] == 3 and out["series"][2]["sensor"] == "FIRMS"
+
+
+def test_duplicate_scans_of_one_slot_are_collapsed():
+    from datetime import datetime, timezone
+
+    t = lambda h, m: datetime(2026, 9, 20, h, m, tzinfo=timezone.utc)  # noqa: E731
+    scans = [{"identifier": n, "time": x} for n, x in (("a", t(4, 44)), ("b", t(4, 45)), ("c", t(5, 14)), ("d", t(5, 15)), ("e", t(5, 45)))]
+    assert [s["identifier"] for s in insat_live.distinct_scans(scans)] == ["a", "c", "e"]

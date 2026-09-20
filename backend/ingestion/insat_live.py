@@ -72,6 +72,16 @@ def _in_india(df: pd.DataFrame) -> pd.DataFrame:
     return df[keep].reset_index(drop=True)
 
 
+def distinct_scans(scans: list[dict], min_gap_min: float = 20.0) -> list[dict]:
+    """MOSDAC sometimes lists two files a minute apart for one slot (e.g. 0444 and 0445). Confirmation needs
+    independent looks, so keep one scan per slot - otherwise a scan would 'confirm' itself."""
+    out: list[dict] = []
+    for s in sorted(scans, key=lambda s: s["time"]):
+        if not out or (s["time"] - out[-1]["time"]).total_seconds() / 60.0 >= min_gap_min:
+            out.append(s)
+    return out
+
+
 def confirm(frames: list[pd.DataFrame]) -> pd.DataFrame:
     """Keep candidates that have a candidate within CONFIRM_KM in the previous or next scan (frames = scans in
     time order). Adds `n_scans` = how many consecutive-neighbour scans agree (1 or 2)."""
@@ -97,6 +107,7 @@ def fetch_insat(hours: float = 3.0) -> pd.DataFrame:
         raise RuntimeError("no MOSDAC credentials")
     now = datetime.now(timezone.utc)
     scans = mosdac_client.list_scans(now - timedelta(hours=hours + 0.6), now)
+    scans = distinct_scans(scans)
     frames = []
     for s in scans:
         try:

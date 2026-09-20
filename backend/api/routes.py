@@ -144,6 +144,8 @@ def get_hotspots_geojson(
                 "explanation_source": r["explanation_source"],
                 "model_version": r["model_version"],
                 "image_path": r["image_path"],
+                "image_source": r.get("image_source"),
+                "image_date": r.get("image_date"),
                 "vision_agrees": (
                     None if r["vision_agrees"] is None else bool(r["vision_agrees"])
                 ),

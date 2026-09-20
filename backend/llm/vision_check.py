@@ -61,6 +61,16 @@ _PROMPT = (
 )
 
 
+_WV_PROMPT = (
+    "This is a {sensor} true-colour satellite image ({res} per pixel, ~44 km wide, taken on {date}) centred on the "
+    "yellow ring, where a thermal sensor detected heat ({cls}, FRP {frp} MW). At this resolution a fire itself is NOT "
+    "visible; look only for a smoke plume rising from or drifting away from the ring, a dark burn scar, and cloud "
+    "cover. Respond as JSON only: "
+    '{{"smoke_visible": true or false, "burn_scar_visible": true or false, "cloud_covered": true or false, '
+    '"note": "max 20 words on what you see"}}'
+)
+
+
 def _haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     (la1, lo1), (la2, lo2) = a, b
     r = 6371.0088
@@ -100,6 +110,24 @@ def match_images_to_rows(rows: list[dict]) -> dict[int, tuple[str, Path]]:
         if best_i is not None:
             out[best_i] = (slug, path)
     return out
+
+
+def cross_check_worldview(row: dict, scene: dict) -> dict:
+    """Same-day 250-375 m imagery. It cannot confirm or refute a class, only evidence of burning, so this never
+    reports a disagreement: `agrees` is True when a plume / burn scar is seen, otherwise None (unknown)."""
+    prompt = _WV_PROMPT.format(sensor=scene["sensor"], res=scene["resolution"], date=scene["date"],
+                               cls=row.get("classification"), frp=row.get("frp"))
+    data = parse_json(generate_with_image(prompt, scene["bytes"], mime_type="image/jpeg", json_out=True))
+    if isinstance(data, list):                      # the model sometimes wraps the object in an array
+        data = data[0] if data and isinstance(data[0], dict) else None
+    base = {"suggested_class": None, "image_path": scene["path"], "image_source": f"{scene['sensor']} {scene['resolution']}",
+            "image_date": scene["date"]}
+    if not data:
+        return {**base, "agrees": None, "note": "same-day image attached; automatic reading unavailable", "source": "fallback"}
+    smoke, scar, cloud = (bool(data.get(k)) for k in ("smoke_visible", "burn_scar_visible", "cloud_covered"))
+    evidence = "Smoke plume visible. " if smoke else "Burn scar visible. " if scar else "Site under cloud. " if cloud else "No plume or scar visible (normal for small fires at this resolution). "
+    return {**base, "agrees": True if (smoke or scar) else None, "source": "gemini",
+            "note": (evidence + str(data.get("note", ""))).strip()[:220], "smoke_visible": smoke, "cloud_covered": cloud}
 
 
 def cross_check(row: dict, image: "bytes | Path", image_rel: str | None = None) -> dict:

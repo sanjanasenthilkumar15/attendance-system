@@ -143,6 +143,12 @@ def recommend(e: dict, hazard: dict | None = None) -> dict:
         verify.append("Low-confidence classification - confirm the cause before committing resources")
         if priority == "Immediate" and conf < 40:
             priority = "Urgent"
+    if e.get("image_source"):     # same-day Worldview image, read for smoke / burn scar / cloud
+        note = str(e.get("vision_note") or "")
+        if e.get("vision_agrees"):
+            basis.append(f"{e['image_source']} image of {e.get('image_date')}: {note.split('. ')[0].rstrip('.')}")
+        elif "cloud" in note.lower():
+            verify.append(f"Site was under cloud in the same-day {e['image_source']} image - no visual confirmation possible")
     if e.get("vision_agrees") is False:
         verify.append("Satellite imagery check disagreed with the classification - review before acting")
 

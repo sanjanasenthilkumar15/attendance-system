@@ -19,7 +19,16 @@ export function TrendBadge({ trend }) {
   );
 }
 
-export function VisionBadge({ agrees, suggested, note }) {
+export function VisionBadge({ agrees, suggested, note, sameDay = false }) {
+  if (sameDay) {   // 250-375 m same-day image: evidence of burning, never a contradiction
+    return (
+      <span title={note || ''} className="inline-flex items-center gap-1 tele text-[9.5px]"
+        style={{ color: agrees ? 'var(--color-ok)' : 'var(--color-ink-3)' }}>
+        {agrees ? <Check className="h-3 w-3" /> : null}
+        {agrees ? 'plume / scar visible' : 'no plume seen'}
+      </span>
+    );
+  }
   if (agrees === null || agrees === undefined) {
     return <span className="tele text-[9.5px] text-ink-3">imagery not checked</span>;
   }

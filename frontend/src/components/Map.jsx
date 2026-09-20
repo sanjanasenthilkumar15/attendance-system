@@ -473,12 +473,20 @@ function HotspotPopup({ p, coordinates, color }) {
       <Recommendation id={p.id} />
 
       {p.image_path && (
-        <img
-          src={`${API_ORIGIN}${p.image_path}`}
-          alt="scene"
-          className="mt-2 w-full h-28 object-cover rounded-sm border border-line"
-          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-        />
+        <figure className="mt-2">
+          <img
+            src={`${API_ORIGIN}${p.image_path}`}
+            alt={p.image_source ? `Same-day ${p.image_source} true-colour image` : 'scene'}
+            className={`w-full ${p.image_source ? 'aspect-square' : 'h-28'} object-cover rounded-sm border border-line`}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
+          {p.image_source && (
+            <figcaption className="mt-1 text-[10px] leading-snug text-ink-3">
+              <span className="text-ink-2">{p.image_source} true colour, {p.image_date}.</span>
+              {p.vision_note ? ` ${p.vision_note}` : ''} Shows smoke or burn scars from large fires, not the fire itself.
+            </figcaption>
+          )}
+        </figure>
       )}
 
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -489,7 +497,7 @@ function HotspotPopup({ p, coordinates, color }) {
           </span>
         )}
         {(p.image_path || p.vision_agrees != null) && (
-          <VisionBadge agrees={p.vision_agrees} suggested={p.vision_suggested_class} note={p.vision_note} />
+          <VisionBadge agrees={p.vision_agrees} suggested={p.vision_suggested_class} note={p.vision_note} sameDay={Boolean(p.image_source)} />
         )}
       </div>
 

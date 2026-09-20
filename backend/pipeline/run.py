@@ -44,7 +44,7 @@ from db.database import (
 logger = logging.getLogger(__name__)
 
 _NARRATE_BUDGET = 12  # Gemini free tier ~15 req/min; rest are templated + cached
-_SCENE_BUDGET = 4     # live Sentinel-2 chips fetched per run (highest-risk first)
+_SCENE_BUDGET = 8     # same-day Worldview snapshots read per run (highest-risk first; ~1.5 s each, cached)
 
 
 # ── Offline bundle ──────────────────────────────────────────────────────────
@@ -203,17 +203,14 @@ def _record_enrichment_status() -> None:
         f"model {g['model']}; breaker {g['breaker']}; cache {g['cache']['entries']}",
         ok=g["ready"] and g["breaker"] != "open",
     )
-    from enrichment import imagery
+    from enrichment import worldview
 
-    si = imagery.status()
+    wv = worldview.status()
     set_source_status(
-        "Sentinel Hub",
-        "disabled" if not si["configured"] else (
-            "cache-only" if settings.offline_mode
-            else ("live" if si["breaker"] != "open" else "degraded")
-        ),
-        f"breaker {si['breaker']}",
-        ok=si["configured"] and si["breaker"] != "open" and not settings.offline_mode,
+        "NASA Worldview",
+        "cache-only" if settings.offline_mode else ("live" if wv["breaker"] != "open" else "degraded"),
+        f"same-day VIIRS / MODIS true-colour imagery; breaker {wv['breaker']}",
+        ok=wv["breaker"] != "open" and not settings.offline_mode,
     )
 
 
@@ -241,8 +238,8 @@ def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
 
     if settings.enable_vision_check and not settings.offline_mode:
         try:
-            from enrichment import imagery
-            from llm.vision_check import cross_check, match_images_to_rows
+            from enrichment import worldview
+            from llm.vision_check import cross_check, cross_check_worldview, match_images_to_rows
 
             def _apply(i, vc):
                 rows[i]["image_path"] = vc.get("image_path")
@@ -260,9 +257,10 @@ def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
                 _apply(i, cross_check(rows[i], path))
                 done.add(i)
 
-            # 2. live Sentinel-2 chips for the top high-risk rows without one
-            sh = 0
-            if imagery.available():
+            # 2. same-day NASA Worldview imagery (VIIRS / MODIS true colour) for the highest-risk rows. Sentinel-2 is
+            #    no longer used here: with a ~5-day revisit its picture rarely shows the day of the fire.
+            wv = 0
+            if worldview.available():
                 ranked = [
                     i for i in sorted(range(len(rows)),
                                       key=lambda i: rows[i].get("risk_score") or 0,
@@ -271,22 +269,26 @@ def _llm_enrich(scored_df: pd.DataFrame) -> pd.DataFrame:
                 ][:_SCENE_BUDGET]
 
                 def _scene(i):
-                    return i, imagery.get_scene(
-                        rows[i]["latitude"], rows[i]["longitude"], rows[i].get("acq_date")
-                    )
+                    return i, worldview.get_scene(rows[i]["latitude"], rows[i]["longitude"], rows[i]["acq_date"])
 
                 with ThreadPoolExecutor(max_workers=4) as pool:
                     fetched = list(pool.map(_scene, ranked))
                 for i, scene in fetched:
                     if not scene.get("ok"):
                         continue
-                    _apply(i, cross_check(rows[i], scene["bytes"], scene["path"]))
+                    try:
+                        vc = cross_check_worldview(rows[i], scene)
+                    except Exception as exc:  # noqa: BLE001 - one unreadable answer must not drop the other checks
+                        logger.warning("[pipeline] Worldview reading failed for row %s: %s", i, exc)
+                        continue
+                    _apply(i, vc)
+                    rows[i]["image_source"], rows[i]["image_date"] = vc["image_source"], vc["image_date"]
                     done.add(i)
-                    sh += 1
+                    wv += 1
 
             if done:
                 print(f"[Pipeline] Vision cross-checks: {len(done)} "
-                      f"({len(local)} screenshot, {sh} Sentinel-2)")
+                      f"({len(local)} screenshot, {wv} same-day Worldview)")
         except Exception as e:  # noqa: BLE001
             print(f"[Pipeline] vision enrichment skipped: {e}")
 
