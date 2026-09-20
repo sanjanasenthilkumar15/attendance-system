@@ -87,8 +87,18 @@ def load() -> pd.DataFrame | None:
             return _table
         _tried = True
         try:
-            _table = pd.read_csv(PATH).set_index("facility_id")
-            logger.info("[baseline] loaded %d facility baselines", len(_table))
+            b = pd.read_csv(PATH)
+            # database ids are reassigned whenever the facility table is rebuilt, so the baseline is keyed by
+            # name + coordinates and mapped onto the CURRENT ids here
+            from db.database import get_facilities_v2
+
+            cur = pd.DataFrame(get_facilities_v2())
+            key = lambda d: d["name"].astype(str) + "|" + d["latitude"].round(4).astype(str) + "|" + d["longitude"].round(4).astype(str)  # noqa: E731
+            ids = dict(zip(key(cur), cur["facility_id"]))
+            b["facility_id"] = key(b).map(ids)
+            _table = b.dropna(subset=["facility_id"]).astype({"facility_id": int}).set_index("facility_id")
+            logger.info("[baseline] loaded %d facility baselines (%d of %d matched to the current facility table)",
+                        len(_table), len(_table), len(b))
         except Exception as exc:  # noqa: BLE001
             logger.warning("[baseline] unavailable (%s) - no anomaly assessment", exc)
             _table = None

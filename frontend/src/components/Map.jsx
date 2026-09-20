@@ -381,6 +381,53 @@ function FrpTrend({ id, p }) {
   );
 }
 
+// Operator verdict on this detection. Stored server-side: a false alarm silences the alert, and the labelled set
+// can be exported for retraining (see the Evidence page).
+function Feedback({ p }) {
+  const [v, setV] = useState(p.feedback || null);
+  const [pick, setPick] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async (verdict, correct_class) => {
+    setBusy(true);
+    try {
+      const r = await fetch(`${API_ORIGIN}/api/feedback`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hotspot_id: p.id, verdict, correct_class }),
+      });
+      if (r.ok) { setV(verdict === 'clear' ? null : verdict); setPick(false); }
+    } catch { /* offline: leave the buttons as they were */ }
+    setBusy(false);
+  };
+  const LABEL = { confirmed: 'Marked correct', false_alarm: 'Marked false alarm', wrong_class: 'Marked wrong class' };
+  const btn = 'h-7 px-2 rounded-sm border text-[11px] hover:bg-raise disabled:opacity-50';
+  return (
+    <div className="mt-2 pt-2 border-t border-line">
+      <div className="text-[11px] text-ink-2 mb-1.5">Is this classification right?</div>
+      {v ? (
+        <div className="flex items-center justify-between text-[11.5px]">
+          <span className={v === 'confirmed' ? 'text-ok' : 'text-amber'}>{LABEL[v]} - thank you</span>
+          <button className="text-ink-3 hover:text-ink underline" onClick={() => send('clear')} disabled={busy}>undo</button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          <button className={`${btn} border-ok/70 text-ok`} onClick={() => send('confirmed')} disabled={busy}>✓ Correct</button>
+          <button className={`${btn} border-bad/70 text-bad`} onClick={() => send('false_alarm')} disabled={busy}>✗ False alarm</button>
+          <button className={`${btn} border-line text-ink-2`} onClick={() => setPick((x) => !x)} disabled={busy}>Wrong class ▾</button>
+        </div>
+      )}
+      {pick && !v && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {Object.keys(CLASS).filter((c) => c !== p.classification).map((c) => (
+            <button key={c} className="h-6 px-1.5 rounded-sm border border-line text-[10.5px] text-ink-2 hover:bg-raise" onClick={() => send('wrong_class', c)} disabled={busy}>
+              {CLASS[c].label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Row({ k, v }) {
   return (
     <div className="flex justify-between gap-4">
@@ -493,6 +540,8 @@ function HotspotPopup({ p, coordinates, color }) {
       <FrpTrend id={p.id} p={p} />
 
       <Recommendation id={p.id} />
+
+      <Feedback key={p.id} p={p} />
 
       {p.image_path && (
         <figure className="mt-2">

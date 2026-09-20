@@ -41,12 +41,12 @@ def table(d: pd.DataFrame, fac: pd.DataFrame, radius: np.ndarray) -> pd.DataFram
         "frp_p50": g.frp.median(), "frp_p95": g.frp.quantile(0.95), "frp_max": g.frp.max(),
         "static_share": g.type.apply(lambda v: float((v == 2).mean())),
     })
-    out = fac[["facility_id", "name", "facility_type"]].copy()
+    out = fac[["facility_id", "name", "facility_type", "latitude", "longitude"]].copy()
     out["radius_km"] = radius
     out = out.merge(t, left_on="facility_id", right_index=True, how="left")
     for c in ("n_detections", "days_active", "months_active"):
         out[c] = out[c].fillna(0).astype(int)
-    return out.round(2)
+    return out.round({"radius_km": 2, "frp_p50": 2, "frp_p95": 2, "frp_max": 2, "static_share": 2})
 
 
 def main():

@@ -179,6 +179,20 @@ CREATE TABLE IF NOT EXISTS wind_cache (
     PRIMARY KEY (lat_r, lon_r, day)
 );
 
+CREATE TABLE IF NOT EXISTS feedback (
+    hotspot_id INTEGER PRIMARY KEY,
+    dedupe_key TEXT,
+    latitude REAL,
+    longitude REAL,
+    acq_date TEXT,
+    classification TEXT,
+    nearest_facility_name TEXT,
+    verdict TEXT NOT NULL,          -- confirmed | false_alarm | wrong_class
+    correct_class TEXT,
+    note TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS source_status (
     source TEXT PRIMARY KEY,
     status TEXT,
@@ -326,6 +340,24 @@ def get_facilities(limit: int = 5000) -> list[dict]:
         conn.close()
 
 
+def _apply_facility_corrections(rows: list[dict]) -> None:
+    """Fix known-wrong source coordinates (data/facility_corrections.json) so a rebuild from the raw sources keeps
+    the fix. Matched by exact name; each entry records why it was changed."""
+    import json
+
+    path = Path(__file__).parent.parent / "data" / "facility_corrections.json"
+    try:
+        fixes = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    by_name = {f["name"]: f for f in fixes}
+    for r in rows:
+        f = by_name.get(r["name"])
+        if f:
+            r["latitude"], r["longitude"] = float(f["latitude"]), float(f["longitude"])
+            r["geom_wkt"] = f"POINT({r['longitude']} {r['latitude']})"
+
+
 def replace_facilities_v2(records: list[dict]) -> int:
     """Atomically replace industrial_facilities_v2 with a freshly merged set."""
     import math
@@ -348,6 +380,7 @@ def replace_facilities_v2(records: list[dict]) -> int:
             "is_flaring_site": int(bool(r.get("is_flaring_site"))), "last_updated": _utcnow(),
             "site_radius_km": _clean(r.get("site_radius_km")),
         })
+    _apply_facility_corrections(rows)
     conn = get_connection()
     try:
         with conn:  # one transaction: readers never see an empty/half-written table
@@ -652,6 +685,73 @@ def get_clusters(limit: int = 5000) -> list[dict]:
 
 
 EPISODE_GAP_HOURS = 72  # detections of one site separated by more than this are different events
+
+
+VERDICTS = ("confirmed", "false_alarm", "wrong_class")
+_FEEDBACK_DDL = (
+    "CREATE TABLE IF NOT EXISTS feedback (hotspot_id INTEGER PRIMARY KEY, dedupe_key TEXT, latitude REAL, longitude REAL, "
+    "acq_date TEXT, classification TEXT, nearest_facility_name TEXT, verdict TEXT NOT NULL, correct_class TEXT, note TEXT, "
+    "created_at TEXT DEFAULT (datetime('now')))"
+)
+
+
+def set_feedback(hotspot_id: int, verdict: str, correct_class: str | None = None, note: str | None = None) -> dict | None:
+    """Operator verdict on one detection (one per detection; a new verdict replaces the old one)."""
+    if verdict not in VERDICTS:
+        raise ValueError(f"verdict must be one of {VERDICTS}")
+    conn = get_connection()
+    try:
+        conn.execute(_FEEDBACK_DDL)          # a database created before this feature still works
+        r = conn.execute("SELECT * FROM hotspots WHERE id = ?", (hotspot_id,)).fetchone()
+        if not r:
+            return None
+        conn.execute(
+            "INSERT INTO feedback (hotspot_id, dedupe_key, latitude, longitude, acq_date, classification, "
+            "nearest_facility_name, verdict, correct_class, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(hotspot_id) DO UPDATE SET verdict=excluded.verdict, correct_class=excluded.correct_class, "
+            "note=excluded.note, created_at=excluded.created_at, classification=excluded.classification",
+            (hotspot_id, r["dedupe_key"], r["latitude"], r["longitude"], r["acq_date"], r["classification"],
+             r["nearest_facility_name"], verdict, correct_class if verdict == "wrong_class" else None,
+             (note or "")[:300] or None, _utcnow()),
+        )
+        conn.commit()
+        return dict(conn.execute("SELECT * FROM feedback WHERE hotspot_id = ?", (hotspot_id,)).fetchone())
+    finally:
+        conn.close()
+
+
+def delete_feedback(hotspot_id: int) -> None:
+    conn = get_connection()
+    try:
+        conn.execute(_FEEDBACK_DDL)
+        conn.execute("DELETE FROM feedback WHERE hotspot_id = ?", (hotspot_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_feedback_map() -> dict[int, dict]:
+    conn = get_connection()
+    try:
+        return {r["hotspot_id"]: dict(r) for r in conn.execute("SELECT * FROM feedback")}
+    except sqlite3.OperationalError:
+        return {}
+    finally:
+        conn.close()
+
+
+def get_feedback_summary() -> dict:
+    """Counts of operator verdicts, overall and per model class."""
+    rows = list(get_feedback_map().values())
+    per: dict[str, dict] = {}
+    for r in rows:
+        d = per.setdefault(r["classification"] or "?", {"confirmed": 0, "false_alarm": 0, "wrong_class": 0})
+        d[r["verdict"]] += 1
+    n = len(rows)
+    ok = sum(1 for r in rows if r["verdict"] == "confirmed")
+    return {"reviewed": n, "confirmed": ok, "false_alarm": sum(1 for r in rows if r["verdict"] == "false_alarm"),
+            "wrong_class": sum(1 for r in rows if r["verdict"] == "wrong_class"),
+            "confirmed_pct": round(100 * ok / n, 1) if n else None, "by_class": per}
 
 
 def get_hotspot(hotspot_id: int) -> dict | None:

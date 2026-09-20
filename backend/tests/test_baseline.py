@@ -49,3 +49,20 @@ def test_recommendation_escalates_abnormal_and_notes_routine():
     assert recommend(dict(e, baseline_status="new-heat", baseline_note="no history"))["priority"] == "Immediate"
     routine = recommend(dict(e, baseline_status="routine", baseline_note="active on 200 days"))
     assert routine["priority"] == "Urgent" and any("normal for this site" in b for b in routine["basis"])
+
+
+def test_baseline_is_mapped_onto_current_facility_ids_not_stale_ones(monkeypatch, tmp_path):
+    """Database ids change whenever the facility table is rebuilt; the baseline must follow name + coordinates."""
+    import db.database as D
+
+    csv = tmp_path / "b.csv.gz"
+    pd.DataFrame({"facility_id": [1, 2], "name": ["A plant", "B plant"], "latitude": [10.1234, 20.0], "longitude": [70.0, 80.5],
+                  "radius_km": [1.5, 1.5], "days_active": [100, 0], "static_share": [0.9, 0.0], "frp_p95": [20.0, 0.0]}).to_csv(csv, index=False)
+    monkeypatch.setattr(FB, "PATH", csv)
+    monkeypatch.setattr(D, "get_facilities_v2", lambda limit=50000: [
+        {"facility_id": 501, "name": "A plant", "latitude": 10.1234, "longitude": 70.0},
+        {"facility_id": 777, "name": "B plant", "latitude": 20.0, "longitude": 80.5}])
+    FB.reset()
+    t = FB.load()
+    assert list(t.index) == [501, 777] and t.loc[501, "days_active"] == 100
+    FB.reset()

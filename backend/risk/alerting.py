@@ -30,6 +30,8 @@ def alert_info(r: dict) -> dict:
     insat = str(r.get("satellite") or "").startswith("INSAT")
     fac = r.get("nearest_facility_name") or "this site"
 
+    if r.get("feedback") == "false_alarm":
+        return {"level": None, "reason": "marked as a false alarm by an operator"}
     if sev == "Low":
         return {"level": None, "reason": "low risk"}
     if industrial and base in ABNORMAL:

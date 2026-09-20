@@ -1,18 +1,11 @@
 {
   "summary": {
-    "osm_only": {
-      "detections": 4008,
-      "false_alarms": 0,
-      "false_alarm_rate_pct": 0.0,
-      "open_country_false_alarm_rate_pct": 0.0,
-      "false_alarms_on_facility": 0
-    },
     "merged": {
       "detections": 4008,
-      "false_alarms": 6,
-      "false_alarm_rate_pct": 0.15,
-      "open_country_false_alarm_rate_pct": 0.07,
-      "false_alarms_on_facility": 3
+      "false_alarms": 2,
+      "false_alarm_rate_pct": 0.05,
+      "open_country_false_alarm_rate_pct": 0.0,
+      "false_alarms_on_facility": 2
     }
   },
   "regions": [
@@ -22,7 +15,7 @@
       "rationale_url": "https://science.nasa.gov/earth/earth-observatory/new-timing-for-stubble-burning-in-india",
       "firms_detections": 14495,
       "classified": 800,
-      "osm_only": {
+      "merged": {
         "n": 800,
         "false_alarms": 0,
         "false_alarm_rate_pct": 0.0,
@@ -32,29 +25,10 @@
         "detections_on_facility": 0,
         "mining_pct": 0.0,
         "unclassified_pct": 0.5,
-        "expected_class_pct": 99.25,
+        "expected_class_pct": 99.5,
         "class_breakdown": {
-          "Agricultural Burn": 794,
-          "Unclassified Thermal Anomaly": 4,
-          "Wildfire": 2
-        }
-      },
-      "merged": {
-        "n": 800,
-        "false_alarms": 2,
-        "false_alarm_rate_pct": 0.25,
-        "false_alarms_on_facility": 0,
-        "false_alarms_open_country": 2,
-        "open_country_false_alarm_rate_pct": 0.25,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 0.5,
-        "expected_class_pct": 99.0,
-        "class_breakdown": {
-          "Agricultural Burn": 792,
-          "Unclassified Thermal Anomaly": 4,
-          "Industrial Fire": 2,
-          "Wildfire": 2
+          "Agricultural Burn": 796,
+          "Unclassified Thermal Anomaly": 4
         }
       }
     },
@@ -64,39 +38,20 @@
       "rationale_url": "https://science.nasa.gov/earth/earth-observatory/new-timing-for-stubble-burning-in-india",
       "firms_detections": 5181,
       "classified": 800,
-      "osm_only": {
+      "merged": {
         "n": 800,
         "false_alarms": 0,
         "false_alarm_rate_pct": 0.0,
         "false_alarms_on_facility": 0,
         "false_alarms_open_country": 0,
         "open_country_false_alarm_rate_pct": 0.0,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 1.12,
-        "expected_class_pct": 98.75,
-        "class_breakdown": {
-          "Agricultural Burn": 790,
-          "Unclassified Thermal Anomaly": 9,
-          "Wildfire": 1
-        }
-      },
-      "merged": {
-        "n": 800,
-        "false_alarms": 1,
-        "false_alarm_rate_pct": 0.12,
-        "false_alarms_on_facility": 1,
-        "false_alarms_open_country": 0,
-        "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 1,
         "mining_pct": 0.0,
-        "unclassified_pct": 0.38,
-        "expected_class_pct": 99.38,
+        "unclassified_pct": 1.5,
+        "expected_class_pct": 98.5,
         "class_breakdown": {
-          "Agricultural Burn": 795,
-          "Unclassified Thermal Anomaly": 3,
-          "Wildfire": 1,
-          "Industrial Fire": 1
+          "Agricultural Burn": 788,
+          "Unclassified Thermal Anomaly": 12
         }
       }
     },
@@ -106,23 +61,6 @@
       "rationale_url": "https://science.nasa.gov/earth/earth-observatory/a-busy-season-for-crop-fires-in-northwestern-india-147547",
       "firms_detections": 1535,
       "classified": 800,
-      "osm_only": {
-        "n": 800,
-        "false_alarms": 0,
-        "false_alarm_rate_pct": 0.0,
-        "false_alarms_on_facility": 0,
-        "false_alarms_open_country": 0,
-        "open_country_false_alarm_rate_pct": 0.0,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 1.0,
-        "expected_class_pct": 98.88,
-        "class_breakdown": {
-          "Agricultural Burn": 791,
-          "Unclassified Thermal Anomaly": 8,
-          "Wildfire": 1
-        }
-      },
       "merged": {
         "n": 800,
         "false_alarms": 1,
@@ -132,11 +70,11 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 1,
         "mining_pct": 0.0,
-        "unclassified_pct": 0.75,
-        "expected_class_pct": 99.0,
+        "unclassified_pct": 1.0,
+        "expected_class_pct": 98.75,
         "class_breakdown": {
-          "Agricultural Burn": 792,
-          "Unclassified Thermal Anomaly": 6,
+          "Agricultural Burn": 790,
+          "Unclassified Thermal Anomaly": 8,
           "Industrial Fire": 1,
           "Wildfire": 1
         }
@@ -148,40 +86,22 @@
       "rationale_url": "https://science.iirs.gov.in/satellite-based-observations-of-forest-fires-2024-in-uttarakhand/",
       "firms_detections": 4057,
       "classified": 800,
-      "osm_only": {
-        "n": 800,
-        "false_alarms": 0,
-        "false_alarm_rate_pct": 0.0,
-        "false_alarms_on_facility": 0,
-        "false_alarms_open_country": 0,
-        "open_country_false_alarm_rate_pct": 0.0,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 6.88,
-        "expected_class_pct": 92.88,
-        "class_breakdown": {
-          "Wildfire": 743,
-          "Unclassified Thermal Anomaly": 55,
-          "Agricultural Burn": 2
-        }
-      },
       "merged": {
         "n": 800,
-        "false_alarms": 2,
-        "false_alarm_rate_pct": 0.25,
+        "false_alarms": 1,
+        "false_alarm_rate_pct": 0.12,
         "false_alarms_on_facility": 1,
-        "false_alarms_open_country": 1,
-        "open_country_false_alarm_rate_pct": 0.13,
+        "false_alarms_open_country": 0,
+        "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 1,
-        "mining_pct": 0.38,
-        "unclassified_pct": 8.5,
-        "expected_class_pct": 89.5,
+        "mining_pct": 0.0,
+        "unclassified_pct": 5.62,
+        "expected_class_pct": 94.0,
         "class_breakdown": {
-          "Wildfire": 716,
-          "Unclassified Thermal Anomaly": 68,
-          "Agricultural Burn": 11,
-          "Mining Thermal Activity": 3,
-          "Industrial Fire": 2
+          "Wildfire": 752,
+          "Unclassified Thermal Anomaly": 45,
+          "Agricultural Burn": 2,
+          "Industrial Fire": 1
         }
       }
     },
@@ -191,23 +111,6 @@
       "rationale_url": "https://en.wikipedia.org/wiki/2021_Simlipal_forest_fires",
       "firms_detections": 3195,
       "classified": 800,
-      "osm_only": {
-        "n": 800,
-        "false_alarms": 0,
-        "false_alarm_rate_pct": 0.0,
-        "false_alarms_on_facility": 0,
-        "false_alarms_open_country": 0,
-        "open_country_false_alarm_rate_pct": 0.0,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 0.88,
-        "expected_class_pct": 96.12,
-        "class_breakdown": {
-          "Wildfire": 769,
-          "Agricultural Burn": 24,
-          "Unclassified Thermal Anomaly": 7
-        }
-      },
       "merged": {
         "n": 800,
         "false_alarms": 0,
@@ -217,12 +120,12 @@
         "open_country_false_alarm_rate_pct": 0.0,
         "detections_on_facility": 0,
         "mining_pct": 0.0,
-        "unclassified_pct": 0.88,
-        "expected_class_pct": 96.12,
+        "unclassified_pct": 0.12,
+        "expected_class_pct": 96.88,
         "class_breakdown": {
-          "Wildfire": 769,
+          "Wildfire": 775,
           "Agricultural Burn": 24,
-          "Unclassified Thermal Anomaly": 7
+          "Unclassified Thermal Anomaly": 1
         }
       }
     },
@@ -232,7 +135,7 @@
       "rationale_url": "https://www.nature.com/articles/s41598-025-98051-7",
       "firms_detections": 8,
       "classified": 8,
-      "osm_only": {
+      "merged": {
         "n": 8,
         "false_alarms": 0,
         "false_alarm_rate_pct": 0.0,
@@ -247,60 +150,10 @@
           "Wildfire": 4,
           "Unclassified Thermal Anomaly": 4
         }
-      },
-      "merged": {
-        "n": 8,
-        "false_alarms": 0,
-        "false_alarm_rate_pct": 0.0,
-        "false_alarms_on_facility": 0,
-        "false_alarms_open_country": 0,
-        "open_country_false_alarm_rate_pct": 0.0,
-        "detections_on_facility": 0,
-        "mining_pct": 0.0,
-        "unclassified_pct": 25.0,
-        "expected_class_pct": 37.5,
-        "class_breakdown": {
-          "Wildfire": 3,
-          "Agricultural Burn": 3,
-          "Unclassified Thermal Anomaly": 2
-        }
       }
     }
   ],
   "false_alarm_cases_merged": [
-    {
-      "region": "Punjab Malwa (Sangrur-Patiala-Mansa)",
-      "lat": 30.5475,
-      "lon": 75.6291,
-      "frp": 36.5,
-      "classification": "Industrial Fire",
-      "nearest_facility": "Sohal Steel Works",
-      "type": "Steel Plant",
-      "dist_km": 5.697,
-      "reason": "Classified as Industrial Fire (76% model confidence); driven mainly by brightness temperature (59%), fire radiative power (38%), land cover "
-    },
-    {
-      "region": "Punjab Malwa (Sangrur-Patiala-Mansa)",
-      "lat": 30.4968,
-      "lon": 75.5577,
-      "frp": 43.5,
-      "classification": "Industrial Fire",
-      "nearest_facility": "Sohal Steel Works",
-      "type": "Steel Plant",
-      "dist_km": 4.369,
-      "reason": "Classified as Industrial Fire (66% model confidence); driven mainly by brightness temperature (54%), fire radiative power (45%), land cover "
-    },
-    {
-      "region": "Punjab Majha (Amritsar-Tarn Taran-Kapurthala)",
-      "lat": 31.3677,
-      "lon": 75.1575,
-      "frp": 25.6,
-      "classification": "Industrial Fire",
-      "nearest_facility": "Goindwal Sahib Thermal Power Plant",
-      "type": "Coal Power Plant",
-      "dist_km": 2.102,
-      "reason": "Industrial Fire: thermal source at Goindwal Sahib Thermal Power Plant (Coal Power Plant), 2.1 km \u2014 furnace / process heat."
-    },
     {
       "region": "Haryana (Kaithal-Karnal)",
       "lat": 29.5103,
@@ -310,18 +163,7 @@
       "nearest_facility": "Power Plant",
       "type": "Power Plant",
       "dist_km": 0.232,
-      "reason": "Industrial Fire: thermal source at Power Plant (Power Plant), 0.2 km \u2014 furnace / process heat; faint, likely routine."
-    },
-    {
-      "region": "Uttarakhand Kumaon-Garhwal forests",
-      "lat": 30.2956,
-      "lon": 79.3443,
-      "frp": 39.3,
-      "classification": "Industrial Fire",
-      "nearest_facility": "Rajwakti Power House",
-      "type": "Power Plant",
-      "dist_km": 2.202,
-      "reason": "Classified as Industrial Fire (57% model confidence); driven mainly by brightness temperature (55%), fire radiative power (42%), proximity t"
+      "reason": "Classified as Industrial Fire (41% model confidence); driven mainly by location on a mapped facility (55%), proximity to facility (38%), bri"
     },
     {
       "region": "Uttarakhand Kumaon-Garhwal forests",
@@ -332,7 +174,7 @@
       "nearest_facility": "Rajwakti Power House",
       "type": "Power Plant",
       "dist_km": 1.02,
-      "reason": "Industrial Fire: thermal source at Rajwakti Power House (Power Plant), 1.0 km \u2014 furnace / process heat; faint, likely routine."
+      "reason": "Classified as Industrial Fire (51% model confidence); driven mainly by location on a mapped facility (48%), proximity to facility (32%), bri"
     }
   ]
 }

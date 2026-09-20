@@ -82,6 +82,11 @@ def main() -> None:
     for row in incidents.itertuples():
         log.info("• %s (%s)", row.name, row.date)
         det = _archive_window(row.latitude, row.longitude, row.date, args.window)
+        if not det.empty:
+            # the search box is ~16 km wide; only detections at the reported site count for the incident
+            from scripts.build_case_studies import SITE_RADIUS_KM, _km
+
+            det = det[[_km(row.latitude, row.longitude, a, b) <= SITE_RADIUS_KM for a, b in zip(det.latitude, det.longitude)]]
         rec = {
             "name": row.name, "date": row.date,
             "lat": row.latitude, "lon": row.longitude,

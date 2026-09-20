@@ -27,6 +27,9 @@ from db.database import (
 )
 
 logger = logging.getLogger(__name__)
+
+_CLASSES = ("Industrial Fire", "Gas Flare", "Mining Thermal Activity", "Agricultural Burn", "Wildfire",
+            "Unclassified Thermal Anomaly")
 router = APIRouter()
 _GEOCODE_CACHE = JsonCache(settings.cache_dir / "geocode.json", default_ttl=30 * 24 * 3600)
 
@@ -108,8 +111,12 @@ def get_hotspots_geojson(
         limit=limit,
     )
 
+    from db.database import get_feedback_map
+
+    fb = get_feedback_map()
     features = []
     for r in rows:
+        r["feedback"] = (fb.get(r["id"]) or {}).get("verdict")
         features.append({
             "type": "Feature",
             "geometry": {
@@ -145,6 +152,7 @@ def get_hotspots_geojson(
                 "model_version": r["model_version"],
                 "image_path": r["image_path"],
                 "image_source": r.get("image_source"),
+                "feedback": r["feedback"],
                 "alert_level": _alert(r)["level"],
                 "alert_reason": _alert(r)["reason"],
                 "baseline_status": r.get("baseline_status"),
@@ -221,6 +229,74 @@ def site_hazard_zone(hotspot_id: int = Query(..., ge=0)):
     return zone
 
 
+@router.get("/evidence")
+def evidence():
+    """Everything the 'How accurate are we?' page shows: measured validation numbers, limits, data sources."""
+    from api.evidence import build
+
+    return build()
+
+
+@router.get("/case_studies")
+def case_studies():
+    """Real incidents replayed through the current system (see scripts/build_case_studies.py)."""
+    from api.evidence import case_studies as load
+
+    return load()
+
+
+@router.get("/feedback")
+def feedback_summary():
+    """Operator verdicts on detections: totals and per-class agreement."""
+    from db.database import get_feedback_summary
+
+    return get_feedback_summary()
+
+
+@router.post("/feedback")
+def post_feedback(payload: dict = Body(...)):
+    """{hotspot_id, verdict: confirmed | false_alarm | wrong_class, correct_class?, note?}. A verdict replaces the
+    previous one for that detection; send verdict "clear" to remove it."""
+    from db.database import VERDICTS, delete_feedback, set_feedback
+
+    try:
+        hid = int(payload.get("hotspot_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="hotspot_id required")
+    verdict = payload.get("verdict")
+    if verdict == "clear":
+        delete_feedback(hid)
+        return {"hotspot_id": hid, "verdict": None}
+    if verdict not in VERDICTS:
+        raise HTTPException(status_code=422, detail=f"verdict must be one of {list(VERDICTS)} or 'clear'")
+    if verdict == "wrong_class" and payload.get("correct_class") not in _CLASSES:
+        raise HTTPException(status_code=422, detail=f"correct_class must be one of {list(_CLASSES)}")
+    row = set_feedback(hid, verdict, payload.get("correct_class"), payload.get("note"))
+    if row is None:
+        raise HTTPException(status_code=404, detail="hotspot not found")
+    return row
+
+
+@router.get("/feedback/export.csv")
+def feedback_export():
+    """Labelled detections for retraining / audit."""
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    from db.database import get_feedback_map
+
+    buf = io.StringIO()
+    cols = ["hotspot_id", "latitude", "longitude", "acq_date", "classification", "nearest_facility_name",
+            "verdict", "correct_class", "note", "created_at"]
+    w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+    w.writeheader()
+    w.writerows(get_feedback_map().values())
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=feedback_labels.csv"})
+
+
 @router.get("/frp_series")
 def frp_series(hotspot_id: int = Query(..., ge=0), hours: int = Query(36, ge=1, le=168)):
     """FRP through time at the detection's location (INSAT 30-minute scans plus FIRMS passes)."""
@@ -289,8 +365,12 @@ def get_alerts(limit: int = Query(50, ge=1, le=500)):
     """Events that deserve attention, most urgent first (see risk/alerting.py for the rules)."""
     from risk.alerting import alert_info
 
+    from db.database import get_feedback_map
+
+    fb = get_feedback_map()
     alerts = []
     for r in get_hotspots(limit=5000):
+        r["feedback"] = (fb.get(r["id"]) or {}).get("verdict")
         a = alert_info(r)
         if not a["level"]:
             continue

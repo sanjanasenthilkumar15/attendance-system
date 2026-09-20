@@ -1,0 +1,1350 @@
+{
+ "summary": {
+  "incidents": 26,
+  "visible_from_space": 10,
+  "flagged": 10,
+  "classified_industrial": 10,
+  "not_visible": 16,
+  "strong": 4,
+  "moderate": 0,
+  "weak": 6,
+  "generated": "2026-09-20"
+ },
+ "cases": [
+  {
+   "name": "ONGC Uran Gas Processing Plant Fire",
+   "date": "2019-09-03",
+   "lat": 18.8756,
+   "lon": 72.9457,
+   "kind": "fire",
+   "source_url": "https://www.tribuneindia.com/news/archive/nation/3-cisf-personnel-among-4-killed-in-ongc-plant-blaze-827292",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The fire was too small, too short-lived, or under cloud when the satellites passed. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_18.876_72.946_2019-09-03.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2019-09-03"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "IOC Jaipur Oil Depot Fire (Sitapura)",
+   "date": "2009-10-29",
+   "lat": 26.78,
+   "lon": 75.83,
+   "kind": "fire",
+   "source_url": "https://en.wikipedia.org/wiki/2009_Jaipur_fire",
+   "firms_detections": 23,
+   "outcome": "flagged",
+   "headline": "Strong thermal signature - flagged",
+   "why": "",
+   "detections": [
+    {
+     "date": "2009-10-29",
+     "time": "1659",
+     "frp": 117.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "1659",
+     "frp": 86.9,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "1659",
+     "frp": 116.3,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "1659",
+     "frp": 58.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "2121",
+     "frp": 77.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "2121",
+     "frp": 85.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "2121",
+     "frp": 151.5,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-29",
+     "time": "2121",
+     "frp": 75.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "0819",
+     "frp": 26.1,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "1742",
+     "frp": 25.5,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "1742",
+     "frp": 188.9,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "1742",
+     "frp": 146.4,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "1742",
+     "frp": 20.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "2026",
+     "frp": 162.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "2026",
+     "frp": 63.1,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "2026",
+     "frp": 69.9,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-30",
+     "time": "2026",
+     "frp": 37.4,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "0902",
+     "frp": 230.8,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "0902",
+     "frp": 129.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "2109",
+     "frp": 50.1,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "2109",
+     "frp": 74.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "2109",
+     "frp": 20.6,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2009-10-31",
+     "time": "2109",
+     "frp": 183.0,
+     "sensor": "MODIS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "High",
+    "risk_score": 94.4,
+    "confidence": 100.0,
+    "frp": 188.9,
+    "facility": "IOC Jaipur Sitapura Oil Depot",
+    "facility_type": "Oil & Gas",
+    "distance_km": 0.44,
+    "date": "2009-10-30",
+    "explanation": "Industrial Fire: sustained very-high FRP on non-vegetated ground."
+   },
+   "class_breakdown": {
+    "Unclassified Thermal Anomaly": 9,
+    "Gas Flare": 9,
+    "Industrial Fire": 5
+   },
+   "recommendation": {
+    "priority": "Immediate",
+    "headline": "Act now: industrial fire - confirm and pre-alert responders",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Call the plant control room at IOC Jaipur Sitapura Oil Depot now and confirm whether a fire or process upset is under way; 112 / 101 if unconfirmed"
+     },
+     {
+      "who": "Fire services",
+      "action": "Pre-alert the nearest fire station with coordinates and FRP; request a ground check"
+     },
+     {
+      "who": "Plant safety",
+      "action": "Ask about flammable inventory and isolation of storage near the heat source"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": [
+     "Persistent heat is normal for furnaces and flares - check whether intensity is above this site's usual level"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_MODISTerra_26.780_75.830_2009-10-29.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2009-10-29"
+   },
+   "peak_frp": 230.8,
+   "signal": "strong"
+  },
+  {
+   "name": "LG Polymers Visakhapatnam Styrene Gas Leak",
+   "date": "2020-05-07",
+   "lat": 17.75528,
+   "lon": 83.20889,
+   "kind": "gas leak",
+   "source_url": "https://www.cbsnews.com/news/india-gas-leak-lg-polymers-visakhapatnam-vizag",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "A cold gas release produces no heat, so a thermal satellite cannot see it. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.755_83.209_2020-05-07.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2020-05-07"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "BPCL Mumbai Refinery Hydrocracker Fire Chembur",
+   "date": "2018-08-08",
+   "lat": 19.0119,
+   "lon": 72.8601,
+   "kind": "fire",
+   "source_url": "https://www.business-standard.com/article/companies/2-hurt-in-fire-at-bpcl-s-mumbai-refinery-118080800818_1.html",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The fire was too small, too short-lived, or under cloud when the satellites passed. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_19.012_72.860_2018-08-08.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2018-08-08"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "NTPC Feroze Gandhi Unchahar Boiler Explosion",
+   "date": "2017-11-01",
+   "lat": 25.9144,
+   "lon": 81.3267,
+   "kind": "explosion",
+   "source_url": "https://en.wikipedia.org/wiki/NTPC_power_plant_explosion",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_25.914_81.327_2017-11-01.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2017-11-01"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "GAIL Nagaram Gas Pipeline Explosion and Fire",
+   "date": "2014-06-27",
+   "lat": 16.5011,
+   "lon": 81.9107,
+   "kind": "explosion",
+   "source_url": "https://en.wikipedia.org/wiki/2014_GAIL_pipeline_explosion",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_MODISTerra_16.501_81.911_2014-06-27.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2014-06-27"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "HPCL Visakhapatnam Refinery LPG Tank Blast",
+   "date": "1997-09-14",
+   "lat": 17.6868,
+   "lon": 83.2185,
+   "kind": "explosion",
+   "source_url": "https://www.business-standard.com/article/specials/22-killed-in-hpcl-refinery-blast-197091501015_1.html",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": null,
+   "signal": "none"
+  },
+  {
+   "name": "HPCL Visakhapatnam Cooling Tower Blast and Fire",
+   "date": "2013-08-23",
+   "lat": 17.6868,
+   "lon": 83.2185,
+   "kind": "explosion",
+   "source_url": "https://safety.iitgn.ac.in/hpcl_refinery/",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_MODISTerra_17.687_83.219_2013-08-23.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2013-08-23"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "HPCL Visakhapatnam Cooling Tower Explosion",
+   "date": "2018-03-12",
+   "lat": 17.6868,
+   "lon": 83.2185,
+   "kind": "explosion",
+   "source_url": "https://www.etvbharat.com/english/bharat/major-accidents-at-hpcl-plant-in-visakhapatnam",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.687_83.219_2018-03-12.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2018-03-12"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "Escientia Atchutapuram Pharma Factory Explosion",
+   "date": "2024-08-21",
+   "lat": 17.61,
+   "lon": 82.96,
+   "kind": "explosion",
+   "source_url": "https://en.wikipedia.org/wiki/Atchutapuram_pharmaceutical_factory_explosion",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.610_82.960_2024-08-21.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2024-08-21"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "IOCL Panipat Naphtha Cracker Fire",
+   "date": "2018-01-22",
+   "lat": 29.39,
+   "lon": 76.96,
+   "kind": "fire",
+   "source_url": "https://iocl.com/NewsDetails/48455",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The fire was too small, too short-lived, or under cloud when the satellites passed. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_29.390_76.960_2018-01-22.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2018-01-22"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "IOCL Digboi Oil Depot Fire",
+   "date": "2003-03-08",
+   "lat": 27.3833,
+   "lon": 95.6167,
+   "kind": "fire",
+   "source_url": "https://www.tribuneindia.com/2003/20030310/main4.htm",
+   "firms_detections": 2,
+   "outcome": "flagged",
+   "headline": "Strong thermal signature - flagged",
+   "why": "",
+   "detections": [
+    {
+     "date": "2003-03-08",
+     "time": "0441",
+     "frp": 23.0,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2003-03-08",
+     "time": "0441",
+     "frp": 46.8,
+     "sensor": "MODIS"
+    }
+   ],
+   "top": {
+    "classification": "Gas Flare",
+    "severity": "Low",
+    "risk_score": 34.3,
+    "confidence": 97.6,
+    "frp": 46.8,
+    "facility": "Digboi Refinery",
+    "facility_type": "Refinery",
+    "distance_km": 1.07,
+    "date": "2003-03-08",
+    "explanation": "Classified as Gas Flare (98% model confidence); driven mainly by type of nearest facility (35%), proximity to facility (29%), location on a mapped facility (28%)."
+   },
+   "class_breakdown": {
+    "Gas Flare": 2
+   },
+   "recommendation": {
+    "priority": "Monitor",
+    "headline": "Monitor: gas flare - routine follow-up",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Match against Digboi Refinery's flaring schedule; flaring at a refinery / gas plant is routine, sudden increase is not"
+     },
+     {
+      "who": "Plant safety",
+      "action": "Ask whether this is an upset flare (sudden release / trip) and whether relief systems were triggered"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Record flare intensity for routine emission-compliance tracking"
+     }
+    ],
+    "verify": []
+   },
+   "image": {
+    "path": "/static/images/wv_MODISTerra_27.383_95.617_2003-03-08.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2003-03-08"
+   },
+   "peak_frp": 46.8,
+   "signal": "strong"
+  },
+  {
+   "name": "IOCL Gujarat Refinery Koyali Fire Vadodara",
+   "date": "2024-11-11",
+   "lat": 22.35,
+   "lon": 73.15,
+   "kind": "fire",
+   "source_url": "https://www.tribuneindia.com/news/india/blast-triggers-fire-at-iocl-refinery-in-vadodara",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The fire was too small, too short-lived, or under cloud when the satellites passed. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_22.350_73.150_2024-11-11.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2024-11-11"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "Reliance Jamnagar Refinery Fire",
+   "date": "2006-10-25",
+   "lat": 22.3511,
+   "lon": 69.889,
+   "kind": "fire",
+   "source_url": "https://www.tribuneindia.com/2006/20061026/index.htm",
+   "firms_detections": 3,
+   "outcome": "flagged",
+   "headline": "Strong thermal signature - flagged",
+   "why": "",
+   "detections": [
+    {
+     "date": "2006-10-25",
+     "time": "0537",
+     "frp": 59.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2006-10-25",
+     "time": "0537",
+     "frp": 45.5,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2006-10-25",
+     "time": "0537",
+     "frp": 75.2,
+     "sensor": "MODIS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "Medium",
+    "risk_score": 50.7,
+    "confidence": 63.0,
+    "frp": 59.7,
+    "facility": "Power Plant",
+    "facility_type": "Power Plant",
+    "distance_km": 0.41,
+    "date": "2006-10-25",
+    "explanation": "Classified as Industrial Fire (53% model confidence); driven mainly by location on a mapped facility (49%), proximity to facility (30%), land cover (17%)."
+   },
+   "class_breakdown": {
+    "Gas Flare": 2,
+    "Industrial Fire": 1
+   },
+   "recommendation": {
+    "priority": "Urgent",
+    "headline": "Respond within the hour: industrial fire",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Contact Power Plant to confirm operating status (planned burn-off, furnace start-up or an incident) within the hour"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": []
+   },
+   "image": {
+    "path": "/static/images/wv_MODISTerra_22.351_69.889_2006-10-25.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2006-10-25"
+   },
+   "peak_frp": 75.2,
+   "signal": "strong"
+  },
+  {
+   "name": "Deesa Fireworks Warehouse Explosion",
+   "date": "2025-04-01",
+   "lat": 24.235,
+   "lon": 72.1828,
+   "kind": "explosion",
+   "source_url": "https://en.wikipedia.org/wiki/2025_Gujarat_factory_fire",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_24.235_72.183_2025-04-01.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2025-04-01"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "NLC Neyveli Lignite Thermal Plant Boiler Explosion",
+   "date": "2020-07-01",
+   "lat": 11.5928,
+   "lon": 79.4714,
+   "kind": "explosion",
+   "source_url": "https://www.tbsnews.net/world/south-asia-china/4-dead-13-injured-tamil-nadus-neyveli-lignite-power-plant-boiler-explosion",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_11.593_79.471_2020-07-01.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2020-07-01"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "SAIL Bhilai Steel Plant Gas Pipeline Explosion",
+   "date": "2018-10-09",
+   "lat": 21.1938,
+   "lon": 81.3509,
+   "kind": "explosion",
+   "source_url": "https://www.tribuneindia.com/news/archive/nation/9-killed-14-injured-in-blast-at-bhilai-steel-plant-665642",
+   "firms_detections": 17,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 2.6 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.1,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.1,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.1,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.1,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.3,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-07",
+     "time": "2022",
+     "frp": 2.6,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.6,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.3,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.3,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.5,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 2.5,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 1.5,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-08",
+     "time": "2003",
+     "frp": 2.5,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2018-10-09",
+     "time": "1945",
+     "frp": 1.6,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "Medium",
+    "risk_score": 48.0,
+    "confidence": 79.3,
+    "frp": 1.5,
+    "facility": "SAIL Bhilai steel plant",
+    "facility_type": "Steel Plant",
+    "distance_km": 0.34,
+    "date": "2018-10-08",
+    "explanation": "Classified as Industrial Fire (79% model confidence); driven mainly by location on a mapped facility (36%), proximity to facility (30%), land cover (15%)."
+   },
+   "class_breakdown": {
+    "Industrial Fire": 17
+   },
+   "recommendation": {
+    "priority": "Urgent",
+    "headline": "Respond within the hour: industrial fire",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Contact SAIL Bhilai steel plant to confirm operating status (planned burn-off, furnace start-up or an incident) within the hour"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": [
+     "Persistent heat is normal for furnaces and flares - check whether intensity is above this site's usual level",
+     "Low-confidence classification - confirm the cause before committing resources"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_21.194_81.351_2018-10-09.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2018-10-09"
+   },
+   "peak_frp": 2.6,
+   "signal": "weak"
+  },
+  {
+   "name": "Numaligarh Refinery Hydrocracker Unit Fire",
+   "date": "2023-05-29",
+   "lat": 26.633,
+   "lon": 93.75,
+   "kind": "fire",
+   "source_url": "https://www.business-standard.com/india-news/major-fire-breaks-out-near-oil-wells-at-numaligarh-refinery-in-assam-123053000215_1.html",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The fire was too small, too short-lived, or under cloud when the satellites passed. (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_26.633_93.750_2023-05-29.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2023-05-29"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "Baghjan Oil Well Blowout and Fire",
+   "date": "2020-06-09",
+   "lat": 27.604,
+   "lon": 95.405,
+   "kind": "fire",
+   "source_url": "https://en.wikipedia.org/wiki/2020_Assam_gas_and_oil_leak",
+   "firms_detections": 7,
+   "outcome": "flagged",
+   "headline": "Strong thermal signature - flagged",
+   "why": "Classified Wildfire: near a mapped facility but the signature looked like open burning.",
+   "detections": [
+    {
+     "date": "2020-06-09",
+     "time": "1634",
+     "frp": 82.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-09",
+     "time": "1634",
+     "frp": 104.0,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-09",
+     "time": "1915",
+     "frp": 37.7,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-10",
+     "time": "1539",
+     "frp": 22.2,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-10",
+     "time": "1539",
+     "frp": 11.6,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-11",
+     "time": "0657",
+     "frp": 7.8,
+     "sensor": "MODIS"
+    },
+    {
+     "date": "2020-06-11",
+     "time": "2025",
+     "frp": 5.1,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Wildfire",
+    "severity": "Medium",
+    "risk_score": 59.2,
+    "confidence": 57.3,
+    "frp": 104.0,
+    "facility": "Gas Flare Site (OGIM:138462)",
+    "facility_type": "Gas Flare Site",
+    "distance_km": 1.91,
+    "date": "2020-06-09",
+    "explanation": "Classified as Wildfire (57% model confidence); driven mainly by land cover (70%), type of nearest facility (16%), fire radiative power (13%)."
+   },
+   "class_breakdown": {
+    "Unclassified Thermal Anomaly": 3,
+    "Wildfire": 3,
+    "Gas Flare": 1
+   },
+   "recommendation": {
+    "priority": "Urgent",
+    "headline": "Respond within the hour: wildfire",
+    "actions": [
+     {
+      "who": "Forest department",
+      "action": "Alert the divisional forest officer / fire control room with coordinates; request ground verification"
+     },
+     {
+      "who": "Duty officer",
+      "action": "Check the next satellite pass for growth of the burnt area"
+     }
+    ],
+    "verify": []
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_27.604_95.405_2020-06-09.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2020-06-09"
+   },
+   "peak_frp": 104.0,
+   "signal": "strong"
+  },
+  {
+   "name": "RINL Visakhapatnam Steel Plant Molten Steel Explosion",
+   "date": "2026-06-08",
+   "lat": 17.6128,
+   "lon": 83.1919,
+   "kind": "explosion",
+   "source_url": "https://www.thenewsminute.com/andhra-pradesh/vizag-steel-plant-accident",
+   "firms_detections": 6,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 4.9 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2026-06-07",
+     "time": "2033",
+     "frp": 1.0,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-07",
+     "time": "2033",
+     "frp": 1.5,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-07",
+     "time": "2033",
+     "frp": 1.9,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-08",
+     "time": "0743",
+     "frp": 4.9,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-08",
+     "time": "0743",
+     "frp": 4.9,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-09",
+     "time": "0724",
+     "frp": 4.9,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "Medium",
+    "risk_score": 52.9,
+    "confidence": 75.4,
+    "frp": 1.0,
+    "facility": "Vizag Steel Plant power station",
+    "facility_type": "Coal Power Plant",
+    "distance_km": 0.45,
+    "date": "2026-06-07",
+    "explanation": "Classified as Industrial Fire (75% model confidence); driven mainly by location on a mapped facility (36%), proximity to facility (28%), land cover (16%)."
+   },
+   "class_breakdown": {
+    "Industrial Fire": 5,
+    "Unclassified Thermal Anomaly": 1
+   },
+   "recommendation": {
+    "priority": "Urgent",
+    "headline": "Respond within the hour: industrial fire",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Contact Vizag Steel Plant power station to confirm operating status (planned burn-off, furnace start-up or an incident) within the hour"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": [
+     "Persistent heat is normal for furnaces and flares - check whether intensity is above this site's usual level",
+     "Low-confidence classification - confirm the cause before committing resources"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.613_83.192_2026-06-08.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2026-06-08"
+   },
+   "peak_frp": 4.9,
+   "signal": "weak"
+  },
+  {
+   "name": "RINL Visakhapatnam Steel Plant Blast",
+   "date": "2012-06-13",
+   "lat": 17.6128,
+   "lon": 83.1919,
+   "kind": "explosion",
+   "source_url": "https://www.tribuneindia.com/2012/20120615/nation.htm",
+   "firms_detections": 1,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 1.4 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2012-06-14",
+     "time": "1918",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "Low",
+    "risk_score": 34.5,
+    "confidence": 77.5,
+    "frp": 1.4,
+    "facility": "Vizag Steel Plant power station",
+    "facility_type": "Coal Power Plant",
+    "distance_km": 0.71,
+    "date": "2012-06-14",
+    "explanation": "Classified as Industrial Fire (77% model confidence); driven mainly by location on a mapped facility (38%), proximity to facility (29%), land cover (13%)."
+   },
+   "class_breakdown": {
+    "Industrial Fire": 1
+   },
+   "recommendation": {
+    "priority": "Monitor",
+    "headline": "Monitor: industrial fire - routine follow-up",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Log against Vizag Steel Plant power station; compare with its normal thermal signature before escalating"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": [
+     "Low-confidence classification - confirm the cause before committing resources"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_MODISTerra_17.613_83.192_2012-06-13.jpg",
+    "sensor": "MODIS Terra",
+    "resolution": "250 m",
+    "date": "2012-06-13"
+   },
+   "peak_frp": 1.4,
+   "signal": "weak"
+  },
+  {
+   "name": "Visakha Solvents Ltd Blast and Fire Pharma City",
+   "date": "2020-07-13",
+   "lat": 17.65,
+   "lon": 83.05,
+   "kind": "explosion",
+   "source_url": "https://www.deccanherald.com/india/visakhapatnam-another-industrial-mishap-911786.html",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.650_83.050_2020-07-13.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2020-07-13"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "Sigachi Industries Pashamylaram Dust Explosion",
+   "date": "2025-06-30",
+   "lat": 17.538694,
+   "lon": 78.193194,
+   "kind": "explosion",
+   "source_url": "https://en.wikipedia.org/wiki/Telangana_chemical_factory_explosion",
+   "firms_detections": 0,
+   "outcome": "not_visible",
+   "headline": "Not visible from space",
+   "why": "The blast and any fire were too brief or small to register in the satellite passes of that day (or were under cloud). (Any fires elsewhere in the surrounding 16 km were ignored.)",
+   "detections": [],
+   "top": null,
+   "recommendation": null,
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_17.539_78.193_2025-06-30.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2025-06-30"
+   },
+   "signal": "none"
+  },
+  {
+   "name": "IOCL Mathura Refinery AVU Furnace Fire",
+   "date": "2024-11-12",
+   "lat": 27.3792,
+   "lon": 77.6866,
+   "kind": "fire",
+   "source_url": "https://www.icis.com/explore/resources/news/2024/11/14/11050461/fire-at-indian-oil-s-mathura-refinery-injures-eight-people/",
+   "firms_detections": 7,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 2.8 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2024-11-10",
+     "time": "1942",
+     "frp": 2.4,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-10",
+     "time": "1942",
+     "frp": 2.8,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-10",
+     "time": "2122",
+     "frp": 1.3,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-11",
+     "time": "2104",
+     "frp": 2.0,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-12",
+     "time": "2045",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-13",
+     "time": "2026",
+     "frp": 1.1,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2024-11-14",
+     "time": "2007",
+     "frp": 1.0,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Gas Flare",
+    "severity": "Low",
+    "risk_score": 34.9,
+    "confidence": 78.6,
+    "frp": 2.8,
+    "facility": "Gas Flare Site (OGIM:145606)",
+    "facility_type": "Gas Flare Site",
+    "distance_km": 0.38,
+    "date": "2024-11-10",
+    "explanation": "Classified as Gas Flare (79% model confidence); driven mainly by type of nearest facility (43%), location on a mapped facility (30%), proximity to facility (28%)."
+   },
+   "class_breakdown": {
+    "Gas Flare": 7
+   },
+   "recommendation": {
+    "priority": "Monitor",
+    "headline": "Monitor: gas flare - routine follow-up",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Match against Gas Flare Site (OGIM:145606)'s flaring schedule; flaring at a refinery / gas plant is routine, sudden increase is not"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Record flare intensity for routine emission-compliance tracking"
+     }
+    ],
+    "verify": [
+     "Low-confidence classification - confirm the cause before committing resources"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_27.379_77.687_2024-11-12.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2024-11-12"
+   },
+   "peak_frp": 2.8,
+   "signal": "weak"
+  },
+  {
+   "name": "Haldia Petrochemicals Naphtha Line Fire (vapour cloud outside fence)",
+   "date": "2026-06-30",
+   "lat": 22.0662,
+   "lon": 88.1027,
+   "kind": "fire",
+   "source_url": "https://www.hydrocarbonprocessing.com/news/2026/07/haldia-petrochemicals-says-june-fire-was-not-caused-by-its-naphtha-pipeline/",
+   "firms_detections": 5,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 2.3 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2026-06-28",
+     "time": "2038",
+     "frp": 0.8,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-28",
+     "time": "2038",
+     "frp": 1.8,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-28",
+     "time": "2038",
+     "frp": 0.8,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-28",
+     "time": "2038",
+     "frp": 2.3,
+     "sensor": "VIIRS"
+    },
+    {
+     "date": "2026-06-28",
+     "time": "2038",
+     "frp": 1.4,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Industrial Fire",
+    "severity": "Low",
+    "risk_score": 36.5,
+    "confidence": 76.4,
+    "frp": 1.8,
+    "facility": "Haldia Tata Power Power Plant",
+    "facility_type": "Power Plant",
+    "distance_km": 0.18,
+    "date": "2026-06-28",
+    "explanation": "Classified as Industrial Fire (76% model confidence); driven mainly by location on a mapped facility (40%), proximity to facility (26%), land cover (17%)."
+   },
+   "class_breakdown": {
+    "Industrial Fire": 5
+   },
+   "recommendation": {
+    "priority": "Monitor",
+    "headline": "Monitor: industrial fire - routine follow-up",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Log against Haldia Tata Power Power Plant; compare with its normal thermal signature before escalating"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Note the event for emission / fire-incident follow-up"
+     }
+    ],
+    "verify": [
+     "Low-confidence classification - confirm the cause before committing resources"
+    ]
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_22.066_88.103_2026-06-30.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2026-06-30"
+   },
+   "peak_frp": 2.3,
+   "signal": "weak"
+  },
+  {
+   "name": "Reliance Jamnagar Refinery DTA Flash Fire",
+   "date": "2016-11-24",
+   "lat": 22.3369,
+   "lon": 69.8556,
+   "kind": "fire",
+   "source_url": "https://www.deccanchronicle.com/nation/current-affairs/241116/flash-fire-at-rils-jamnagar-refinery-8-workers-injured.html",
+   "firms_detections": 1,
+   "outcome": "flagged",
+   "headline": "Heat at the plant, but no different from routine operation",
+   "why": "Only 3.3 MW seen near the site. The system marks it, but on this evidence alone it could be ordinary furnace or flare heat - it would not raise an alert without the operator's report.",
+   "detections": [
+    {
+     "date": "2016-11-26",
+     "time": "2113",
+     "frp": 3.3,
+     "sensor": "VIIRS"
+    }
+   ],
+   "top": {
+    "classification": "Gas Flare",
+    "severity": "Low",
+    "risk_score": 27.6,
+    "confidence": 79.4,
+    "frp": 3.3,
+    "facility": "Reliance Refinery",
+    "facility_type": "Oil & Gas",
+    "distance_km": 0.32,
+    "date": "2016-11-26",
+    "explanation": "Classified as Gas Flare (79% model confidence); driven mainly by type of nearest facility (42%), location on a mapped facility (29%), proximity to facility (28%)."
+   },
+   "class_breakdown": {
+    "Gas Flare": 1
+   },
+   "recommendation": {
+    "priority": "Monitor",
+    "headline": "Monitor: gas flare - routine follow-up",
+    "actions": [
+     {
+      "who": "Duty officer",
+      "action": "Match against Reliance Refinery's flaring schedule; flaring at a refinery / gas plant is routine, sudden increase is not"
+     },
+     {
+      "who": "Plant safety",
+      "action": "Ask whether this is an upset flare (sudden release / trip) and whether relief systems were triggered"
+     },
+     {
+      "who": "Pollution control board",
+      "action": "Record flare intensity for routine emission-compliance tracking"
+     }
+    ],
+    "verify": []
+   },
+   "image": {
+    "path": "/static/images/wv_VIIRSSNPP_22.337_69.856_2016-11-24.jpg",
+    "sensor": "VIIRS",
+    "resolution": "375 m",
+    "date": "2016-11-24"
+   },
+   "peak_frp": 3.3,
+   "signal": "weak"
+  }
+ ]
+}

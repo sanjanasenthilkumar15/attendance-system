@@ -8,11 +8,13 @@ import StatsBar from './components/StatsBar';
 import SourceStatus from './components/SourceStatus';
 import Chatbot from './components/Chatbot';
 import AlertToast from './components/AlertToast';
+import EvidencePanel from './components/EvidencePanel';
 
 export default function App() {
   const [source, setSource] = useState('live');
   const [selectedHotspot, setSelectedHotspot] = useState(null);
   const [classFilter, setClassFilter] = useState(() => new Set());
+  const [showEvidence, setShowEvidence] = useState(false);
   const alerts = useDesktopAlerts();
 
   const { data: hotspotsData, loading, error, refetch } = useHotspots(source);
@@ -33,7 +35,16 @@ export default function App() {
             <p className="text-[10.5px] text-ink-3 tele mt-0.5">Thermal anomaly intelligence — NASA FIRMS / VIIRS + MODIS</p>
           </div>
         </div>
-        <StatsBar source={source} setSource={setSource} onRefresh={refetch} />
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowEvidence(true)}
+            className="h-9 px-3.5 rounded border border-amber/70 text-amber text-[12.5px] font-medium hover:bg-raise"
+            title="Measured accuracy, real-incident case studies, data credits"
+          >
+            Evidence
+          </button>
+          <StatsBar source={source} setSource={setSource} onRefresh={refetch} />
+        </div>
       </header>
 
       <main className="flex-1 flex overflow-hidden">
@@ -64,6 +75,7 @@ export default function App() {
           />
         </aside>
       </main>
+      {showEvidence && <EvidencePanel onClose={() => setShowEvidence(false)} />}
     </div>
   );
 }
