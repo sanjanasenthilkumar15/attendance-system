@@ -1,88 +1,66 @@
-# Demo walkthrough — SIH26162
+# Demo runbook — SIH26162
 
-## Setup (once, with internet)
+Pair with `PITCH.md` (the story). This file is the operating manual: setup, the run of show, a backup plan, and what not to say.
 
-```powershell
-.\run.ps1            # installs deps, ingests demo data, starts API + frontend
-```
-Open **http://localhost:5173**. (Live mode: `.\run.ps1 -Live` — slower, needs recent fires.)
+## Pre-flight (10 minutes before)
 
-Optional, for the imagery beat: drop Google-Earth screenshots into
-`backend/static/images/` as `jamnagar_refinery.png`, `dhanbad_coal.png`, etc.
-(slugs in `backend/llm/vision_check.py`), then re-run `python -m pipeline.run --demo`.
+- [ ] Disk has at least 5 GB free (a full disk broke background jobs during development).
+- [ ] `backend/.env` has `FIRMS_API_KEY` (and `GEMINI_API_KEY` for the plain-language narratives).
+- [ ] Backend: `cd backend && python -m uvicorn main:app --port 8000` → http://localhost:8000/api/health is OK.
+- [ ] Frontend: `cd frontend && npm run dev` → http://localhost:5173 loads and shows the **Live** badge.
+- [ ] A live ingest ran today (`python -m pipeline.run`, several minutes the first time because it downloads INSAT scans; faster afterwards).
+- [ ] Open the **Evidence** page once so you know it loads; close it with Esc.
+- [ ] Have a terminal ready in `backend/` for the offline beat.
+- [ ] Screen-record one clean run as a backup.
+- [ ] MOSDAC password changed since it was shared in chat; `MOSDAC_USERNAME` / `MOSDAC_PASSWORD` set if you want INSAT live.
 
----
+## Run of show (about 4 minutes)
 
-## The 6-minute run
+**1. The problem (20 s).** *"NASA FIRMS shows thousands of identical hot dots. Almost all industrial heat is routine, so 'a dot on a plant' is nearly always a false alarm."* Show the map, ~890 detections.
 
-**1. The problem (30s).** "NASA FIRMS shows thermal dots. It cannot tell an
-industrial fire from a crop burn, a gas flare, or a wildfire. We can."
+**2. The insight (40 s).** Sidebar → **Alerts**. *"Two alerts. Not forty-three."* Point at the line under the tabs: *"41 routine-heat detections not alerted."* Click an alert card: the badge states why (e.g. FRP rising across passes). *"An alert has to have a reason."*
 
-**2. The map (60s).** Colours = classification. Pulsing markers = persistent
-sources. Click a **red marker near Rourkela / Jamnagar** — the popup shows:
-- classification + model confidence
-- **plain-language AI analysis** ("almost certainly operational flaring at the
-  adjacent Rourkela Steel Plant, driven by immediate proximity and a persistent
-  thermal signature")
-- land cover (ESA WorldCover), wind (Open-Meteo), nearest facility + distance
-- **FRP trend badge** and cluster id
-- model version
+**3. The thermal fingerprint (40 s).** Click a marker on a steel plant or refinery. Top of the popup: the site baseline badge, e.g. **ROUTINE FOR SITE — active on 200 days in 2024**. Contrast with a **NEW HEAT** / **ABOVE NORMAL** one if present. *"Each of 1,737 plants has a fingerprint learned from a year of NASA data; we judge every detection against its own site."* Scroll the popup: recommended actions, the downwind zone on the map, the same-day satellite image with its caption.
 
-**3. "Not just hot — getting hotter" (60s).** Sidebar → **High Risk** tab.
-Point out the **Dahej Petrochemical** event with a red *FRP rising* chip — the
-risk score is escalated because the cluster's fire-radiative-power is climbing
-day over day (linear regression on per-day mean FRP). Contrast with **ONGC
-Vadodara**, marked *FRP falling* — a fire being brought under control. This
-temporal signal is the early-warning differentiator.
+**4. Two clocks (30 s).** Bottom-right **Data source status**: FIRMS, INSAT-3DR, Worldview. *"FIRMS is sharp but sparse; INSAT scans India every 30 minutes but coarsely. We fuse both."* If an INSAT event is present, show its FRP trend chart; otherwise say so and go to the Evidence page (next beat).
 
-**4. Explainability + vision (45s).** Every call carries a per-detection
-feature attribution (proximity 32%, FRP 28%, …). Where a satellite image
-exists, **Gemini Vision** cross-checks it against the model's call and flags
-disagreement ("imagery suggests Agricultural Burn").
+**5. Evidence (60 s).** Header → **Evidence**.
+- *Accuracy* tab: the six cards, then scroll to the INSAT block (14 Mar 2024 good, quiet days weak) and **What we do not claim**.
+- *Real incidents* tab: open **IOC Jaipur (231 MW)** — same-day NASA image, recommended action. Then filter **Weak** and **Not visible**: *"We tell you what we cannot see: cold gas leaks leave no heat."*
 
-**5. Ask Pyro (45s).** Bottom-right → *Ask Pyro*. Type
-"which fires are getting worse?" / "which data sources are live?". Answers are
-grounded in the live database — it will say "I don't have that data" rather
-than guess.
+**6. Feedback and resilience (30 s).** Open a popup → **✗ False alarm**: the alert leaves the list. Then in the terminal: `python -m pipeline.run --offline` — the full pipeline on a committed snapshot with the network off.
 
-**6. Runs 24/7, offline (60s).** Bottom-right → **Data Source Status** panel:
-live/offline/degraded per source, last-OK timestamps. Then:
-```
-# pull the network cable
-python -m pipeline.run --offline
-```
-The *same* pipeline runs on a committed real-data snapshot with zero external
-calls — classification is byte-identical to live. A scheduled worker
-(`pipeline.scheduler`) does this every few hours in production; `docker compose
-up` runs the whole system.
+## If something breaks
 
-**7. Honesty (20s).** *Report* tab → **Download PDF**. "The pipeline is real
-and live. The classifier is trained on literature-grounded synthetic data —
-disclosed in the model card — and validated against a register of 22 real
-news-reported Indian industrial fires (`backend/data/incidents.csv`).
-`scripts/validate_incidents.py` pulls the FIRMS archive for each: 13 of 22
-were satellite-visible at all, and the system flags the 4 that were
-sustained and intense — the 2009 IOC Jaipur depot fire (188 MW, burned 11
-days), the 2020 Baghjan blowout (104 MW, burned 5 months), Jamnagar, and the
-Digboi depot. The ones it misses are boiler-room and cooling-tower fires
-that radiated 6–11 MW — below what any 375 m sensor can act on. That
-scoping is the honest answer to 'what can this actually catch?'. Next
-milestone: a labelled dataset from verified incidents."
+| Problem | Do this |
+|---|---|
+| No internet / FIRMS down | `python -m pipeline.run --offline` seeds the DB from the committed snapshot; the Evidence page works fully offline |
+| No live alerts today | Say so (*"a quiet day is the right answer"*), switch to **Demo** (top right) for replayed 2024 events, or use the Evidence incidents |
+| No INSAT event | Honest and fine: show the INSAT status card and the Evidence INSAT block |
+| Backend not responding | Restart uvicorn; the app shows "API unreachable" rather than a blank map |
+| Frontend server stopped (happened during development) | `cd frontend && npm run dev` |
 
----
+## What not to say
 
-## If asked "why not just use FIRMS's own thermal-anomaly mask?"
-
-That mask is **static and historical**. We classify **current** detections in
-real time, fuse them with live infrastructure / land-cover / weather context,
-track FRP trend, and explain every call.
+- Do **not** say "16 of 17 incidents flagged". The correct, graded figure is: 26 incidents replayed, **10 left a thermal trace at the site, 4 strong, 6 routine-level**, 16 left none.
+- Do **not** call the classifier "pure AI" — it is a hybrid of two real-data models and context rules.
+- Do **not** claim gas-leak detection. Say: cold leaks are invisible to thermal satellites; we see explosions through the fire that follows.
+- Do **not** call INSAT detections confirmed fires: 4 km pixels, ±8 km location, tentative, and its accuracy varies by day.
+- Do **not** say recommendations follow official procedure — they are general good practice, not reviewed against Indian regulations.
+- Never call a routine-heat detection "an industrial fire" out loud; the label means "heat on an industrial site".
 
 ## Numbers to have ready
 
 | | |
 |---|---|
-| Live FIRMS pull (today) | 326 VIIRS + 25 MODIS = 351 detections |
-| Facilities cross-referenced | ~340 (OSM) + 17 curated |
-| Classifier | RandomForest, 5-fold CV ≈ 0.94 |
-| Land cover | ESA WorldCover 10 m |
-| Offline run | full pipeline, 0 network calls, ~20 s |
+| Facilities cross-referenced | 1,737 (Global Energy Monitor + OGIM + OpenStreetMap, de-duplicated) |
+| Real detections trained on | 66k (class model), 74k (persistence model), NASA MODIS 2024 |
+| Class model, spatial cross-validation | accuracy 0.79, macro-F1 0.69 (synthetic model it replaced: 0.48 / 0.38) |
+| Persistence model | AUC 0.976; on-plant precision 82.7% → 95.9%, keeping 99.1% of true persistent sources |
+| Per-site baseline, out-of-time | steady sources flagged 5.9%, transient fires at plants 75.4% |
+| False alarms (crop / forest regions) | 2 of 4,008 (0.05%) |
+| Nightfire temperature audit | 71.2% of "gas flare" ≥ 1,400 K vs 3.7% of crop / forest fires |
+| Real incidents | 26 replayed; 10 visible; 4 strong (IOC Jaipur 231 MW), 6 routine-level; 16 no thermal trace |
+| Alerts | 43 noisy "medium" → 2 with stated reasons |
+| INSAT-3DR | 30-minute cadence; 14 Mar 2024: 80% of ≥ 100 MW fires, 84-94% hit-rate; quiet days weak |
+| Tests | 93 |
