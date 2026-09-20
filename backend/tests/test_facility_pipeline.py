@@ -718,10 +718,17 @@ def test_on_facility_unchanged_without_static_model():
     assert _ovr("Wildfire") == ("Industrial Fire", "on-facility")
 
 
-def test_on_facility_transient_when_no_persistent_history():
-    assert _ovr("Industrial Fire", p_static=0.05, forest_frac=0.8, land_cover="Forest") == ("Wildfire", "transient-at-facility")
-    assert _ovr("Industrial Fire", p_static=0.05, crop_frac=0.9, land_cover="Cropland") == ("Agricultural Burn", "transient-at-facility")
-    assert _ovr("Industrial Fire", p_static=0.05)[0] == "Unclassified Thermal Anomaly"
+def test_on_facility_transient_is_uncertain_not_crop_or_forest_fire():
+    # land cover is not trusted inside a plant boundary (WorldCover labels plant ground as cropland / trees)
+    assert _ovr("Industrial Fire", p_static=0.05, forest_frac=0.8, land_cover="Forest") == ("Unclassified Thermal Anomaly", "transient-at-facility")
+    assert _ovr("Industrial Fire", p_static=0.05, crop_frac=1.0, land_cover="Cropland") == ("Unclassified Thermal Anomaly", "transient-at-facility")
+    assert _ovr("Agricultural Burn", p_static=0.05, crop_frac=1.0, land_cover="Cropland")[0] == "Unclassified Thermal Anomaly"
+
+
+def test_forested_mine_lease_keeps_a_wildfire_label():
+    got = _ovr("Industrial Fire", fac_group="Mining", p_static=0.05, forest_frac=0.9, land_cover="Forest", built_frac=0.02)
+    assert got == ("Wildfire", "transient-at-facility")
+    assert _ovr("Industrial Fire", fac_group="Mining", p_static=0.05, forest_frac=0.9, built_frac=0.3)[0] == "Unclassified Thermal Anomaly"
 
 
 def test_on_facility_persistent_kept_and_flares_always_persistent():

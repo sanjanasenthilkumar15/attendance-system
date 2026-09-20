@@ -59,6 +59,7 @@ FACILITY_CLASS = {
 }
 ALWAYS_PERSISTENT_TYPES = ("Gas Flare Site", "Refinery", "LNG Facility")  # burn continuously by design
 PERSISTENT_CLASSES = ("Gas Flare", "Industrial Fire", "Mining Thermal Activity")
+STATIC_MODEL_MIN_FRP = 5.0     # MW: fainter non-MODIS heat is outside what the MODIS-trained persistence model can judge
 FAR_FROM_INDUSTRY_KM = 10.0   # beyond this, land cover is a strong prior on its own
 FOREST_WILDFIRE_MIN = 0.6     # share of the 375 m footprint that is forest -> vegetation fire at ANY FRP
 VEGETATION = ("Forest", "Mixed Forest", "Shrubland", "Grassland")
@@ -68,7 +69,7 @@ def context_override(
     classification: str, frp: float, dist_km: float, near_facility: bool, fac_group: str,
     land_cover: str, forest_frac: float, shrub_frac: float, crop_frac: float,
     p_static: Optional[float] = None, fac_type: str = "",
-    on_site_min_p: float = 0.25, persistent_min_p: float = 0.80,
+    on_site_min_p: float = 0.25, persistent_min_p: float = 0.80, built_frac: float = 0.0,
 ) -> tuple[str, Optional[str]]:
     """Contextual rules applied on top of the model's class. Returns (class, reason or None).
 
@@ -97,13 +98,13 @@ def context_override(
         persistent = p_static is None or p_static >= on_site_min_p or fac_type in ALWAYS_PERSISTENT_TYPES
         if persistent:
             return (target, "on-facility") if classification != target else (classification, None)
-        # the real-data model (FIRMS static-source labels) says this spot is not a persistent heat source:
-        # a vegetation fire that happens to lie inside the plant's boundary
-        if forest_frac >= FOREST_WILDFIRE_MIN:
+        # the real-data model (FIRMS static-source labels) says this spot has no persistent heat history. That does
+        # NOT make it a crop or forest fire: ESA WorldCover often labels a plant's own ground as cropland / trees
+        # (seen at UltraTech Pali cement and Jharsuguda steel), so land cover is not trusted inside a boundary and the
+        # honest answer is "uncertain". Only a mine lease that is overwhelmingly forest keeps a vegetation label.
+        if fac_group == "Mining" and forest_frac >= 0.8 and built_frac < 0.1:
             return "Wildfire", "transient-at-facility"
-        if crop_frac >= 0.5 or land_cover == "Cropland":
-            return "Agricultural Burn", "transient-at-facility"
-        if classification in PERSISTENT_CLASSES:
+        if classification in PERSISTENT_CLASSES or classification in ("Agricultural Burn", "Wildfire"):
             return "Unclassified Thermal Anomaly", "transient-at-facility"
         return classification, None
     far = dist_km > FAR_FROM_INDUSTRY_KM
@@ -309,9 +310,14 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df, lc=None, p_sta
         shrub_frac = 1.0 if land_cover in ("Shrubland", "Grassland") else 0.0
         crop_frac = 1.0 if land_cover == "Cropland" else 0.0
 
+    # The persistence model learned from MODIS (1 km, sees ~5 MW and up). Heat fainter than that, from another sensor,
+    # was invisible to the history it relies on, so "no persistent history" says nothing about it: do not gate on it.
+    modis = str(row.get("instrument") or "").upper().startswith("MODIS")
+    p_gate = p_static if (p_static is not None and (modis or frp >= STATIC_MODEL_MIN_FRP)) else None
+    built_frac = mix.get("Built-up", 0.0) if mix else (1.0 if land_cover == "Built-up" else 0.0)
     classification, override_reason = context_override(
         classification, frp, dist_km, near_facility, fac_group, land_cover, forest_frac, shrub_frac, crop_frac,
-        p_static=p_static, fac_type=fac_type,
+        p_static=p_gate, fac_type=fac_type, built_frac=built_frac,
         **({"on_site_min_p": sm.on_site_min_p, "persistent_min_p": sm.persistent_min_p} if sm else {}),
     )
     if override_reason == "on-facility":
@@ -337,7 +343,7 @@ def _classify_single(row, bundle, fac_tree, fac_meta, history_df, lc=None, p_sta
         "context-cropland": f"{dist_km:.0f} km from industry on cropland (ESA WorldCover) — crop-residue burning",
         "context-vegetation": f"{dist_km:.0f} km from industry on {land_cover.lower()} — vegetation fire",
         "context-forest": f"{dist_km:.0f} km from industry, {forest_frac:.0%} forest within the 375 m footprint — vegetation fire",
-        "transient-at-facility": f"inside {fac['name']}'s boundary but the location shows no persistent heat history (static-source model {p_static if p_static is not None else 0:.0%}) — a transient fire",
+        "transient-at-facility": f"inside {fac['name']}'s boundary but with no persistent heat history (static-source model {p_static if p_static is not None else 0:.0%}) — cause uncertain (brief process upset, waste burning or a fire in the plant grounds)",
         "persistent-source": f"{dist_km:.0f} km from any mapped facility, yet the location repeatedly burns like a static heat source ({p_static if p_static is not None else 0:.0%}) — probable unmapped industrial source",
         "fuel-cropland": f"{crop_frac:.0%} cropland footprint and no forest fuel — crop-residue burning, not a wildfire",
         "fuel-forest": f"{forest_frac:.0%} forest footprint — vegetation fire, not crop burning",
