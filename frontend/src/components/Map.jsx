@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Polygon, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Circle, Marker, Popup, Polygon, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Thermometer, Satellite, Crosshair, Bell, BellOff, Wind } from 'lucide-react';
@@ -138,35 +138,76 @@ function HotspotLayer({ hotspots, viewMode, selectedHotspot, setSelectedHotspot 
   });
 }
 
-function HazardProjection({ hotspot, visible }) {
-  if (!visible || !hotspot?.geometry?.coordinates) return null;
-  const directionFrom = Number(hotspot.properties?.wind_direction_deg);
-  const speed = Number(hotspot.properties?.wind_speed_ms);
-  if (!Number.isFinite(directionFrom) || !Number.isFinite(speed)) return null;
+// Downwind screening zone for the SITE a detection belongs to. The backend (/api/hazard) computes it once
+// per episode of the site (a continuous run of detections) from the hourly wind at the episode's latest
+// detection, so every detection of that burn shows the same zone. Sector/arc helpers draw wedges along the wind; calm or wildly shifting wind draws a circle instead.
+const HAZARD_CACHE = {}; // plain object: this file's component is named `Map`, which shadows the built-in
 
-  const [longitude, latitude] = hotspot.geometry.coordinates;
-  const frp = Number(hotspot.properties?.frp) || 0;
-  const downwindBearing = (directionFrom + 180) % 360;
-  const lengthKm = Math.min(25, Math.max(4, 3 + speed * 1.8 + Math.sqrt(Math.max(frp, 0))));
-  const halfAngle = 17.5;
-  const arc = Array.from({ length: 13 }, (_, index) => (
-    downwindBearing - halfAngle + (index * halfAngle * 2) / 12
+function wedge(origin, fromBearing, spanDeg, lengthKm) {
+  const steps = 16;
+  const arc = Array.from({ length: steps + 1 }, (_, k) => (
+    destination(origin, fromBearing + (k * spanDeg) / steps, lengthKm)
   ));
-  const origin = [latitude, longitude];
-  const points = [origin, ...arc.map((bearing) => destination(origin, bearing, lengthKm)), origin];
+  return [origin, ...arc];
+}
 
+function HazardProjection({ hotspot, visible }) {
+  const id = hotspot?.properties?.id;
+  const key = `h${id}`; // the zone is per episode of a site; the backend returns the same zone for every detection of it
+  const [fetched, setFetched] = useState({});
+  // derived during render: cached zone (same for every detection of a site) or the one just fetched
+  const hz = visible ? (HAZARD_CACHE[key] || fetched[key] || null) : null;
+
+  useEffect(() => {
+    if (!visible || id == null || HAZARD_CACHE[key]) return undefined;
+    let live = true;
+    fetch(`${API_ORIGIN}/api/hazard?hotspot_id=${id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        HAZARD_CACHE[key] = j;
+        if (live) setFetched((f) => ({ ...f, [key]: j }));
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [id, key, visible]);
+
+  if (!visible || !hz || !hz.available) return null;
+
+  const origin = [hz.origin.lat, hz.origin.lon];
+  const amber = { color: '#E8A33D', weight: 2, opacity: 0.9, fillColor: '#E8A33D', fillOpacity: 0.2, className: 'hazard-projection' };
+  const tip = (
+    <Tooltip sticky direction="top" opacity={0.95}>
+      <div style={{ maxWidth: 260, whiteSpace: 'normal', fontSize: 11, lineHeight: 1.35 }}>
+        <b>Downwind screening zone</b>{hz.n_detections > 1 ? ` · site of ${hz.n_detections} detections` : ''}
+        <br />{hz.summary}
+        <br /><i>Screening aid, not a dispersion model.</i>
+      </div>
+    </Tooltip>
+  );
+
+  if (hz.mode !== 'plume') {
+    return (
+      <Circle center={origin} radius={hz.length_km * 1000} pathOptions={{ ...amber, dashArray: '6 4' }}>{tip}</Circle>
+    );
+  }
+
+  const half = hz.half_angle_deg;
+  const sector = hz.sector;
+  // dashed outline = where the wind pointed over the previous 24 h (only drawn when wider than the cone)
+  const showSector = sector && sector.span_deg > 2 * half + 10;
   return (
-    <Polygon
-      positions={points}
-      pathOptions={{
-        color: '#E8A33D',
-        weight: 2,
-        opacity: 0.9,
-        fillColor: '#E8A33D',
-        fillOpacity: 0.2,
-        className: 'hazard-projection',
-      }}
-    />
+    <>
+      {showSector && (
+        <Polygon
+          positions={wedge(origin, sector.lo_deg, sector.span_deg, hz.length_km * 1.25)}
+          pathOptions={{ color: '#E8A33D', weight: 1.5, opacity: 0.7, fill: false, dashArray: '5 5', className: 'hazard-projection' }}
+        />
+      )}
+      <Polygon positions={wedge(origin, hz.downwind_deg - half, 2 * half, hz.length_km)} pathOptions={amber}>
+        {tip}
+      </Polygon>
+    </>
   );
 }
 
@@ -249,7 +290,7 @@ function HotspotPopup({ p, coordinates, color }) {
         <Row k="Land cover" v={p.land_cover || '—'} />
         {p.wind_speed_ms != null && (
           <Row
-            k="Wind"
+            k="Daily wind"
             v={`${p.wind_speed_ms} m/s${p.wind_direction_deg != null ? ` · from ${p.wind_direction_deg}°` : ''}`}
           />
         )}
@@ -395,7 +436,7 @@ function Legend({ view }) {
         Facility (zoom in)
       </div>
       <div className="mt-2 pt-2 border-t border-line text-[9.5px] text-ink-3 leading-snug">
-        Amber cone = selected fire's projected downwind screening zone.
+        Amber cone = downwind screening zone for the selected fire's site (wind at its latest detection). Dashed outline = wind shifts over the previous 24 h; a dashed circle = calm or variable wind.
       </div>
     </div>
   );

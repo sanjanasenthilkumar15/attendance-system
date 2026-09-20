@@ -436,3 +436,112 @@ def test_merged_sources_reported_in_source_status(tmpdb):
     tmpdb.report_merged_facility_sources()
     st = {r["source"]: r for r in tmpdb.get_source_status()}
     assert st["GEM trackers"]["records"] == 2 and st["OGIM"]["records"] == 1
+
+
+# ── site-level hazard ─────────────────────────────────────────────────────────
+from datetime import datetime, timezone  # noqa: E402
+
+
+def _fetch(speed_fn, dir_fn):
+    """Fake hourly fetcher: speed_fn(day_iso, hour) / dir_fn(day_iso, hour)."""
+    def f(lat, lon, day):
+        return {"speed": [speed_fn(day, h) for h in range(24)], "dir": [dir_fn(day, h) for h in range(24)],
+                "gust": [None] * 24}
+    return f
+
+
+WHEN = datetime(2026, 9, 10, 2, 30, tzinfo=timezone.utc)
+
+
+def test_vector_mean_handles_wraparound():
+    from enrichment.hazard import vector_mean
+
+    d, s, r = vector_mean([(4.0, 350.0), (4.0, 10.0)])
+    assert min(d, 360 - d) < 1.0 and 3.9 < s < 4.1 and r > 0.98        # 0 deg, not 180 deg
+
+
+def test_steady_wind_gives_narrow_plume_pointing_downwind():
+    from enrichment.hazard import site_hazard
+
+    z = site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=_fetch(lambda d, h: 5.0, lambda d, h: 270.0))
+    assert z["available"] and z["quality"] == "hourly" and z["mode"] == "plume"
+    assert z["wind_from_deg"] == 270.0 and z["downwind_deg"] == 90.0          # from the west -> drifts east
+    assert z["half_angle_deg"] == 15.0 and z["length_km"] == 3.0              # 5 m/s * 10 min
+    assert z["sector"]["span_deg"] <= 31 and "dashed" not in z["summary"]
+
+
+def test_severity_scales_reach_but_is_capped():
+    from enrichment.hazard import site_hazard
+
+    f = _fetch(lambda d, h: 8.0, lambda d, h: 200.0)
+    low, high = (site_hazard(23.8, 86.4, WHEN, s, hourly_fetch=f) for s in ("Low", "High"))
+    assert low["length_km"] == 4.8 and high["length_km"] == 12.0              # 8 m/s: 10 min vs capped 30 min
+
+
+def test_calm_wind_is_a_circle_not_an_arrow():
+    from enrichment.hazard import site_hazard
+
+    z = site_hazard(23.8, 86.4, WHEN, "Medium", hourly_fetch=_fetch(lambda d, h: 0.6, lambda d, h: 90.0))
+    assert z["mode"] == "stagnant" and z["length_km"] == 3.0
+
+
+def test_wildly_shifting_wind_is_marked_variable():
+    from enrichment.hazard import site_hazard
+
+    z = site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=_fetch(lambda d, h: 3.0, lambda d, h: (h * 15.0) % 360))
+    assert z["mode"] == "variable" and z["sector"]["span_deg"] >= 180
+
+
+def test_moderate_shift_widens_the_sector_but_keeps_a_plume():
+    from enrichment.hazard import site_hazard
+
+    z = site_hazard(23.8, 86.4, WHEN, "Low",
+                    hourly_fetch=_fetch(lambda d, h: 4.0, lambda d, h: 200.0 + h * 4.2))   # wind veers ~100 deg over the day
+    assert z["mode"] == "plume" and z["sector"]["span_deg"] > 31 and "dashed outline" in z["summary"]
+
+
+def test_daily_fallback_is_flagged_and_wider():
+    from enrichment.hazard import site_hazard
+
+    z = site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=lambda *a: None,
+                    daily_fetch=lambda lat, lon, day: {"speed_ms": 3.0, "direction_deg": 100.0})
+    assert z["quality"] == "daily" and z["half_angle_deg"] == 35.0 and z["sector"] is None
+    assert "daily-average" in z["note"]
+    none = site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=lambda *a: None,
+                       daily_fetch=lambda lat, lon, day: {"speed_ms": None, "direction_deg": None})
+    assert none["available"] is False
+
+
+def test_same_site_same_time_is_deterministic():
+    from enrichment.hazard import site_hazard
+
+    f = _fetch(lambda d, h: 2.0 + h * 0.1, lambda d, h: 40.0 + h * 5.0)
+    assert site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=f) == site_hazard(23.8, 86.4, WHEN, "Low", hourly_fetch=f)
+
+
+def test_hazard_zone_is_shared_within_an_episode_but_not_across_months(tmpdb, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    conn = tmpdb.get_connection()
+    rows = [(1, "2026-06-01", "0405", 23.80, "High"),   # an old, unrelated burn at the same site
+            (2, "2026-09-17", "0323", 23.76, "Medium"), (3, "2026-09-18", "1945", 23.78, "Low"),
+            (4, "2026-09-19", "1945", 23.79, "Low"), (5, "2026-09-19", "1945", 23.77, "Medium")]
+    for i, date, tm, lat, sev in rows:
+        conn.execute("INSERT INTO hotspots (id, latitude, longitude, acq_date, acq_time, severity, cluster_id, dedupe_key) "
+                     "VALUES (?,?,?,?,?,?,?,?)", (i, lat, 86.4, date, tm, sev, 7, f"k{i}"))
+    conn.execute("INSERT INTO clusters (cluster_id, center_lat, center_lon, first_seen, last_seen, n_detections) "
+                 "VALUES (7, 23.78, 86.40, '2026-06-01', '2026-09-19', 5)")
+    conn.commit(); conn.close()
+
+    import enrichment.wind as wind
+    monkeypatch.setattr(wind, "get_wind_hourly", lambda lat, lon, day: {"speed": [3.0] * 24, "dir": [45.0] * 24, "gust": [None] * 24})
+
+    from main import app
+    client = TestClient(app)
+    z = {i: client.get(f"/api/hazard?hotspot_id={i}").json() for i in (1, 2, 3, 4, 5)}
+    assert z[2] == z[3] == z[4] == z[5]                                       # same episode -> identical zone
+    assert z[2]["as_of"] == "2026-09-19T19:45Z" and z[2]["severity"] == "Medium"   # worst severity at that moment
+    assert z[2]["origin"] == {"lat": 23.78, "lon": 86.4} and z[2]["episode"]["n"] == 4 and z[2]["scope"] == "site"
+    assert z[1]["as_of"] == "2026-06-01T04:05Z" and z[1]["severity"] == "High" and z[1]["episode"]["n"] == 1
+    assert z[1] != z[2]                                                       # a burn months earlier gets its own zone
+    assert client.get("/api/hazard?hotspot_id=999").status_code == 404

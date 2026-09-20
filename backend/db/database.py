@@ -639,6 +639,71 @@ def get_clusters(limit: int = 5000) -> list[dict]:
         conn.close()
 
 
+EPISODE_GAP_HOURS = 72  # detections of one site separated by more than this are different events
+
+
+def get_hazard_context(hotspot_id: int) -> dict | None:
+    """Everything the site-level hazard needs for a selected detection.
+
+    A site (cluster) can be re-detected for years, so the hazard is shared by the detections of one
+    *episode*: the run of the site's detections around the selected one with no gap longer than
+    EPISODE_GAP_HOURS. All detections of an episode resolve to the same context (site centre, time of the
+    episode's latest detection, worst severity at that moment) and therefore to the same zone, while an
+    unrelated detection months later gets its own."""
+    from datetime import datetime, timedelta
+
+    rank = {"Low": 0, "Medium": 1, "High": 2}
+
+    def when(date, tm):
+        t = str(tm or "0").strip().zfill(4)[-4:]
+        return datetime.strptime(str(date)[:10], "%Y-%m-%d") + timedelta(hours=min(int(t[:2]), 23), minutes=min(int(t[2:]), 59))
+
+    conn = get_connection()
+    try:
+        h = conn.execute(
+            "SELECT id, cluster_id, latitude, longitude, acq_date, acq_time, severity FROM hotspots WHERE id = ?",
+            (hotspot_id,),
+        ).fetchone()
+        if not h:
+            return None
+        ctx = {"hotspot_id": h["id"], "cluster_id": h["cluster_id"], "lat": h["latitude"], "lon": h["longitude"],
+               "acq_date": h["acq_date"], "acq_time": h["acq_time"], "severity": h["severity"] or "Low",
+               "n_detections": 1, "scope": "detection"}
+        cid = h["cluster_id"]
+        if cid is None or cid < 0:
+            return ctx
+        c = conn.execute("SELECT center_lat, center_lon FROM clusters WHERE cluster_id = ?", (cid,)).fetchone()
+        rows = conn.execute(
+            "SELECT acq_date, acq_time, severity FROM hotspots WHERE cluster_id = ? ORDER BY acq_date, acq_time", (cid,)
+        ).fetchall()
+        if not c or c["center_lat"] is None or not rows:
+            return ctx
+        stamps = [(when(r["acq_date"], r["acq_time"]), r) for r in rows]
+        me = when(h["acq_date"], h["acq_time"])
+        # grow the episode outwards from the selected detection while gaps stay within the limit
+        gap = timedelta(hours=EPISODE_GAP_HOURS)
+        ts = sorted({t for t, _ in stamps})
+        k = ts.index(me)
+        lo = hi = k
+        while lo > 0 and ts[lo] - ts[lo - 1] <= gap:
+            lo -= 1
+        while hi < len(ts) - 1 and ts[hi + 1] - ts[hi] <= gap:
+            hi += 1
+        start, end = ts[lo], ts[hi]
+        members = [(t, r) for t, r in stamps if start <= t <= end]
+        latest = [r for t, r in members if t == end]
+        ctx.update(
+            lat=c["center_lat"], lon=c["center_lon"],
+            acq_date=end.strftime("%Y-%m-%d"), acq_time=end.strftime("%H%M"),
+            severity=max((r["severity"] or "Low" for r in latest), key=lambda s: rank.get(s, 0)),
+            n_detections=len(members), scope="site",
+            episode={"first": start.strftime("%Y-%m-%dT%H:%MZ"), "last": end.strftime("%Y-%m-%dT%H:%MZ"), "n": len(members)},
+        )
+        return ctx
+    finally:
+        conn.close()
+
+
 # ── Enrichment caches ────────────────────────────────────────────────────────
 
 def landcover_cache_get(lat_r: float, lon_r: float) -> dict | None:

@@ -194,6 +194,27 @@ def get_facilities_geojson():
     }
 
 
+# ── Hazard ────────────────────────────────────────────────────────────────────
+
+@router.get("/hazard")
+def site_hazard_zone(hotspot_id: int = Query(..., ge=0)):
+    """Downwind screening zone for the site (cluster) a detection belongs to.
+
+    Computed once per site *episode* (a continuous run of the site's detections, gaps <= 72 h) from the
+    hourly wind at the time of the episode's latest detection, so every detection of that burn returns the
+    same zone (see enrichment/hazard.py)."""
+    from db.database import get_hazard_context
+    from enrichment.hazard import parse_when, site_hazard
+
+    ctx = get_hazard_context(hotspot_id)
+    if not ctx:
+        raise HTTPException(status_code=404, detail="hotspot not found")
+    zone = site_hazard(ctx["lat"], ctx["lon"], parse_when(ctx["acq_date"], ctx["acq_time"]), ctx["severity"])
+    zone.update(scope=ctx["scope"], cluster_id=ctx["cluster_id"], n_detections=ctx["n_detections"],
+                episode=ctx.get("episode"))
+    return zone
+
+
 # ── Clusters ──────────────────────────────────────────────────────────────────
 
 @router.get("/clusters")

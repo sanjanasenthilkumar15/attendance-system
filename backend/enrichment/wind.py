@@ -16,6 +16,7 @@ import logging
 from datetime import datetime, timezone
 
 from config import settings
+from common.cache import JsonCache
 from common.http import CircuitBreaker, request_json
 from db.database import wind_cache_get, wind_cache_set
 
@@ -28,6 +29,59 @@ _WIND_FULL_SCALE_MS = 10.0
 _breaker = CircuitBreaker("open-meteo", fail_threshold=2, reset_after=120.0)
 
 FALLBACK = {"speed_ms": None, "direction_deg": None, "score": 0.5, "source": "fallback"}
+
+
+_hourly_cache = JsonCache(settings.cache_dir / "wind_hourly.json", default_ttl=365 * 24 * 3600)
+
+
+def get_wind_hourly(lat, lon, day) -> dict | None:
+    """Hourly 10 m wind for one UTC day: {"speed": [24], "dir": [24], "gust": [24]} (m/s, degrees the
+    wind blows FROM; None where missing) or None if unavailable.
+
+    Looked up on a 0.1 deg grid (the forecast models are 10-25 km): every detection at a site gets the
+    same answer, instead of the tens-of-degrees jitter that per-detection coordinates produced."""
+    day_norm = _norm_day(day)
+    try:
+        lat_r, lon_r = round(float(lat), 1), round(float(lon), 1)
+    except (TypeError, ValueError):
+        return None
+    if not day_norm:
+        return None
+    key = f"{lat_r},{lon_r},{day_norm}"
+    hit = _hourly_cache.get(key)
+    if hit:
+        return hit
+    if not settings.enable_live_wind or settings.offline_mode:
+        return None
+
+    common = {
+        "latitude": lat_r, "longitude": lon_r,
+        "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+        "wind_speed_unit": "ms", "timezone": "UTC",
+    }
+    if _use_forecast(day_norm):
+        url, params = _FORECAST_URL, {**common, "past_days": 7, "forecast_days": 2}
+    else:
+        url, params = _ARCHIVE_URL, {**common, "start_date": day_norm, "end_date": day_norm}
+    data = request_json(_breaker, "GET", url, timeout=settings.external_timeout, params=params)
+    if not data:
+        return None
+    h = data.get("hourly") or {}
+    times = h.get("time") or []
+    idx = [i for i, t in enumerate(times) if str(t).startswith(day_norm)]
+    if len(idx) != 24:
+        return None
+
+    def col(name):
+        vals = h.get(name) or []
+        return [vals[i] if i < len(vals) else None for i in idx]
+
+    result = {"speed": col("wind_speed_10m"), "dir": col("wind_direction_10m"), "gust": col("wind_gusts_10m")}
+    if sum(v is not None for v in result["speed"]) < 12:
+        return None
+    recent = (datetime.now(timezone.utc).date() - datetime.strptime(day_norm, "%Y-%m-%d").date()).days <= 6
+    _hourly_cache.set(key, result, ttl=3 * 3600 if recent else None)  # recent days are still being revised
+    return result
 
 
 def _norm_day(day) -> str | None:
